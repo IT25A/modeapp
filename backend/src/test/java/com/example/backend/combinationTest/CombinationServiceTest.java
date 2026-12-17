@@ -168,8 +168,8 @@ class CombinationServiceTest {
         verify(combinationRepository).save(any(Combination.class));
     }
     // ==========================================
-// HILFSMETHODEN FÜR TESTDATEN
-// ==========================================
+    // HILFSMETHODEN FÜR TESTDATEN
+    // ==========================================
 
     /** Erstellt einen Testbenutzer mit einer vorgegebenen ID. */
     private User createTestUser(Long id) {
