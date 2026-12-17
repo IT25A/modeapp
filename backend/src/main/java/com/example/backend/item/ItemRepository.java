@@ -22,7 +22,7 @@ public interface ItemRepository
         SELECT i FROM Item i
         WHERE i.owner.id = :ownerId
         AND (:category IS NULL OR i.category = :category)
-        AND (:color IS NULL OR LOWER(i.color) = LOWER(:color))
+        AND (:color IS NULL OR LOWER(i.color) = LOWER(CAST(:color AS string)))
         AND (:season IS NULL OR i.season = :season)
         AND (:occasion IS NULL OR i.occasion = :occasion)
         AND (:borrowed IS NULL OR i.borrowed = :borrowed)
