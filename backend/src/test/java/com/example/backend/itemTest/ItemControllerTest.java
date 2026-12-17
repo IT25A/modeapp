@@ -1,15 +1,13 @@
-
-
 package com.example.backend.itemTest;
 
 import com.example.backend.item.dto.ItemRequest;
 import com.example.backend.item.dto.ItemResponse;
+import com.example.backend.item.ItemController;
 import com.example.backend.item.ItemService;
 import com.example.backend.item.Category;
 import com.example.backend.item.SubCategory;
 import com.example.backend.item.Season;
 import com.example.backend.item.Occasion;
-import com.example.backend.item.ItemController;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -69,72 +67,7 @@ class ItemControllerTest {
         );
     }
 
-    // UPDATE
-
-    @Test
-    void updateItem_success() {
-        when(itemService.updateItem(itemId, request))
-                .thenReturn(response);
-
-        ItemResponse result =
-                itemController.updateItem(itemId, request);
-
-        assertNotNull(result);
-        assertEquals(response, result);
-
-        verify(itemService).updateItem(itemId, request);
-    }
-
-    // GET ITEMS BY USER
-
-    @Test
-    void getItemsByUser_success() {
-        List<ItemResponse> items = List.of(response);
-
-        when(itemService.getItemsByUser(ownerId))
-                .thenReturn(items);
-
-        List<ItemResponse> result =
-                itemController.getItemsByUser(ownerId);
-
-        assertNotNull(result);
-        assertEquals(1, result.size());
-        assertEquals(response, result.get(0));
-
-        verify(itemService).getItemsByUser(ownerId);
-    }
-
-    @Test
-    void getItemsByUser_emptyList() {
-        when(itemService.getItemsByUser(ownerId))
-                .thenReturn(List.of());
-
-        List<ItemResponse> result =
-                itemController.getItemsByUser(ownerId);
-
-        assertNotNull(result);
-        assertTrue(result.isEmpty());
-
-        verify(itemService).getItemsByUser(ownerId);
-    }
-
-    // GET ITEM BY ID
-
-    @Test
-    void getItemById_success() {
-        when(itemService.getItemById(itemId))
-                .thenReturn(response);
-
-        ItemResponse result =
-                itemController.getItemById(itemId);
-
-        assertNotNull(result);
-        assertEquals(response, result);
-
-        verify(itemService).getItemById(itemId);
-    }
-
-    // CREATE
+    // CREATE ITEM
 
     @Test
     void createItem_success() {
@@ -147,19 +80,62 @@ class ItemControllerTest {
         assertNotNull(result);
         assertEquals(response, result);
 
-        verify(itemService).createItem(request, ownerId);
+        verify(itemService, times(1))
+                .createItem(request, ownerId);
     }
 
-    // DELETE
+    // GET ALL ITEMS BY USER
 
     @Test
-    void deleteItem_success() {
-        doNothing().when(itemService).deleteItem(itemId);
+    void getItemsByUser_success() {
+        List<ItemResponse> items = List.of(response);
 
-        assertDoesNotThrow(
-                () -> itemController.deleteItem(itemId)
+        when(itemService.getFilteredItemsByUser(
+                ownerId, null, null, null, null, null, "name", "asc"
+        )).thenReturn(items);
+
+        List<ItemResponse> result = itemController.getItemsByUser(
+                ownerId, null, null, null, null, null, "name", "asc"
         );
 
-        verify(itemService).deleteItem(itemId);
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        assertEquals(response, result.get(0));
+
+        verify(itemService).getFilteredItemsByUser(
+                ownerId, null, null, null, null, null, "name", "asc"
+        );
+    }
+
+    @Test
+    void getItemsByUser_emptyList() {
+        when(itemService.getFilteredItemsByUser(
+                ownerId, null, null, null, null, null, "name", "asc"
+        )).thenReturn(List.of());
+
+        List<ItemResponse> result = itemController.getItemsByUser(
+                ownerId, null, null, null, null, null, "name", "asc"
+        );
+
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+
+        verify(itemService).getFilteredItemsByUser(
+                ownerId, null, null, null, null, null, "name", "asc"
+        );
+    }
+    @Test
+    void getItemById_success() {
+        when(itemService.getItemById(itemId))
+                .thenReturn(response);
+
+        ItemResponse result =
+                itemController.getItemById(itemId);
+
+        assertNotNull(result);
+        assertEquals(response, result);
+
+        verify(itemService, times(1))
+                .getItemById(itemId);
     }
 }

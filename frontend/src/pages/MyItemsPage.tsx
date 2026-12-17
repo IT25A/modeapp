@@ -21,7 +21,6 @@ import type {
 
 import ItemSort from "../components/ItemSort";
 import ItemFilter from "../components/ItemFilter";
-import useFilteredItems from "../hooks/useFilteredItems";
 
 interface MyItemsPageProps {
     userId: number;
@@ -49,12 +48,6 @@ function MyItemsPage({ userId }: MyItemsPageProps) {
         borrowed: "all"
     });
     const [showFilters, setShowFilters] = useState<boolean>(false);
-    const sortedItems = useFilteredItems({
-        items,
-        filters,
-        sortCriterion,
-        sortDirection
-    });
 
     function handleReset() {
         setSortCriterion("");
@@ -73,7 +66,13 @@ function MyItemsPage({ userId }: MyItemsPageProps) {
         try {
             setError(null);
 
-            const data = await getItemsByUser(userId);
+            const data = await getItemsByUser(
+                userId,
+                filters,
+                sortCriterion,
+                sortDirection
+            );
+
             setItems(data);
 
         } catch (err) {
@@ -90,7 +89,12 @@ function MyItemsPage({ userId }: MyItemsPageProps) {
     useEffect(() => {
         setLoading(true);
         loadItems();
-    }, [userId]);
+    }, [
+        userId,
+        filters,
+        sortCriterion,
+        sortDirection
+    ]);
 
     // Neues Item erstellen oder bestehendes bearbeiten
     async function handleSave(data: ItemInput) {
@@ -230,7 +234,7 @@ function MyItemsPage({ userId }: MyItemsPageProps) {
                 />
             )}
 
-            <p>{sortedItems.length} Items angezeigt</p>
+            <p>{items.length} Items angezeigt</p>
 
             {items.length === 0 ? (
 
@@ -239,7 +243,7 @@ function MyItemsPage({ userId }: MyItemsPageProps) {
                 <p>Füge dein erstes Kleidungsstück hinzu!</p>
             </div>
 
-        ) : sortedItems.length === 0 ? (
+        ) : items.length === 0 ? (
 
             <div className="empty-state">
                 <h2>Keine passenden Kleidungsstücke gefunden.</h2>
@@ -249,7 +253,7 @@ function MyItemsPage({ userId }: MyItemsPageProps) {
         ) : (
 
             <section className="item-grid">
-                {sortedItems.map(item => (
+                {items.map(item => (
                     <ItemCard
                         key={item.id}
                         item={item}

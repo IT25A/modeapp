@@ -32,9 +32,25 @@ public class ItemController {
     // Alle Items eines Users
     @GetMapping("/user/{userId}")
     public List<ItemResponse> getItemsByUser(
-            @PathVariable Long userId) {
+            @PathVariable Long userId,
+            @RequestParam(required = false) Category category,
+            @RequestParam(required = false) String color,
+            @RequestParam(required = false) Season season,
+            @RequestParam(required = false) Occasion occasion,
+            @RequestParam(required = false) Boolean borrowed,
+            @RequestParam(defaultValue = "name") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDirection) {
 
-        return itemService.getItemsByUser(userId);
+        return itemService.getFilteredItemsByUser(
+                userId,
+                category,
+                color,
+                season,
+                occasion,
+                borrowed,
+                sortBy,
+                sortDirection
+        );
     }
 
     // Einzelnes Item abrufen

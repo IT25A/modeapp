@@ -1,15 +1,51 @@
 
 import type { Item } from "../types/Item";
+import type {
+    ItemFilters,
+    SortCriterion,
+    SortDirection
+} from "../types/SortAndFilter";
 
 const API_URL = "/api/items";
 //read
 // Alle Items eines Users laden
 export async function getItemsByUser(
-    userId: number
+    userId: number,
+    filters: ItemFilters,
+    sortCriterion: SortCriterion | "",
+    sortDirection: SortDirection
 ): Promise<Item[]> {
 
+    const params = new URLSearchParams();
+
+    if (filters.category !== "all") {
+        params.set("category", filters.category);
+    }
+
+    if (filters.color !== "all") {
+        params.set("color", filters.color);
+    }
+
+    if (filters.season !== "all") {
+        params.set("season", filters.season);
+    }
+
+    if (filters.occasion !== "all") {
+        params.set("occasion", filters.occasion);
+    }
+
+    if (filters.borrowed !== "all") {
+        params.set("borrowed", String(filters.borrowed === "yes"));
+    }
+
+    if (sortCriterion) {
+        params.set("sortBy", sortCriterion);
+    }
+
+    params.set("sortDirection", sortDirection);
+
     const response = await fetch(
-        `${API_URL}/user/${userId}`
+        `/api/items/user/${userId}?${params.toString()}`
     );
 
     if (!response.ok) {
