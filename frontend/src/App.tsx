@@ -1,43 +1,57 @@
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
 
-import Header from '../Header';
-import Home from './pages/Home.tsx';
-import CreateCombination from './pages/CreateCombination.tsx';
-import OutfitSuggestions from './pages/OutfitSuggestions.tsx';
-import SavedCombinations from './pages/SavedCombinations.tsx';
-import Spiegel from './pages/spiegel.tsx';
-import MyItemsPage from './pages/MyItemsPage';
-import AuthPage from './pages/AuthPage';
+import Header from "../Header";
+import Home from "./pages/Home.tsx";
+import CreateCombination from "./pages/CreateCombination.tsx";
+import OutfitSuggestions from "./pages/OutfitSuggestions.tsx";
+import SavedCombinations from "./pages/SavedCombinations.tsx";
+import Spiegel from "./pages/spiegel.tsx";
+import MyItemsPage from "./pages/MyItemsPage";
+import AuthPage from "./pages/AuthPage";
 
-import { clearCredentials } from './api/auth';
+import {
+    clearCredentials,
+    isAuthenticated
+} from "./api/auth";
 
 function App() {
-    const [page, setPage] = useState(window.location.hash);
-    const [isLoggedIn, setIsLoggedIn] = useState(false);
+    const [page, setPage] = useState(
+        window.location.hash || "#/"
+    );
 
+    const [isLoggedIn, setIsLoggedIn] = useState(
+        isAuthenticated()
+    );
+
+    // Änderungen der URL beobachten.
     useEffect(() => {
         function handleNavigation() {
-            setPage(window.location.hash);
+            setPage(window.location.hash || "#/");
         }
 
-        window.addEventListener('hashchange', handleNavigation);
+        window.addEventListener("hashchange", handleNavigation);
 
         return () => {
-            window.removeEventListener('hashchange', handleNavigation);
+            window.removeEventListener("hashchange", handleNavigation);
         };
     }, []);
 
+    // Wird nach erfolgreichem Login aufgerufen.
+    function handleLogin() {
+        setIsLoggedIn(true);
+    }
+
+    // Benutzer abmelden.
     function handleLogout() {
         clearCredentials();
         setIsLoggedIn(false);
-        window.location.hash = '#/';
-        setPage('#/');
+        window.location.hash = "#/";
     }
 
-    // Wenn niemand angemeldet ist, Login/Registrierung anzeigen
+    // Ohne Anmeldung keine geschützten Seiten anzeigen.
     if (!isLoggedIn) {
-        return <AuthPage onLogin={() => setIsLoggedIn(true)} />;
+        return <AuthPage onLogin={handleLogin} />;
     }
 
     return (
@@ -48,16 +62,21 @@ function App() {
                 Abmelden
             </button>
 
-            {page === '#/outfit-vorschlaege'
+            {page === "#/outfit-vorschlaege"
                 ? <OutfitSuggestions />
-                : page === '#/meine-kombinationen'
+
+                : page === "#/meine-kombinationen"
                     ? <SavedCombinations />
-                    : page === '#/eigene-kombination'
+
+                    : page === "#/eigene-kombination"
                         ? <CreateCombination />
-                        : page === '#/spiegel'
+
+                        : page === "#/spiegel"
                             ? <Spiegel />
-                            : page === '#/mein-kleiderschrank'
+
+                            : page === "#/mein-kleiderschrank"
                                 ? <MyItemsPage />
+
                                 : <Home />
             }
         </>

@@ -8,6 +8,16 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+/**
+ * Service-Klasse für die Registrierung neuer Benutzer.
+ *
+ * Übernimmt die Geschäftslogik des Registrierungsprozesses.
+ * Prüft, ob die angegebene E-Mail-Adresse oder der Benutzername
+ * bereits vergeben ist, und verhindert dadurch doppelte Accounts.
+ * Verschlüsselt das Passwort mithilfe des PasswordEncoders,
+ * bevor der User in der Datenbank gespeichert wird.
+ * Gibt anschließend die Benutzerdaten als UserResponse zurück.
+ */
 @Service
 public class AuthService {
 

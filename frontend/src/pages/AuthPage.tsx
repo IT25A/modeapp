@@ -1,11 +1,14 @@
 
 import { useState } from "react";
+import type { FormEvent } from "react";
 import { login } from "../api/auth";
+
 interface AuthPageProps {
     onLogin: () => void;
 }
 
-export default function AuthPage({ onLogin }: AuthPageProps) {    const [isRegister, setIsRegister] = useState(false);
+export default function AuthPage({ onLogin }: AuthPageProps) {
+    const [isRegister, setIsRegister] = useState(false);
 
     const [username, setUsername] = useState("");
     const [email, setEmail] = useState("");
@@ -13,10 +16,15 @@ export default function AuthPage({ onLogin }: AuthPageProps) {    const [isRegis
 
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
-    
 
-    async function handleSubmit(event: React.FormEvent) {
+    function changeMode(register: boolean) {
+        setIsRegister(register);
+        setError(null);
+    }
+
+    async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
+
         setError(null);
         setLoading(true);
 
@@ -28,27 +36,33 @@ export default function AuthPage({ onLogin }: AuthPageProps) {    const [isRegis
                         "Content-Type": "application/json"
                     },
                     body: JSON.stringify({
-                        username,
-                        email,
+                        username: username.trim(),
+                        email: email.trim(),
                         password
                     })
                 });
 
+                if (response.status === 409) {
+                    throw new Error("Diese E-Mail-Adresse ist bereits registriert.");
+                }
+
                 if (!response.ok) {
-                    throw new Error("Registrierung fehlgeschlagen.");
+                    throw new Error("Die Registrierung ist fehlgeschlagen.");
                 }
             }
 
-            await login(email, password);
+            await login(email.trim(), password);
 
-            onLogin(); // App mitteilen, dass Login erfolgreich war
+            // Erst nach erfolgreichem Login die App freischalten.
+            onLogin();
+
             window.location.hash = "#/";
 
         } catch (err) {
             setError(
                 err instanceof Error
                     ? err.message
-                    : "Es ist ein Fehler aufgetreten."
+                    : "Es ist ein unerwarteter Fehler aufgetreten."
             );
         } finally {
             setLoading(false);
@@ -62,14 +76,16 @@ export default function AuthPage({ onLogin }: AuthPageProps) {    const [isRegis
             <div className="auth-tabs">
                 <button
                     type="button"
-                    onClick={() => setIsRegister(false)}
+                    disabled={loading}
+                    onClick={() => changeMode(false)}
                 >
                     Anmelden
                 </button>
 
                 <button
                     type="button"
-                    onClick={() => setIsRegister(true)}
+                    disabled={loading}
+                    onClick={() => changeMode(true)}
                 >
                     Registrieren
                 </button>
@@ -79,11 +95,14 @@ export default function AuthPage({ onLogin }: AuthPageProps) {    const [isRegis
                 {isRegister && (
                     <label>
                         Benutzername
+
                         <input
+                            type="text"
                             value={username}
                             onChange={event => setUsername(event.target.value)}
                             minLength={3}
                             maxLength={50}
+                            autoComplete="username"
                             required
                         />
                     </label>
@@ -91,27 +110,35 @@ export default function AuthPage({ onLogin }: AuthPageProps) {    const [isRegis
 
                 <label>
                     E-Mail
+
                     <input
                         type="email"
                         value={email}
                         onChange={event => setEmail(event.target.value)}
+                        autoComplete="email"
                         required
                     />
                 </label>
 
                 <label>
                     Passwort
+
                     <input
                         type="password"
                         value={password}
                         onChange={event => setPassword(event.target.value)}
                         minLength={8}
                         maxLength={100}
+                        autoComplete={isRegister ? "new-password" : "current-password"}
                         required
                     />
                 </label>
 
-                {error && <p className="error-message">{error}</p>}
+                {error && (
+                    <p className="error-message" role="alert">
+                        {error}
+                    </p>
+                )}
 
                 <button type="submit" disabled={loading}>
                     {loading
