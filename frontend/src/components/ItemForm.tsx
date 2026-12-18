@@ -130,10 +130,7 @@ function ItemForm({ item, onSave, onCancel }: ItemFormProps) {
                 Unterkategorie *
                 <select
                     value={subCategory}
-                    onChange={e => {
-                        setCategory(e.target.value);
-                        setSubCategory("");
-                    }}
+                    onChange={e => setSubCategory(e.target.value)}
                     disabled={!category}
                 >
                     <option value="">Unterkategorie auswählen</option>
