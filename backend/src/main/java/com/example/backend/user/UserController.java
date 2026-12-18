@@ -1,10 +1,10 @@
-package com.example.backend.user;
 
-import org.springframework.web.bind.annotation.*;
+package com.example.backend.user;
 
 import com.example.backend.user.dto.UserResponse;
 
-import java.util.List;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/users")
@@ -16,18 +16,9 @@ public class UserController {
         this.userService = userService;
     }
 
-    @GetMapping
-    public List<UserResponse> getAllUsers() {
-        return userService.getAllUsers();
-    }
-
-    @GetMapping("/{id}")
-    public User getUserById(@PathVariable Long id) {
-        return userService.getUserById(id);
-    }
-
-    @PostMapping
-    public User createUser(@RequestBody User user) {
-        return userService.saveUser(user);
+    // Eigenes Profil abrufen
+    @GetMapping("/me")
+    public UserResponse getMyProfile(Authentication authentication) {
+        return userService.getUserByEmail(authentication.getName());
     }
 }

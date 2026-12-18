@@ -31,3 +31,13 @@ npm run dev
 cd frontend
 npm ci
 npm run dev
+
+### Farben
+#641c34 nach Weiß
+    #641c34
+    #7f4152
+    #996571
+    #b38a93
+    #cdb0b5
+    #e6d7da
+    #ffffff 

@@ -37,6 +37,11 @@ function ItemForm({ item, onSave, onCancel }: ItemFormProps) {
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
+    const availableSubCategories =
+    category in subCategoryOptions
+        ? subCategoryOptions[category as keyof typeof subCategoryOptions]
+        : [];
+
     async function handleSubmit(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
 
@@ -110,7 +115,7 @@ function ItemForm({ item, onSave, onCancel }: ItemFormProps) {
                 <select
                     value={category}
                     onChange={e => setCategory(e.target.value)}
-                    required
+                    
                 >
                     <option value="">Kategorie auswählen</option>
                     {categoryOptions.map(option => (
@@ -125,11 +130,15 @@ function ItemForm({ item, onSave, onCancel }: ItemFormProps) {
                 Unterkategorie *
                 <select
                     value={subCategory}
-                    onChange={e => setSubCategory(e.target.value)}
-                    required
+                    onChange={e => {
+                        setCategory(e.target.value);
+                        setSubCategory("");
+                    }}
+                    disabled={!category}
                 >
                     <option value="">Unterkategorie auswählen</option>
-                    {subCategoryOptions.map(option => (
+
+                    {availableSubCategories.map(option => (
                         <option key={option.value} value={option.value}>
                             {option.label}
                         </option>
@@ -138,11 +147,11 @@ function ItemForm({ item, onSave, onCancel }: ItemFormProps) {
             </label>
 
             <label>
-                Jahreszeit *
+                Jahreszeit 
                 <select
                     value={season}
                     onChange={e => setSeason(e.target.value)}
-                    required
+                    
                 >
                     <option value="">Jahreszeit auswählen</option>
                     {seasonOptions.map(option => (
@@ -154,11 +163,10 @@ function ItemForm({ item, onSave, onCancel }: ItemFormProps) {
             </label>
 
             <label>
-                Anlass *
+                Anlass 
                 <select
                     value={occasion}
                     onChange={e => setOccasion(e.target.value)}
-                    required
                 >
                     <option value="">Anlass auswählen</option>
                     {occasionOptions.map(option => (

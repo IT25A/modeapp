@@ -36,7 +36,7 @@ public class DataInitializer implements CommandLineRunner {
                 .orElseGet(() -> {
                     User user = new User();
                     user.setUsername("anna");
-                    user.setMail("anna@test.de");
+                    user.setEmail("anna@test.de");
                     return userRepository.save(user);
                 });
 
