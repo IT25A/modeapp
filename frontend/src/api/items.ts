@@ -6,16 +6,18 @@ import type {
     SortDirection
 } from "../types/SortAndFilter";
 
+import { getAuthHeaders } from "./auth";
+
 const API_URL = "/api/items";
-//read
-// Alle Items eines Users laden
-export async function getItemsByUser(
-    userId: number,
+
+
+
+// Eigene Items laden und filtern
+export async function getMyItems(
     filters: ItemFilters,
     sortCriterion: SortCriterion | "",
     sortDirection: SortDirection
 ): Promise<Item[]> {
-
     const params = new URLSearchParams();
 
     if (filters.category !== "all") {
@@ -45,7 +47,10 @@ export async function getItemsByUser(
     params.set("sortDirection", sortDirection);
 
     const response = await fetch(
-        `/api/items/user/${userId}?${params.toString()}`
+        `${API_URL}/mine/filter?${params.toString()}`,
+        {
+            headers: getAuthHeaders()
+        }
     );
 
     if (!response.ok) {
@@ -56,11 +61,10 @@ export async function getItemsByUser(
 }
 
 // Einzelnes Item laden
-export async function getItemById(
-    id: number
-): Promise<Item> {
-
-    const response = await fetch(`${API_URL}/${id}`);
+export async function getItemById(id: number): Promise<Item> {
+    const response = await fetch(`${API_URL}/${id}`, {
+        headers: getAuthHeaders()
+    });
 
     if (!response.ok) {
         throw new Error("Item konnte nicht geladen werden.");
@@ -69,22 +73,16 @@ export async function getItemById(
     return response.json();
 }
 
-// create
-export async function createItem(
-    item: ItemInput,
-    ownerId: number
-): Promise<Item> {
-
-    const response = await fetch(
-        `${API_URL}?ownerId=${ownerId}`,
-        {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(item)
-        }
-    );
+// Neues Item erstellen
+export async function createItem(item: ItemInput): Promise<Item> {
+    const response = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            ...getAuthHeaders()
+        },
+        body: JSON.stringify(item)
+    });
 
     if (!response.ok) {
         throw new Error("Item konnte nicht erstellt werden.");
@@ -93,16 +91,16 @@ export async function createItem(
     return response.json();
 }
 
-// update
+// Item bearbeiten
 export async function updateItem(
     id: number,
     item: ItemInput
 ): Promise<Item> {
-
     const response = await fetch(`${API_URL}/${id}`, {
         method: "PUT",
         headers: {
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            ...getAuthHeaders()
         },
         body: JSON.stringify(item)
     });
@@ -114,13 +112,11 @@ export async function updateItem(
     return response.json();
 }
 
-// delete
-export async function deleteItem(
-    id: number
-): Promise<void> {
-
+// Item löschen
+export async function deleteItem(id: number): Promise<void> {
     const response = await fetch(`${API_URL}/${id}`, {
-        method: "DELETE"
+        method: "DELETE",
+        headers: getAuthHeaders()
     });
 
     if (!response.ok) {
@@ -128,7 +124,6 @@ export async function deleteItem(
     }
 }
 
-// Daten, die das Frontend an das Backend sendet
 export interface ItemInput {
     name: string;
     color: string | null;

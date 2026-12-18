@@ -5,7 +5,7 @@ import type { Item } from "../types/Item";
 import type { ItemInput } from "../api/items";
 
 import {
-    getItemsByUser,
+    getMyItems,
     createItem,
     updateItem,
     deleteItem
@@ -22,12 +22,8 @@ import type {
 import ItemSort from "../components/ItemSort";
 import ItemFilter from "../components/ItemFilter";
 
-interface MyItemsPageProps {
-    userId: number;
-}
 
-function MyItemsPage({ userId }: MyItemsPageProps) {
-
+function MyItemsPage() {
     const [items, setItems] = useState<Item[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -66,8 +62,7 @@ function MyItemsPage({ userId }: MyItemsPageProps) {
         try {
             setError(null);
 
-            const data = await getItemsByUser(
-                userId,
+            const data = await getMyItems(
                 filters,
                 sortCriterion,
                 sortDirection
@@ -90,7 +85,6 @@ function MyItemsPage({ userId }: MyItemsPageProps) {
         setLoading(true);
         loadItems();
     }, [
-        userId,
         filters,
         sortCriterion,
         sortDirection
@@ -98,9 +92,10 @@ function MyItemsPage({ userId }: MyItemsPageProps) {
 
     // Neues Item erstellen oder bestehendes bearbeiten
     async function handleSave(data: ItemInput) {
+    try {
+        setError(null);
 
         if (editingItem) {
-
             const updatedItem = await updateItem(
                 editingItem.id,
                 data
@@ -115,15 +110,22 @@ function MyItemsPage({ userId }: MyItemsPageProps) {
             );
 
         } else {
-
-            const newItem = await createItem(data, userId);
+            const newItem = await createItem(data);
 
             setItems(current => [...current, newItem]);
         }
 
         setShowForm(false);
         setEditingItem(null);
+
+    } catch (err) {
+        setError(
+            err instanceof Error
+                ? err.message
+                : "Item konnte nicht gespeichert werden."
+        );
     }
+}
 
     // Bearbeiten öffnen
     function handleEdit(item: Item) {
@@ -238,32 +240,38 @@ function MyItemsPage({ userId }: MyItemsPageProps) {
 
             {items.length === 0 ? (
 
-            <div className="empty-state">
-                <h2>Dein Kleiderschrank ist noch leer.</h2>
-                <p>Füge dein erstes Kleidungsstück hinzu!</p>
-            </div>
+                <div className="empty-state">
+                    {filters.category === "all" &&
+                    filters.color === "all" &&
+                    filters.season === "all" &&
+                    filters.occasion === "all" &&
+                    filters.borrowed === "all" ? (
+                        <>
+                            <h2>Dein Kleiderschrank ist noch leer.</h2>
+                            <p>Füge dein erstes Kleidungsstück hinzu!</p>
+                        </>
+                    ) : (
+                        <>
+                            <h2>Keine passenden Kleidungsstücke gefunden.</h2>
+                            <p>Ändere deine Filter, um Items zu finden.</p>
+                        </>
+                    )}
+                </div>
 
-        ) : items.length === 0 ? (
+            ) : (
 
-            <div className="empty-state">
-                <h2>Keine passenden Kleidungsstücke gefunden.</h2>
-                <p>Ändere deine Filter, um Items zu finden.</p>
-            </div>
+                <section className="item-grid">
+                    {items.map(item => (
+                        <ItemCard
+                            key={item.id}
+                            item={item}
+                            onEdit={handleEdit}
+                            onDelete={handleDelete}
+                        />
+                    ))}
+                </section>
 
-        ) : (
-
-            <section className="item-grid">
-                {items.map(item => (
-                    <ItemCard
-                        key={item.id}
-                        item={item}
-                        onEdit={handleEdit}
-                        onDelete={handleDelete}
-                    />
-                ))}
-            </section>
-
-        )}
+            )}
         </main>
     );
 }

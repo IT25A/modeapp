@@ -1,9 +1,12 @@
+
 package com.example.backend.user;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.example.backend.user.dto.UserResponse;
-
-import java.util.List;
 
 @Service
 public class UserService {
@@ -14,25 +17,18 @@ public class UserService {
         this.userRepository = userRepository;
     }
 
-    public List<UserResponse> getAllUsers() {
-    return userRepository.findAll().stream()
-        .map(user -> new UserResponse(
-            user.getId(),
-            user.getUsername(),
-            user.getMail()
-        ))
-        .toList();
-}
+    // Eigenen User anhand der E-Mail-Adresse finden
+    @Transactional(readOnly = true)
+    public UserResponse getUserByEmail(String email) {
 
-    public User getUserById(Long id) {
-        return userRepository.findById(id)
-                .orElseThrow(() ->
-                    new RuntimeException("User not found"));
-    }
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "User not found"));
 
-    public User saveUser(User user) {
-        return userRepository.save(user);
+        return new UserResponse(
+                user.getId(),
+                user.getUsername(),
+                user.getEmail()
+        );
     }
 }
-
-

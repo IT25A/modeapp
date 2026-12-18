@@ -26,29 +26,43 @@ export const categoryOptions = [
   { value: "ACCESSORIES", label: "Accessoires" },
 ];
 
-export const subCategoryOptions = [
-  { value: "SHIRT", label: "T-Shirt" },
-  { value: "TOP", label: "Top" },
-  { value: "BLOUSE", label: "Bluse" },
-  { value: "SWEATER", label: "Pullover" },
-  { value: "HOODIE", label: "Hoodie" },
-  { value: "TROUSERS", label: "Hose" },
-  { value: "JEANS", label: "Jeans" },
-  { value: "SKIRT", label: "Rock" },
-  { value: "DRESS", label: "Kleid" },
-  { value: "JUMPSUIT", label: "Jumpsuit" },
-  { value: "SNEAKERS", label: "Sneaker" },
-  { value: "BOOTS", label: "Stiefel" },
-  { value: "SANDALS", label: "Sandalen" },
-  { value: "FLIP_FLOPS", label: "Flip-Flops" },
-  { value: "BRACELET", label: "Armband" },
-  { value: "NECKLACE", label: "Halskette" },
-  { value: "EARRINGS", label: "Ohrringe" },
-  { value: "BELT", label: "Gürtel" },
-  { value: "SCARF", label: "Schal" },
-  { value: "HAT", label: "Hut / Mütze" },
-  { value: "CLOTH", label: "Tuch" },
-];
+
+export const subCategoryOptions = {
+  TOP: [
+    { value: "SHIRT", label: "T-Shirt" },
+    { value: "TOP", label: "Top" },
+    { value: "BLOUSE", label: "Bluse" },
+    { value: "SWEATER", label: "Pullover" },
+    { value: "HOODIE", label: "Hoodie" },
+  ],
+  BOTTOM: [
+    { value: "TROUSERS", label: "Hose" },
+    { value: "JEANS", label: "Jeans" },
+    { value: "SKIRT", label: "Rock" },
+  ],
+  FULL_BODY: [
+    { value: "DRESS", label: "Kleid" },
+    { value: "JUMPSUIT", label: "Jumpsuit" },
+  ],
+  SHOES: [
+    { value: "SNEAKERS", label: "Sneaker" },
+    { value: "BOOTS", label: "Stiefel" },
+    { value: "SANDALS", label: "Sandalen" },
+    { value: "FLIP_FLOPS", label: "Flip-Flops" },
+  ],
+  JEWELRY: [
+    { value: "BRACELET", label: "Armband" },
+    { value: "NECKLACE", label: "Halskette" },
+    { value: "EARRINGS", label: "Ohrringe" },
+  ],
+  ACCESSORIES: [
+    { value: "BELT", label: "Gürtel" },
+    { value: "SCARF", label: "Schal" },
+    { value: "HAT", label: "Hut / Mütze" },
+    { value: "CLOTH", label: "Tuch" },
+  ],
+};
+
 
 export const seasonOptions = [
   { value: "SPRING", label: "Frühling" },

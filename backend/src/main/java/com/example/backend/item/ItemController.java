@@ -7,6 +7,7 @@ import com.example.backend.item.dto.ItemResponse;
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -20,29 +21,29 @@ public class ItemController {
     public ItemController(ItemService itemService) {
         this.itemService = itemService;
     }
-    //update
-    @PutMapping("/{id}")
-    public ItemResponse updateItem(
-            @PathVariable Long id,
-            @Valid @RequestBody ItemRequest request) {
 
-        return itemService.updateItem(id, request);
+    // Alle eigenen Items anzeigen
+    @GetMapping("/mine")
+    public List<ItemResponse> getMyItems(
+            Authentication authentication) {
+
+        return itemService.getItemsByUser(authentication.getName());
     }
-    //read
-    // Alle Items eines Users
-    @GetMapping("/user/{userId}")
-    public List<ItemResponse> getItemsByUser(
-            @PathVariable Long userId,
+
+    // Eigene Items filtern und sortieren
+    @GetMapping("/mine/filter")
+    public List<ItemResponse> getFilteredItems(
+            Authentication authentication,
             @RequestParam(required = false) Category category,
             @RequestParam(required = false) String color,
             @RequestParam(required = false) Season season,
             @RequestParam(required = false) Occasion occasion,
             @RequestParam(required = false) Boolean borrowed,
             @RequestParam(defaultValue = "name") String sortBy,
-            @RequestParam(defaultValue = "asc") String sortDirection) {
+            @RequestParam(defaultValue = "ASC") String sortDirection) {
 
         return itemService.getFilteredItemsByUser(
-                userId,
+                authentication.getName(),
                 category,
                 color,
                 season,
@@ -53,30 +54,46 @@ public class ItemController {
         );
     }
 
-    // Einzelnes Item abrufen
+    // Einzelnes eigenes Item abrufen
     @GetMapping("/{id}")
     public ItemResponse getItemById(
-            @PathVariable Long id) {
+            @PathVariable Long id,
+            Authentication authentication) {
 
-        return itemService.getItemById(id);
+        return itemService.getItemById(
+                id, authentication.getName());
     }
 
-    // create
+    // Neues Item erstellen
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ItemResponse createItem(
             @Valid @RequestBody ItemRequest request,
-            @RequestParam Long ownerId) {
+            Authentication authentication) {
 
-        return itemService.createItem(request, ownerId);
+        return itemService.createItem(
+                request, authentication.getName());
     }
 
-    //delete
+    // Eigenes Item aktualisieren
+    @PutMapping("/{id}")
+    public ItemResponse updateItem(
+            @PathVariable Long id,
+            @Valid @RequestBody ItemRequest request,
+            Authentication authentication) {
+
+        return itemService.updateItem(
+                id, request, authentication.getName());
+    }
+
+    // Eigenes Item löschen
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteItem(
-            @PathVariable Long id) {
+            @PathVariable Long id,
+            Authentication authentication) {
 
-        itemService.deleteItem(id);
+        itemService.deleteItem(
+                id, authentication.getName());
     }
 }
