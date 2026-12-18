@@ -1,0 +1,41 @@
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-background: #211b1e;
+  --color-surface: #30272c;
+  --color-surface-secondary: #49353e;
+
+  --color-text: #f3e9e9;
+  --color-text-muted: #bbaeb2;
+
+  --color-primary: #b87589;
+  --color-primary-hover: #d8b9c1;
+  --color-primary-soft: #49353e;
+
+  --color-border: #49353e;
+
+  --color-shadow: rgba(0, 0, 0, 0.2);
+}
+
+// Automatische Erkennung der Systemeinstellung.
+// Eine manuell gewählte Einstellung hat Vorrang.
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+
+    --color-background: #211b1e;
+    --color-surface: #30272c;
+    --color-surface-secondary: #49353e;
+
+    --color-text: #f3e9e9;
+    --color-text-muted: #bbaeb2;
+
+    --color-primary: #b87589;
+    --color-primary-hover: #d8b9c1;
+    --color-primary-soft: #49353e;
+
+    --color-border: #49353e;
+
+    --color-shadow: rgba(0, 0, 0, 0.2);
+  }
+}

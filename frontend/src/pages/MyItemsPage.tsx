@@ -169,7 +169,7 @@ function MyItemsPage() {
     }
 
     return (
-        <main className="my-items-page">
+        <div className="my-items-page">
 
             <header className="page-header">
 
@@ -272,7 +272,7 @@ function MyItemsPage() {
                 </section>
 
             )}
-        </main>
+        </div>
     );
 }
 

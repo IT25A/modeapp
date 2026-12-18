@@ -70,7 +70,7 @@ export default function AuthPage({ onLogin }: AuthPageProps) {
     }
 
     return (
-        <main className="auth-page">
+        <div className="auth-page">
             <h1>Willkommen bei Modeapp</h1>
 
             <div className="auth-tabs">
@@ -91,7 +91,7 @@ export default function AuthPage({ onLogin }: AuthPageProps) {
                 </button>
             </div>
 
-            <form onSubmit={handleSubmit}>
+            <form className="auth-form" onSubmit={handleSubmit}>
                 {isRegister && (
                     <label>
                         Benutzername
@@ -148,6 +148,6 @@ export default function AuthPage({ onLogin }: AuthPageProps) {
                             : "Anmelden"}
                 </button>
             </form>
-        </main>
+        </div>
     );
 }

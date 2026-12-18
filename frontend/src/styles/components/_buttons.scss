@@ -1,0 +1,52 @@
+
+button {
+  border: none;
+  border-radius: 8px;
+  padding: 10px 18px;
+
+  font-size: 0.875rem;
+  font-weight: 500;
+
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+// Primärer Button
+button[type="submit"],
+button:not(.delete-button) {
+  background-color: var(--color-primary);
+  color: #ffffff;
+
+  &:hover:not(:disabled) {
+    background-color: var(--color-primary-hover);
+  }
+}
+
+// Löschen
+button.delete-button {
+  background-color: transparent;
+  color: #a33b4b;
+  border: 1px solid #a33b4b;
+
+  &:hover:not(:disabled) {
+    background-color: #a33b4b;
+    color: #ffffff;
+  }
+}
+
+// Formular-Aktionen
+.form-buttons button[type="button"] {
+  background-color: var(--color-surface-secondary);
+  color: var(--color-text);
+
+  &:hover:not(:disabled) {
+    background-color: var(--color-border);
+  }
+}
