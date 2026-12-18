@@ -331,83 +331,115 @@ export default function SavedCombinations() {
     );
 
     return (
-        <main style={{ padding: '32px' }}>
+        <main className="saved-combinations-page">
 
-            <h1>Meine Kombinationen</h1>
-            {/* Filter für gespeicherte Kombinationen */}
-            <section>
-                <h2>Kombinationen filtern</h2>
+            <header className="page-header">
+                <h1>Meine Kombinationen</h1>
+                <p>
+                    Deine liebsten Outfits auf einen Blick.
+                    Verwalte, bearbeite und entdecke deine gespeicherten Looks.
+                </p>
+            </header>
 
-                <label>
-                    Name:
-                    <input
-                        type="text"
-                        value={nameFilter}
-                        placeholder="Outfit suchen..."
-                        onChange={event => {
-                            setNameFilter(event.target.value);
-                            setPage(0);
-                        }}
-                    />
-                </label>
+            {/* Filterbereich */}
+            <section className="saved-filter-panel">
+                <div className="saved-section-heading">
+                    <div>
+                        <h2>Mein Outfit-Archiv</h2>
+                        <p>Finde eine Kombination aus deinen gespeicherten Looks.</p>
+                    </div>
+                </div>
 
-                <label>
-                    Jahreszeit:
-                    <select
-                        value={seasonFilter}
-                        onChange={event => {
-                            setSeasonFilter(event.target.value);
-                            setPage(0);
-                        }}
-                    >
-                        <option value="">Alle Jahreszeiten</option>
-                        <option value="SPRING">Frühling</option>
-                        <option value="SUMMER">Sommer</option>
-                        <option value="AUTUMN">Herbst</option>
-                        <option value="WINTER">Winter</option>
-                        <option value="MODERATE">Mild</option>
-                        <option value="ALL_SEASONS">Ganzjährig</option>
-                    </select>
-                </label>
-
-                <label>
-                    Anlass:
-                    <select
-                        value={occasionFilter}
-                        onChange={event => {
-                            setOccasionFilter(event.target.value);
-                            setPage(0);
-                        }}
-                    >
-                        <option value="">Alle Anlässe</option>
-                        <option value="UNI">Uni</option>
-                        <option value="DATE">Date</option>
-                        <option value="PARTY">Party</option>
-                        <option value="WORK">Arbeit</option>
-                        <option value="OUTDOOR">Outdoor</option>
-                        <option value="SPORT">Sport</option>
-                        <option value="FORMAL">Festlich</option>
-                    </select>
-                </label>
-
-                {/* Setzt sämtliche Filter zurück */}
-                <button onClick={() => {
-                    setNameFilter('');
-                    setSeasonFilter('');
-                    setOccasionFilter('');
-                    setPage(0);
-                }}>
-                    Filter zurücksetzen
-                </button>
-            </section>
-
-            {/* Bearbeitungsbereich für die ausgewählte Kombination */}
-            {editingCombination && (
-                <section>
-                    <h2>Kombination bearbeiten</h2>
+                <div className="saved-filters">
+                    <label>
+                        Outfit suchen
+                        <input
+                            type="text"
+                            value={nameFilter}
+                            placeholder="Name eingeben..."
+                            onChange={event => {
+                                setNameFilter(event.target.value);
+                                setPage(0);
+                            }}
+                        />
+                    </label>
 
                     <label>
-                        Name:
+                        Jahreszeit
+                        <select
+                            value={seasonFilter}
+                            onChange={event => {
+                                setSeasonFilter(event.target.value);
+                                setPage(0);
+                            }}
+                        >
+                            <option value="">Alle Jahreszeiten</option>
+                            <option value="SPRING">Frühling</option>
+                            <option value="SUMMER">Sommer</option>
+                            <option value="AUTUMN">Herbst</option>
+                            <option value="WINTER">Winter</option>
+                            <option value="MODERATE">Mild</option>
+                            <option value="ALL_SEASONS">Ganzjährig</option>
+                        </select>
+                    </label>
+
+                    <label>
+                        Anlass
+                        <select
+                            value={occasionFilter}
+                            onChange={event => {
+                                setOccasionFilter(event.target.value);
+                                setPage(0);
+                            }}
+                        >
+                            <option value="">Alle Anlässe</option>
+                            <option value="UNI">Uni</option>
+                            <option value="DATE">Date</option>
+                            <option value="PARTY">Party</option>
+                            <option value="WORK">Arbeit</option>
+                            <option value="OUTDOOR">Outdoor</option>
+                            <option value="SPORT">Sport</option>
+                            <option value="FORMAL">Festlich</option>
+                        </select>
+                    </label>
+
+                    <button
+                        type="button"
+                        className="saved-reset-button"
+                        onClick={() => {
+                            setNameFilter('');
+                            setSeasonFilter('');
+                            setOccasionFilter('');
+                            setPage(0);
+                        }}
+                    >
+                        Filter zurücksetzen
+                    </button>
+                </div>
+            </section>
+
+            {/* Bearbeitungsbereich */}
+            {editingCombination && (
+                <section className="saved-edit-panel">
+                    <div className="saved-section-heading">
+                        <div>
+                            <h2>Outfit bearbeiten</h2>
+                            <p>
+                                Passe den Namen an und stelle deine Kombination
+                                neu zusammen.
+                            </p>
+                        </div>
+                        <button
+                            type="button"
+                            className="saved-close-button"
+                            onClick={() => setEditingCombination(null)}
+                        >
+                            Abbrechen
+                        </button>
+                    </div>
+
+                    <label className="saved-name-field">
+                        Name deiner Kombination
                         <input
                             type="text"
                             value={editingCombination.name}
@@ -418,178 +450,284 @@ export default function SavedCombinations() {
                         />
                     </label>
 
-                    <h3>Kleidungsstücke auswählen</h3>
-                    {/* Filter nach Hauptkategorie */}
-                    <label>
-                        Kategorie:
-                        <select
-                            value={categoryFilter}
-                            onChange={event => {
-                                setCategoryFilter(event.target.value);
+                    <div className="saved-edit-divider" />
+
+                    <div className="saved-section-heading">
+                        <div>
+                            <h3>Kleidungsstücke</h3>
+                            <p>
+                                {editingCombination.itemIds.length} Kleidungsstücke
+                                ausgewählt
+                            </p>
+                        </div>
+                    </div>
+
+                    <div className="saved-edit-filters">
+                        <label>
+                            Kategorie
+                            <select
+                                value={categoryFilter}
+                                onChange={event => {
+                                    setCategoryFilter(event.target.value);
+                                    setSubCategoryFilter('');
+                                }}
+                            >
+                                <option value="">Alle Kategorien</option>
+                                <option value="TOP">Oberteile</option>
+                                <option value="BOTTOM">Unterteile</option>
+                                <option value="FULL_BODY">Kleider und Jumpsuits</option>
+                                <option value="SHOES">Schuhe</option>
+                                <option value="JEWELRY">Schmuck</option>
+                                <option value="ACCESSORIES">Accessoires</option>
+                            </select>
+                        </label>
+
+                        <label>
+                            Kleidungsart
+                            <select
+                                value={subCategoryFilter}
+                                onChange={event => setSubCategoryFilter(event.target.value)}
+                            >
+                                <option value="">Alle Kleidungsarten</option>
+                                {availableSubCategories.map(subCategory => (
+                                    <option key={subCategory} value={subCategory}>
+                                        {subCategory}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+
+                        <button
+                            type="button"
+                            className="saved-reset-button"
+                            onClick={() => {
+                                setCategoryFilter('');
                                 setSubCategoryFilter('');
                             }}
                         >
-                            <option value="">Alle Kategorien</option>
-                            <option value="TOP">Oberteile</option>
-                            <option value="BOTTOM">Unterteile</option>
-                            <option value="FULL_BODY">Kleider und Jumpsuits</option>
-                            <option value="SHOES">Schuhe</option>
-                            <option value="JEWELRY">Schmuck</option>
-                            <option value="ACCESSORIES">Accessoires</option>
-                        </select>
-                    </label>
+                            Filter zurücksetzen
+                        </button>
+                    </div>
 
-                    {/* Filter nach Unterkategorie */}
-                    <label>
-                        Kleidungsart:
-                        <select
-                            value={subCategoryFilter}
-                            onChange={event => setSubCategoryFilter(event.target.value)}
+                    <div className="saved-edit-items">
+                        {filteredItems
+                            .filter(item =>
+                                !item.borrowed ||
+                                editingCombination.itemIds.includes(item.id)
+                            )
+                            .map(item => {
+                                const selected =
+                                    editingCombination.itemIds.includes(item.id);
+
+                                return (
+                                    <label
+                                        key={item.id}
+                                        className={`saved-edit-item ${selected ? 'selected' : ''}`}
+                                    >
+                                        <input
+                                            type="checkbox"
+                                            checked={selected}
+                                            onChange={() => {
+                                                const selectedIds =
+                                                    editingCombination.itemIds;
+
+                                                setEditingCombination({
+                                                    ...editingCombination,
+                                                    itemIds: selected
+                                                        ? selectedIds.filter(id => id !== item.id)
+                                                        : [...selectedIds, item.id]
+                                                });
+                                            }}
+                                        />
+
+                                        <span className="saved-edit-item-info">
+                                            <span className="saved-edit-item-name">
+                                                {item.name}
+                                            </span>
+                                            <span className="saved-edit-item-details">
+                                                {item.color ?? 'Keine Farbe'} · {item.subCategory}
+                                            </span>
+                                        </span>
+                                    </label>
+                                );
+                            })}
+                    </div>
+
+                    <div className="saved-edit-actions">
+                        <button
+                            type="button"
+                            onClick={updateCombination}
+                            disabled={editing}
                         >
-                            <option value="">Alle Kleidungsarten</option>
+                            {editing ? 'Wird gespeichert...' : 'Änderungen speichern'}
+                        </button>
 
-                            {availableSubCategories.map(subCategory => (
-                                <option key={subCategory} value={subCategory}>
-                                    {subCategory}
-                                </option>
-                            ))}
-                        </select>
-                    </label>
-
-                    {/* Setzt beide Kleidungsfilter zurück */}
-                    <button
-                        type="button"
-                        onClick={() => {
-                            setCategoryFilter('');
-                            setSubCategoryFilter('');
-                        }}
-                    >
-                        Kleidungsfilter zurücksetzen
-                    </button>
-
-                    {filteredItems
-                        .filter(item => !item.borrowed ||
-                            editingCombination.itemIds.includes(item.id))
-                        .map(item => (
-                            <div key={item.id}>
-                                <label>
-                                    <input
-                                        type="checkbox"
-                                        checked={editingCombination.itemIds.includes(item.id)}
-                                        onChange={() => {
-                                            const selectedIds = editingCombination.itemIds;
-
-                                            setEditingCombination({
-                                                ...editingCombination,
-                                                itemIds: selectedIds.includes(item.id)
-                                                    ? selectedIds.filter(id => id !== item.id)
-                                                    : [...selectedIds, item.id]
-                                            });
-                                        }}
-                                    />
-                                    {item.name} – {item.color}
-                                </label>
-                            </div>
-                        ))}
-
-                    <button
-                        onClick={updateCombination}
-                        disabled={editing}
-                    >
-                        Änderungen speichern
-                    </button>
-
-                    <button onClick={() => setEditingCombination(null)}>
-                        Abbrechen
-                    </button>
+                        <button
+                            type="button"
+                            className="saved-cancel-button"
+                            onClick={() => setEditingCombination(null)}
+                        >
+                            Abbrechen
+                        </button>
+                    </div>
                 </section>
             )}
 
-            {loading && <p>Wird geladen...</p>}
-
-            {error && <p>{error}</p>}
-
-            {!loading && !error && combinations.length === 0 && (
-                <p>Keine passenden Kombinationen gefunden.</p>
+            {/* Ladezustand und Fehlermeldung */}
+            {loading && (
+                <div className="saved-empty-state">
+                    <p>Deine Kombinationen werden geladen ...</p>
+                </div>
             )}
 
-            <div style={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                gap: '20px'
-            }}>
+            {error && (
+                <p className="error-message" role="alert">
+                    {error}
+                </p>
+            )}
 
-                {combinations.map(combination => (
+            {!loading && !error && combinations.length === 0 && (
+                <div className="saved-empty-state">
+                    <h2>Noch keine Kombinationen gefunden</h2>
+                    <p>
+                        Sobald du Outfits speicherst, findest du sie hier
+                        in deinem persönlichen Archiv.
+                    </p>
+                </div>
+            )}
 
-                    <article
-                        key={combination.id}
-                        style={{
-                            border: '1px solid #ccc',
-                            borderRadius: '12px',
-                            padding: '24px'
-                        }}
-                    >
-                        <h2>{combination.name}</h2>
+            {/* Gespeicherte Kombinationen */}
+            {!loading && !error && combinations.length > 0 && (
+                <section className="saved-results">
 
-                        {combination.itemIds.map(itemId => {
+                    <div className="saved-results-heading">
+                        <div>
+                            <h2>Deine gespeicherten Outfits</h2>
+                            <p>
+                                Seite {page + 1} von {totalPages}
+                            </p>
+                        </div>
+                    </div>
 
-                            const item = items.find(
-                                item => item.id === itemId
-                            );
+                    <div className="saved-combination-grid">
+                        {combinations.map(combination => (
+                            <article
+                                className="saved-combination-card"
+                                key={combination.id}
+                            >
+                                <div className="saved-card-heading">
+                                    <div>
+                                        <span className="saved-card-eyebrow">
+                                            DEIN OUTFIT
+                                        </span>
+                                        <h3>{combination.name}</h3>
+                                    </div>
+                                    <span className="saved-card-icon">✦</span>
+                                </div>
 
-                            return (
-                                <p key={itemId}>
-                                    {item
-                                        ? `${item.name} – ${item.color ?? 'Keine Farbe'}`
-                                        : `Item ${itemId}`}
-                                </p>
-                            );
-                        })}
-                        <OutfitCheck
-                            items={items}
-                            itemIds={combination.itemIds}
-                        />
+                                {combination.description && (
+                                    <p className="saved-description">
+                                        {combination.description}
+                                    </p>
+                                )}
 
+                                <div className="saved-tags">
+                                    {combination.season && (
+                                        <span>{combination.season}</span>
+                                    )}
+                                    {combination.occasion && (
+                                        <span>{combination.occasion}</span>
+                                    )}
+                                </div>
+
+                                <div className="saved-card-divider" />
+
+                                <div className="saved-card-items">
+                                    <h4>Enthaltene Kleidungsstücke</h4>
+
+                                    {combination.itemIds.map(itemId => {
+                                        const item = items.find(
+                                            item => item.id === itemId
+                                        );
+
+                                        return (
+                                            <div
+                                                className="saved-card-item"
+                                                key={itemId}
+                                            >
+                                                <span className="saved-card-item-name">
+                                                    {item?.name ?? `Item ${itemId}`}
+                                                </span>
+                                                <span className="saved-card-item-color">
+                                                    {item
+                                                        ? item.color ?? 'Keine Farbe'
+                                                        : ''}
+                                                </span>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+
+                                <div className="saved-outfit-check">
+                                    <OutfitCheck
+                                        items={items}
+                                        itemIds={combination.itemIds}
+                                    />
+                                </div>
+
+                                <div className="saved-card-actions">
+                                    <button
+                                        type="button"
+                                        onClick={() => editCombination(combination.id)}
+                                        disabled={editing || deleting}
+                                    >
+                                        Bearbeiten
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        className="saved-delete-button"
+                                        onClick={() => deleteCombination(combination.id)}
+                                        disabled={deleting || editing}
+                                    >
+                                        {deleting ? 'Wird gelöscht...' : 'Löschen'}
+                                    </button>
+                                </div>
+                            </article>
+                        ))}
+                    </div>
+
+                    {/* Seitennavigation */}
+                    <div className="saved-pagination">
                         <button
-                            onClick={() => deleteCombination(combination.id)}
-                            disabled={deleting}
+                            type="button"
+                            disabled={page === 0 || loading || editing || deleting}
+                            onClick={() => setPage(previous => previous - 1)}
                         >
-                            Löschen
+                            ← Zurück
                         </button>
 
+                        <span>
+                            Seite <strong>{page + 1}</strong> von {totalPages}
+                        </span>
+
                         <button
-                            onClick={() => editCombination(combination.id)}
-                            disabled={editing || deleting}
+                            type="button"
+                            disabled={
+                                page + 1 >= totalPages ||
+                                loading ||
+                                editing ||
+                                deleting
+                            }
+                            onClick={() => setPage(previous => previous + 1)}
                         >
-                            Bearbeiten
+                            Weiter →
                         </button>
-
-                    </article>
-                ))}
-
-            </div>
-
-            {/* Navigation zwischen den Seiten */}
-            <div>
-                <button
-                    disabled={page === 0 || loading || editing || deleting}
-                    onClick={() => setPage(previous => previous - 1)}
-                >
-                    Zurück
-                </button>
-
-                <span>
-                    Seite {totalPages === 0 ? 0 : page + 1} von {totalPages}
-                </span>
-
-                <button
-                    disabled={page + 1 >= totalPages || loading || editing || deleting}
-                    onClick={() => setPage(previous => previous + 1)}
-                >
-                    Weiter
-                </button>
-            </div>
+                    </div>
+                </section>
+            )}
 
         </main>
     );
+
 }

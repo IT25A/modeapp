@@ -116,111 +116,176 @@ export default function OutfitSuggestions() {
      * HTML-SUGGESTION *
      ****************/
     return (
-        <main style={{ padding: '32px' }}>
+        <main className="outfit-suggestions-page">
 
-            <h1>Outfit-Vorschläge</h1>
+            <header className="page-header">
+                <h1>Outfit-Vorschläge</h1>
+                <p>
+                    Lass dich inspirieren und entdecke neue Kombinationen
+                    aus deinem Kleiderschrank.
+                </p>
+            </header>
 
-            <p>
-                Entdecke passende Kombinationen aus deinem Kleiderschrank.
-            </p>
+            <section className="suggestion-filter-panel">
+                <div className="suggestion-section-header">
+                    <div>
+                        <h2>Finde dein Outfit</h2>
+                        <p>
+                            Wähle eine Jahreszeit und einen Anlass,
+                            um passende Outfits zu entdecken.
+                        </p>
+                    </div>
+                </div>
 
-            <div style={{ margin: '24px 0' }}>
+                <div className="suggestion-filters">
+                    <label>
+                        Jahreszeit
+                        <select
+                            value={season}
+                            onChange={event => setSeason(event.target.value)}
+                        >
+                            <option value="">Alle Jahreszeiten</option>
+                            <option value="SPRING">Frühling</option>
+                            <option value="SUMMER">Sommer</option>
+                            <option value="AUTUMN">Herbst</option>
+                            <option value="WINTER">Winter</option>
+                            <option value="MODERATE">Mild</option>
+                        </select>
+                    </label>
 
-                <label>
-                    Jahreszeit: {' '}
-                    <select
-                        value={season}
-                        onChange={event => setSeason(event.target.value)}
+                    <label>
+                        Anlass
+                        <select
+                            value={occasion}
+                            onChange={event => setOccasion(event.target.value)}
+                        >
+                            <option value="">Alle Anlässe</option>
+                            <option value="UNI">Uni</option>
+                            <option value="DATE">Date</option>
+                            <option value="PARTY">Party</option>
+                            <option value="WORK">Arbeit</option>
+                            <option value="OUTDOOR">Outdoor</option>
+                            <option value="SPORT">Sport</option>
+                            <option value="FORMAL">Formell</option>
+                        </select>
+                    </label>
+
+                    <button
+                        type="button"
+                        onClick={loadSuggestions}
+                        disabled={loading || saving}
                     >
-                        <option value="">Alle Jahreszeiten</option>
-                        <option value="SPRING">Frühling</option>
-                        <option value="SUMMER">Sommer</option>
-                        <option value="AUTUMN">Herbst</option>
-                        <option value="WINTER">Winter</option>
-                        <option value="MODERATE">Mild</option>
-                    </select>
-                </label>
+                        {loading ? 'Outfits werden erstellt...' : 'Outfits generieren'}
+                    </button>
+                </div>
+            </section>
 
-                {' '}
-
-                <label>
-                    Anlass: {' '}
-                    <select
-                        value={occasion}
-                        onChange={event => setOccasion(event.target.value)}
-                    >
-                        <option value="">Alle Anlässe</option>
-                        <option value="UNI">Uni</option>
-                        <option value="DATE">Date</option>
-                        <option value="PARTY">Party</option>
-                        <option value="WORK">Arbeit</option>
-                        <option value="OUTDOOR">Outdoor</option>
-                        <option value="SPORT">Sport</option>
-                        <option value="FORMAL">Formell</option>
-                    </select>
-                </label>
-
-                {' '}
-
-                <button
-                    onClick={loadSuggestions}
-                    disabled={loading || saving}
-                >
-                    {loading ? 'Wird geladen...' : 'Outfits generieren'}
-                </button>
-
-            </div>
-
-            {error && <p role="alert">{error}</p>}
-
-            {searched && suggestions.length === 0 && (
-                <p>Keine passenden Outfits gefunden.</p>
+            {error && (
+                <p className="error-message" role="alert">
+                    {error}
+                </p>
             )}
 
-            <div style={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                gap: '20px'
-            }}>
+            {loading && (
+                <div className="suggestion-empty-state">
+                    <p>Deine Outfits werden zusammengestellt ...</p>
+                </div>
+            )}
 
-                {suggestions.map((outfit, index) => (
+            {searched && !loading && suggestions.length === 0 && (
+                <div className="suggestion-empty-state">
+                    <h2>Keine passenden Outfits gefunden</h2>
+                    <p>
+                        Versuche es mit einer anderen Jahreszeit
+                        oder einem anderen Anlass.
+                    </p>
+                </div>
+            )}
 
-                    <article
-                        key={outfit.join('-')}
-                        style={{
-                            border: '1px solid #ccc',
-                            borderRadius: '12px',
-                            padding: '24px',
-                            minWidth: '200px'
-                        }}
-                    >
+            {!searched && !loading && (
+                <div className="suggestion-empty-state suggestion-welcome">
+                    <h2>Dein Kleiderschrank, neue Möglichkeiten.</h2>
+                    <p>
+                        Lass dir inspirierende Kombinationen aus deinen
+                        Kleidungsstücken zusammenstellen.
+                    </p>
+                </div>
+            )}
 
-                        <h2>Outfit {index + 1}</h2>
+            {suggestions.length > 0 && (
+                <section className="suggestion-results">
 
-                        {outfit.map(itemId => {
+                    <div className="suggestion-results-header">
+                        <div>
+                            <h2>Deine Outfit-Vorschläge</h2>
+                            <p>
+                                Wir haben {suggestions.length} Kombinationen
+                                für dich gefunden.
+                            </p>
+                        </div>
+                        <span className="suggestion-count">
+                            {suggestions.length} Outfits
+                        </span>
+                    </div>
 
-                            const item = items.find(
-                                item => item.id === itemId
-                            );
+                    <div className="suggestion-grid">
+                        {suggestions.map((outfit, index) => (
+                            <article
+                                className="suggestion-card"
+                                key={outfit.join('-')}
+                            >
+                                <div className="suggestion-card-heading">
+                                    <span className="suggestion-number">
+                                        {String(index + 1).padStart(2, '0')}
+                                    </span>
+                                    <h3>Outfit {index + 1}</h3>
+                                </div>
 
-                            return (
-                                <p key={itemId}>
-                                    {item
-                                        ? `${item.name} – ${item.color ?? 'Keine Farbe'}`
-                                        : `Item ${itemId}`}
-                                </p>
-                            );
-                        })}
-                        <button
-                            onClick={() => saveOutfit(outfit)}
-                            disabled={saving}
-                        >
-                            {saving ? 'Wird gespeichert...' : 'Outfit speichern'}
-                        </button>
-                    </article>
-                ))}
+                                <div className="suggestion-items">
+                                    {outfit.map(itemId => {
+                                        const item = items.find(
+                                            item => item.id === itemId
+                                        );
 
-            </div>
+                                        return (
+                                            <div
+                                                className="suggestion-item"
+                                                key={itemId}
+                                            >
+                                                <div>
+                                                    <span className="suggestion-item-name">
+                                                        {item?.name ?? `Item ${itemId}`}
+                                                    </span>
+                                                    <span className="suggestion-item-color">
+                                                        {item
+                                                            ? item.color ?? 'Keine Farbe angegeben'
+                                                            : ' '}
+                                                    </span>
+                                                </div>
+                                                <span className="suggestion-item-category">
+                                                    {item?.category ?? ''}
+                                                </span>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+
+                                <div className="suggestion-card-footer">
+                                    <button
+                                        type="button"
+                                        onClick={() => saveOutfit(outfit)}
+                                        disabled={saving}
+                                    >
+                                        {saving
+                                            ? 'Wird gespeichert...'
+                                            : 'Outfit speichern'}
+                                    </button>
+                                </div>
+                            </article>
+                        ))}
+                    </div>
+                </section>
+            )}
 
         </main>
     );

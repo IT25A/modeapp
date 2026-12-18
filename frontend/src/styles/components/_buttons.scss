@@ -18,6 +18,13 @@ button {
   }
 }
 
+//Button zu abmelden
+.logout-button {
+  display: inline-block;
+  width: fit-content;
+  align-self: flex-end;
+}
+
 // Primärer Button
 button[type="submit"],
 button:not(.delete-button) {

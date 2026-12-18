@@ -58,7 +58,7 @@ function App() {
         <>
             <Header />
 
-            <button onClick={handleLogout}>
+            <button className="logout-button" onClick={handleLogout}>
                 Abmelden
             </button>
 
