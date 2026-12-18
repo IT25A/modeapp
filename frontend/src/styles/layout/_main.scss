@@ -1,0 +1,44 @@
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+// Einheitlicher Inhaltsbereich aller Seiten
+#root > main,
+#root > .page-content {
+  width: 100%;
+  max-width: 1600px;
+  margin-inline: auto;
+  padding-inline: clamp(24px, 5vw, 80px);
+  padding-block: 40px;
+  flex: 1;
+}
+
+// Seitenüberschriften
+.page-header {
+  width: 100%;
+  margin-bottom: 32px;
+}
+
+// Einheitliche Abstände zwischen größeren Seitenbereichen
+.page-section {
+  width: 100%;
+  margin-bottom: 40px;
+}
+
+// Inhalte, die nicht die gesamte Breite einnehmen sollen
+.content-narrow {
+  width: 100%;
+  max-width: 900px;
+  margin-inline: auto;
+}
+
+// Kleinere Inhaltsbereiche, beispielsweise Formulare
+.content-centered {
+  width: 100%;
+  max-width: 600px;
+  margin-inline: auto;
+}

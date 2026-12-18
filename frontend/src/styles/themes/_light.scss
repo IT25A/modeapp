@@ -1,0 +1,19 @@
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --color-background: #f8f5f2;
+  --color-surface: #ffffff;
+  --color-surface-secondary: #f0e7e8;
+
+  --color-text: #30272c;
+  --color-text-muted: #81757a;
+
+  --color-primary: #702d42;
+  --color-primary-hover: #49212e;
+  --color-primary-soft: #f0e4e7;
+
+  --color-border: #e8dfe1;
+
+  --color-shadow: rgba(40, 20, 28, 0.06);
+}
