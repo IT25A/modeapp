@@ -68,7 +68,7 @@
   }
 
   .error-message {
-    color: #c0394b;
+    color: var(--color-danger);
   }
 }
 
@@ -118,6 +118,7 @@
       border-color: var(--color-primary);
     }
   }
+}
 
 .sort-controls {
   select {
@@ -134,6 +135,4 @@
       outline-offset: 2px;
     }
   }
-}
-
 }

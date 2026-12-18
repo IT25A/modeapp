@@ -77,13 +77,13 @@
 }
 
 .available {
-  background-color: #e4eee6;
-  color: #356344;
+  background-color: var(--color-success-background);
+  color: var(--color-success);
 }
 
 .borrowed {
-  background-color: #f3e5e8;
-  color: #8b4359;
+  background-color: var(--color-danger-background);
+  color: var(--color-danger);
 }
 
 .item-actions {
