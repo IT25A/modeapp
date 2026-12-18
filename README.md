@@ -41,3 +41,21 @@ npm run dev
     #cdb0b5
     #e6d7da
     #ffffff 
+
+## Testbenutzer und Testdaten
+
+Beim Start des Backends wird ein Testbenutzer mit vorbereiteten
+Kleidungsstücken automatisch angelegt.
+
+### Zugangsdaten
+
+- E-Mail: testuser@test.de
+- Passwort: Test12345
+
+
+Eine zusätzliche Registrierung ist für den Testzugang nicht erforderlich.
+
+Alternativ können Benutzer ein eigenes Konto registrieren.
+Dieses besitzt zunächst einen leeren Kleiderschrank.
+
+
