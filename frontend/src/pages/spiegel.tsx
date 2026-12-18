@@ -1,11 +1,42 @@
 import { useEffect, useRef, useState } from "react";
-
+// Aufbau eines Zitats
+interface Quote {
+    id: number;
+    quote: string;
+    author: string;
+}
+//Spiegel anzeigen mit Kamera oeffnen
 export default function Spiegel() {
     const videoRef = useRef<HTMLVideoElement>(null);
     const streamRef = useRef<MediaStream | null>(null);
+    // Speichert das aktuell angezeigte Zitat
+    const [quote, setQuote] = useState<Quote | null>(null);
 
     const [status, setStatus] = useState<"aus" | "startet" | "an">("aus");
     const [meldung, setMeldung] = useState("");
+
+    /** Lädt ein zufälliges Zitat aus der JSON-Datei. */
+    async function loadQuote() {
+        try {
+            const response = await fetch('/data/quotes.json');
+
+            if (!response.ok) {
+                throw new Error('Zitate konnten nicht geladen werden.');
+            }
+
+            const data: Quote[] = await response.json();
+
+            if (data.length > 0) {
+                // Wählt ein zufälliges Zitat aus
+                const randomIndex = Math.floor(Math.random() * data.length);
+
+                setQuote(data[randomIndex]);
+            }
+
+        } catch {
+            console.error('Zitate konnten nicht geladen werden.');
+        }
+    }
 
     async function kameraOeffnen() {
         setStatus("startet");
@@ -50,6 +81,10 @@ export default function Spiegel() {
             streamRef.current?.getTracks().forEach(track => track.stop());
         };
     }, []);
+    // Lädt ein Zitat beim Öffnen der Spiegelseite
+    useEffect(() => {
+        loadQuote();
+    }, []);
 
     return (
         <main>
@@ -72,6 +107,17 @@ export default function Spiegel() {
                     transform: "scaleX(-1)"
                 }}
             />
+            {/* Zeigt ein motivierendes Zitat an */}
+            {quote && (
+                <blockquote>
+                    <p>„{quote.quote}“</p>
+                    <footer>– {quote.author}</footer>
+                </blockquote>
+            )}
+
+            <button onClick={loadQuote}>
+                Neues Zitat
+            </button>
 
             <p>{meldung}</p>
         </main>

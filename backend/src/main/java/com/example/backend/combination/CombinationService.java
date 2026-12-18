@@ -122,13 +122,19 @@ public class CombinationService {
                 .map(this::mapToResponse);
     }
 
-    /** Ruft eine einzelne Kombination ab. */
+    /** Ruft eine einzelne Kombination des angemeldeten Benutzers ab. */
     @Transactional(readOnly = true)
-    public CombinationResponse getCombinationById(Long id) {
+    public CombinationResponse getCombinationById(Long id, Long ownerId) {
 
         Combination combination = combinationRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Combination not found"));
+
+        // Prüft, ob die Kombination dem angemeldeten Benutzer gehört
+        if (!combination.getOwner().getId().equals(ownerId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "Access denied");
+        }
 
         return mapToResponse(combination);
     }

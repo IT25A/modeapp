@@ -1,4 +1,4 @@
-import './navi.css';
+import '../../navi.css';
 
 export default function Header() {
 

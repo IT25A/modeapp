@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import {getAuthHeaders} from "../api/auth.ts";
 
 interface Item { //wie ein Item.Objekt aufgebaut ist
     id: number;
@@ -9,7 +10,7 @@ interface Item { //wie ein Item.Objekt aufgebaut ist
 
 export default function OutfitSuggestions() {
 
-    const ownerId = 1; //vorläufig
+    //const ownerId = 1; //vorläufig
 
     const [season, setSeason] = useState(''); //string
     const [occasion, setOccasion] = useState(''); //string
@@ -32,9 +33,7 @@ export default function OutfitSuggestions() {
         setSuggestions([]);
 
         try {
-            const params = new URLSearchParams({
-                ownerId: String(ownerId)
-            });
+            const params = new URLSearchParams();
 
             if (season) {
                 params.append('season', season);
@@ -46,12 +45,18 @@ export default function OutfitSuggestions() {
 
             // Kleidungsstücke aus dem Backend abrufen
             const itemsResponse = await fetch(
-                `/api/items/user/${ownerId}`
+                `/api/items/mine`,
+            {
+                headers: getAuthHeaders()
+            }
             );
 
             // Outfit-Vorschläge aus dem Backend abrufen
             const suggestionsResponse = await fetch(
-                `/api/combinations/suggestions?${params}`
+                `/api/combinations/suggestions?${params}`,
+                {
+                    headers: getAuthHeaders()
+                }
             );
 
             if (!itemsResponse.ok || !suggestionsResponse.ok) {
@@ -85,10 +90,11 @@ export default function OutfitSuggestions() {
         setSaving(true);
 
         try {
-            const response = await fetch(`/api/combinations?ownerId=${ownerId}`, {
+            const response = await fetch('/api/combinations', {
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'application/json'
+                    'Content-Type': 'application/json',
+                    ...getAuthHeaders()
                 },
                 body: JSON.stringify({
                     name: name.trim(),

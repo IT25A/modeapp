@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 
-import Header from "../Header";
+import Header from "./components/Header";
 import Home from "./pages/Home.tsx";
 import CreateCombination from "./pages/CreateCombination.tsx";
 import OutfitSuggestions from "./pages/OutfitSuggestions.tsx";

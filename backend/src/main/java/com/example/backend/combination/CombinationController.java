@@ -10,6 +10,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.data.web.PagedModel;
 import java.util.List;
+import org.springframework.security.core.Authentication;
+import com.example.backend.user.UserService;
 
 @RestController
 @RequestMapping("/api/combinations")
@@ -17,32 +19,46 @@ public class CombinationController
 {
 
     private final CombinationService combinationService;
+    private final UserService userService;
 
-    public CombinationController(CombinationService combinationService) {
+    public CombinationController(
+            CombinationService combinationService,
+            UserService userService) {
+
         this.combinationService = combinationService;
+        this.userService = userService;
     }
 
-    /** Neue Kombination erstellen. */
+    // Ermittelt die ID des angemeldeten Benutzers
+    private Long getOwnerId(Authentication authentication) {
+        return userService.getUserByEmail(authentication.getName()).id();
+    }
+
+    /** Erstellt eine Kombination für den angemeldeten Benutzer. */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public CombinationResponse createCombination(
             @Valid @RequestBody CombinationRequest request,
-            @RequestParam Long ownerId) {
+            Authentication authentication) {
 
-        return combinationService.createCombination(request, ownerId);
+        return combinationService.createCombination(
+                request, getOwnerId(authentication));
     }
 
     /** Alle Kombinationen eines Nutzers abrufen. */
-    @GetMapping(value = "/user/{userId}", params = "!page")
+    /** Alle eigenen Kombinationen abrufen. */
+    @GetMapping(value = "/mine", params = "!page")
     public List<CombinationResponse> getCombinationsByUser(
-            @PathVariable Long userId) {
+            Authentication authentication) {
 
-        return combinationService.getCombinationsByUser(userId);
+        return combinationService.getCombinationsByUser(
+                getOwnerId(authentication));
     }
-    /** Ruft Kombinationen eines Nutzers mit Pagination und Filtern ab. */
-    @GetMapping(value = "/user/{userId}", params = "page")
+
+    /** Eigene Kombinationen mit Pagination und Filtern abrufen. */
+    @GetMapping(value = "/mine", params = "page")
     public PagedModel<CombinationResponse> getPaginatedCombinations(
-            @PathVariable Long userId,
+            Authentication authentication,
             @RequestParam int page,
             @RequestParam(defaultValue = "5") int size,
             @RequestParam(defaultValue = "") String name,
@@ -51,45 +67,51 @@ public class CombinationController
 
         return new PagedModel<>(
                 combinationService.getPaginatedCombinations(
-                        userId, page, size, name, season, occasion)
+                        getOwnerId(authentication),
+                        page, size, name, season, occasion)
         );
     }
 
-    /** Einzelne Kombination abrufen. */
+    /** Einzelne eigene Kombination abrufen. */
     @GetMapping("/{id}")
     public CombinationResponse getCombinationById(
-            @PathVariable Long id) {
+            @PathVariable Long id,
+            Authentication authentication) {
 
-        return combinationService.getCombinationById(id);
+        return combinationService.getCombinationById(
+                id, getOwnerId(authentication));
     }
 
-    /** Kombination bearbeiten. */
+    /** Eigene Kombination bearbeiten. */
     @PutMapping("/{id}")
     public CombinationResponse updateCombination(
             @PathVariable Long id,
             @Valid @RequestBody CombinationRequest request,
-            @RequestParam Long ownerId) {
+            Authentication authentication) {
 
-        return combinationService.updateCombination(id, request, ownerId);
+        return combinationService.updateCombination(
+                id, request, getOwnerId(authentication));
     }
 
-    /** Kombination löschen. */
+    /** Eigene Kombination löschen. */
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteCombination(
             @PathVariable Long id,
-            @RequestParam Long ownerId) {
+            Authentication authentication) {
 
-        combinationService.deleteCombination(id, ownerId);
+        combinationService.deleteCombination(
+                id, getOwnerId(authentication));
     }
-    /** Generiert Outfit-Vorschläge passend zur Jahreszeit und zum Anlass. */
+
+    /** Outfit-Vorschläge für den angemeldeten Benutzer generieren. */
     @GetMapping("/suggestions")
     public List<List<Long>> getSuggestions(
-            @RequestParam Long ownerId,
+            Authentication authentication,
             @RequestParam(required = false) Season season,
             @RequestParam(required = false) Occasion occasion) {
 
         return combinationService.suggestCombinations(
-                ownerId, season, occasion);
+                getOwnerId(authentication), season, occasion);
     }
 }

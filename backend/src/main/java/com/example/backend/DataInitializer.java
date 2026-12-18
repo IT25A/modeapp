@@ -12,18 +12,26 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
-
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.context.annotation.Profile;
 @Component
+@Profile("testdata")
 public class DataInitializer implements CommandLineRunner {
 
     private final UserRepository userRepository;
     private final ItemRepository itemRepository;
+    private final PasswordEncoder passwordEncoder;
 
+    // Festes Passwort für das lokale Testkonto
+    private final String testPassword = "Test12345";
     public DataInitializer(
             UserRepository userRepository,
-            ItemRepository itemRepository) {
+            ItemRepository itemRepository,
+            PasswordEncoder passwordEncoder) {
+
         this.userRepository = userRepository;
         this.itemRepository = itemRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
@@ -31,14 +39,23 @@ public class DataInitializer implements CommandLineRunner {
     public void run(String... args) {
          System.out.println(">>> DATA INITIALIZER WIRD AUSGEFÜHRT <<<");
 
-        // Test-User erstellen oder vorhandenen User verwenden
-        User anna = userRepository.findByUsername("anna")
+        // Erstellt einen Testbenutzer mit gehashtem Passwort
+        User testUser = userRepository.findByEmail("testuser@test.de")
                 .orElseGet(() -> {
                     User user = new User();
-                    user.setUsername("anna");
-                    user.setEmail("anna@test.de");
+                    user.setUsername("TestUser");
+                    user.setEmail("testuser@test.de");
+                    user.setPassword(passwordEncoder.encode(testPassword));
                     return userRepository.save(user);
                 });
+
+            // Verhindert die Zuordnung der Testdaten zu einem anderen Benutzer
+        if (!"testuser@test.de".equals(testUser.getEmail())) {
+            throw new IllegalStateException("Testbenutzername bereits vergeben.");
+        }
+        // Aktualisiert das Passwort des Testbenutzers
+        testUser.setPassword(passwordEncoder.encode(testPassword));
+        userRepository.save(testUser);
 
         /** Keine Duplikate bei erneutem Start
         if (!itemRepository.findByOwnerId(anna.getId()).isEmpty()) {
@@ -191,10 +208,8 @@ public class DataInitializer implements CommandLineRunner {
 
         for (SeedItem data : items) {
 
-            // Prüft anhand des Namens, ob das Item bereits existiert
-            // Bereits vorhandene Kleidungsstücke überspringen
-
-            boolean exists = itemRepository.findByOwnerId(anna.getId())
+            // Verhindert doppelte Testkleidungsstücke
+            boolean exists = itemRepository.findByOwnerId(testUser.getId())
                     .stream()
                     .anyMatch(existing -> existing.getName().equals(data.name()));
 
@@ -217,7 +232,7 @@ public class DataInitializer implements CommandLineRunner {
             item.setSeason(data.season());
             item.setOccasion(data.occasion());
 
-            item.setOwner(anna);
+            item.setOwner(testUser);
             item.setBorrowed(data.borrowed());
 
             if (data.borrowed()) {
@@ -230,9 +245,7 @@ public class DataInitializer implements CommandLineRunner {
             index++;
         }
 
-        System.out.println(
-                items.size() + " Test-Items für Anna erstellt!"
-        );
+        System.out.println("Testdaten für TestUser bereitgestellt!");
     }
 
     private static SeedItem s(

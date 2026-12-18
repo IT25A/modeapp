@@ -59,11 +59,10 @@ class CombinationServiceTest {
         when(combinationRepository.findById(id))
                 .thenReturn(Optional.empty());
 
-        // Act: Zu testende Methode ausführen
+        // Act: Zu testende Methode ausführen, IL simuliert in Tests die ID des angemeldeten Benutzer
         ResponseStatusException exception = assertThrows(
                 ResponseStatusException.class,
-                () -> combinationService.getCombinationById(id)
-        );
+                () -> combinationService.getCombinationById(id, 1L)        );
 
         // Assert: Erwartetes Ergebnis überprüfen
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
@@ -99,7 +98,7 @@ class CombinationServiceTest {
 
         // Act: Kombination abrufen
         CombinationResponse response =
-                combinationService.getCombinationById(id);
+                combinationService.getCombinationById(id, 1L);
 
         // Assert: Überprüft die zurückgegebenen Daten
         assertEquals(id, response.id());
@@ -111,6 +110,31 @@ class CombinationServiceTest {
         assertEquals(List.of(10L), response.itemIds());
 
         verify(combinationRepository).findById(id);
+    }
+    /** Prüft, dass fremde Kombinationen nicht abgerufen werden können. */
+    @Test
+    void shouldThrowForbiddenWhenAccessingForeignCombination() {
+
+        // Arrange
+        Long id = 1L;
+
+        User owner = new User();
+        ReflectionTestUtils.setField(owner, "id", 1L);
+
+        Combination combination = new Combination();
+        combination.setOwner(owner);
+
+        when(combinationRepository.findById(id))
+                .thenReturn(Optional.of(combination));
+
+        // Act: Benutzer 2 versucht, auf das Outfit von Benutzer 1 zuzugreifen
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> combinationService.getCombinationById(id, 2L)
+        );
+
+        // Assert
+        assertEquals(HttpStatus.FORBIDDEN, exception.getStatusCode());
     }
     /** Prüft das erfolgreiche Erstellen einer neuen Kombination. */
     @Test

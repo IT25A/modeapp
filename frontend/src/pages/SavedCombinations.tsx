@@ -9,6 +9,7 @@
  */
 import OutfitCheck from '../components/OutfitCheck';
 import { useEffect, useState } from 'react';
+import {getAuthHeaders} from "../api/auth.ts";
 
 interface Combination {
     id: number;
@@ -41,7 +42,7 @@ interface Item {
 
 export default function SavedCombinations() {
 
-    const ownerId = 1;
+    //const ownerId = 1;
 
     const [combinations, setCombinations] = useState<Combination[]>([]);
     const [items, setItems] = useState<Item[]>([]);
@@ -97,11 +98,16 @@ export default function SavedCombinations() {
 
                 // Ruft die gefilterten Kombinationen seitenweise ab
                 const response = await fetch(
-                    `/api/combinations/user/${ownerId}?${params.toString()}`
+                    `/api/combinations/mine?${params.toString()}`,
+                {
+                    headers: getAuthHeaders()
+                }
                 );
-
+                // Lädt die eigenen Kleidungsstücke
                 const itemsResponse = await fetch(
-                    `/api/items/user/${ownerId}`
+                    `/api/items/mine`,
+                {        headers: getAuthHeaders()
+                }
                 );
 
                 if (!response.ok || !itemsResponse.ok) {
@@ -144,9 +150,11 @@ export default function SavedCombinations() {
 
         try {
             const response = await fetch(
-                `/api/combinations/${id}?ownerId=${ownerId}`,
+                `/api/combinations/mine/${id}`,
                 {
-                    method: 'DELETE'
+                    method: 'DELETE',
+                    headers: getAuthHeaders()
+
                 }
             );
 
@@ -175,7 +183,11 @@ export default function SavedCombinations() {
         setEditing(true);
 
         try {
-            const response = await fetch(`/api/combinations/${id}`);
+            const response = await fetch(`/api/combinations/${id}`,
+                {
+                    headers: getAuthHeaders()
+                }
+            );
 
             if (!response.ok) {
                 throw new Error('Laden fehlgeschlagen');
@@ -274,11 +286,13 @@ export default function SavedCombinations() {
 
         try {
             const response = await fetch(
-                `/api/combinations/${editingCombination.id}?ownerId=${ownerId}`,
+                `/api/combinations/${editingCombination.id}`,
                 {
                     method: 'PUT',
                     headers: {
-                        'Content-Type': 'application/json'
+                        'Content-Type': 'application/json',
+                        ...getAuthHeaders()
+
                     },
                     body: JSON.stringify({
                         name: editingCombination.name.trim(),

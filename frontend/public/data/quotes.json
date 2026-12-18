@@ -1,0 +1,62 @@
+[
+  {
+    "id": 1,
+    "quote": "Schönheit beginnt in dem Moment, in dem du beschließt, du selbst zu sein.",
+    "author": "Coco Chanel"
+  },
+  {
+    "id": 2,
+    "quote": "Perfektionismus ist ein Mythos. Du bist bereits genug, genau so wie du bist.",
+    "author": "Brené Brown"
+  },
+  {
+    "id": 3,
+    "quote": "Echte Schönheit liegt nicht im Gesicht, echte Schönheit ist ein Licht im Herzen.",
+    "author": "Khalil Gibran"
+  },
+  {
+    "id": 4,
+    "quote": "Sei du selbst; alle anderen sind bereits vergeben.",
+    "author": "Oscar Wilde"
+  },
+  {
+    "id": 5,
+    "quote": "Du bist unvollkommen, dauerhaft und unvermeidlich fehlerhaft. Und du bist wunderschön.",
+    "author": "Amy Bloom"
+  },
+  {
+    "id": 6,
+    "quote": "Wenn wir aufhören, jemand anderes sein zu wollen, entdecken wir, wie schön wir selbst sind.",
+    "author": "Unbekannt"
+  },
+  {
+    "id": 7,
+    "quote": "Sich selbst zu lieben ist der Beginn einer lebenslangen Romanze.",
+    "author": "Oscar Wilde"
+  },
+  {
+    "id": 8,
+    "quote": "Niemand kann dir das Gefühl geben, minderwertig zu sein, ohne deine Einwilligung.",
+    "author": "Eleanor Roosevelt"
+  },
+  {
+    "id": 9,
+    "quote": "Selbstvertrauen ist das erste Geheimnis des Erfolgs.",
+    "author": "Ralph Waldo Emerson"
+  },
+  {
+    "id": 10,
+    "quote": "Du selbst, genauso wie jeder andere im gesamten Universum, verdienst deine Liebe und Zuneigung.",
+    "author": "Buddha"
+  },
+  {
+    "id": 11,
+    "quote": "Vergleiche dich nicht mit anderen. Vergleiche dich mit dem, der du gestern warst.",
+    "author": "Jordan Peterson"
+  },
+  {
+    "id": 12,
+    "quote": "Vertraue dir selbst. Du weißt mehr, als du glaubst, dass du weißt.",
+    "author": "Benjamin Spock"
+  }
+]

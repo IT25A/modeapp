@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import type { FormEvent } from "react";
+import {getAuthHeaders} from "../api/auth.ts";
 
 //aufbau Kleidungsstueck
 interface Item {
@@ -13,7 +14,7 @@ interface Item {
 
 //Unterseite zum manuellen Zusammenstellen eigener Outfits
 export default function CreateCombination() {
-    const ownerId = 1; // vorläufig, bis die Anmeldung umgesetzt ist
+    //const ownerId = 1; // vorläufig, bis die Anmeldung umgesetzt ist
     // Speichert die Filter für die Kleidungsarten
     const [categoryFilter, setCategoryFilter] = useState('');
     const [subCategoryFilter, setSubCategoryFilter] = useState('');
@@ -32,8 +33,9 @@ export default function CreateCombination() {
     // Lädt die verfügbaren Kleidungsstücke des Users
     async function loadItems() {
         try {
-            const response = await fetch(`/api/items/user/${ownerId}`);
-
+            const response = await fetch('/api/items/mine', {
+                headers: getAuthHeaders()
+            });
             if (!response.ok) {
                 throw new Error('Laden fehlgeschlagen');
             }
@@ -128,10 +130,11 @@ export default function CreateCombination() {
 
 
             try {
-                const response = await fetch(`/api/combinations?ownerId=${ownerId}`, {
+                const response = await fetch('/api/combinations', {
                     method: 'POST',
                     headers: {
-                        'Content-Type': 'application/json'
+                        'Content-Type': 'application/json',
+                        ...getAuthHeaders()
                     },
                     body: JSON.stringify({
                         name: name.trim(),
