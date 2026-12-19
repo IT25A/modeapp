@@ -4,6 +4,16 @@ import { useEffect, useState } from "react";
 import type { Friend } from "../api/friends";
 import { getFriends } from "../api/friends";
 
+import ItemCard from "../components/ItemCard";
+import ItemSort from "../components/ItemSort";
+import ItemFilter from "../components/ItemFilter";
+
+import type {
+    SortCriterion,
+    SortDirection,
+    ItemFilters
+} from "../types/SortAndFilter";
+
 import {
     getReceivedLoans,
     getSentLoans,
@@ -33,6 +43,26 @@ export default function LendingPage() {
 
     const [friendItems, setFriendItems] =
         useState<Item[]>([]);
+    // Sortierung des fremden Kleiderschranks
+    const [friendSortCriterion, setFriendSortCriterion] =
+        useState<SortCriterion | "">("");
+
+    const [friendSortDirection, setFriendSortDirection] =
+        useState<SortDirection>("asc");
+
+    // Filter des fremden Kleiderschranks
+    const [friendFilters, setFriendFilters] =
+        useState<ItemFilters>({
+            category: "all",
+            color: "all",
+            season: "all",
+            occasion: "all",
+            borrowed: "all"
+        });
+
+    // Filter ein- und ausblenden
+    const [showFriendFilters, setShowFriendFilters] =
+        useState(false);
 
     const [receivedLoans, setReceivedLoans] =
         useState<LoanRequest[]>([]);
@@ -50,13 +80,14 @@ export default function LendingPage() {
     const [error, setError] = useState("");
 
     const [success, setSuccess] = useState("");
+    
 
     // Aktuelles Datum im Format YYYY-MM-DD
     const now = new Date();
 
     const today =
         `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-
+    
     // Datum deutsch anzeigen
     function formatDate(date: string) {
 
@@ -129,6 +160,22 @@ export default function LendingPage() {
 
         setSelectedFriend(friend);
         setFriendItems([]);
+
+        // Sortierung zurücksetzen
+        setFriendSortCriterion("");
+        setFriendSortDirection("asc");
+
+        // Filter zurücksetzen
+        setFriendFilters({
+            category: "all",
+            color: "all",
+            season: "all",
+            occasion: "all",
+            borrowed: "all"
+        });
+
+        setShowFriendFilters(false);
+
         setError("");
         setSuccess("");
         setLoadingItems(true);
@@ -153,7 +200,88 @@ export default function LendingPage() {
 
         }
     }
+    // Kleidungsstücke des Freundes filtern und sortieren
+const visibleFriendItems = friendItems
+    .filter(item => {
 
+        if (
+            friendFilters.category !== "all" &&
+            item.category !== friendFilters.category
+        ) {
+            return false;
+        }
+
+        if (
+            friendFilters.color !== "all" &&
+            item.color !== friendFilters.color
+        ) {
+            return false;
+        }
+
+        if (
+            friendFilters.season !== "all" &&
+            item.season !== friendFilters.season
+        ) {
+            return false;
+        }
+
+        if (
+            friendFilters.occasion !== "all" &&
+            item.occasion !== friendFilters.occasion
+        ) {
+            return false;
+        }
+
+        if (
+            friendFilters.borrowed === "yes" &&
+            !item.borrowed
+        ) {
+            return false;
+        }
+
+        if (
+            friendFilters.borrowed === "no" &&
+            item.borrowed
+        ) {
+            return false;
+        }
+
+        return true;
+
+    })
+    .sort((a, b) => {
+
+        if (!friendSortCriterion) {
+            return 0;
+        }
+
+        const aValue = a[friendSortCriterion];
+        const bValue = b[friendSortCriterion];
+
+        let result = 0;
+
+        if (
+            typeof aValue === "number" &&
+            typeof bValue === "number"
+        ) {
+
+            result = aValue - bValue;
+
+        } else {
+
+            result = String(aValue ?? "")
+                .localeCompare(
+                    String(bValue ?? ""),
+                    "de"
+                );
+
+        }
+
+        return friendSortDirection === "asc"
+            ? result
+            : -result;
+
+    });
     // Ausleihe anfragen
     async function handleBorrow(item: Item) {
 
@@ -513,6 +641,7 @@ export default function LendingPage() {
 
                     </div>
 
+                    
                     {selectedFriend && (
 
                         <section className="lending-wardrobe">
@@ -527,85 +656,189 @@ export default function LendingPage() {
 
                             {!loadingItems && friendItems.length === 0 && (
 
-                                <p>
-                                    Dieser Kleiderschrank enthält
-                                    keine Kleidungsstücke.
-                                </p>
+                                <div className="empty-state">
+
+                                    <h2>Dieser Kleiderschrank ist noch leer.</h2>
+
+                                    <p>
+                                        Dein Freund hat noch keine Kleidungsstücke hinzugefügt.
+                                    </p>
+
+                                </div>
 
                             )}
 
-                            <div className="lending-grid">
+                            {!loadingItems && friendItems.length > 0 && (
 
-                                {friendItems.map(item => (
+                                <>
 
-                                    <article
-                                        className="lending-card"
-                                        key={item.id}
-                                    >
+                                    <section className="organize-section">
 
-                                        <h3>{item.name}</h3>
+                                        <div className="organize-header">
 
-                                        <p>
-                                            Kategorie: {item.category}
-                                        </p>
+                                            <div>
+                                                <h2>Kleidungsstücke organisieren</h2>
 
-                                        {item.subCategory && (
-                                            <p>
-                                                Unterkategorie: {item.subCategory}
-                                            </p>
-                                        )}
-
-                                        <p>
-                                            Farbe: {item.color || "Keine Angabe"}
-                                        </p>
-
-                                        {item.description && (
-                                            <p>{item.description}</p>
-                                        )}
-
-                                        {item.borrowed ? (
-
-                                            <p className="lending-unavailable">
-                                                Bereits ausgeliehen
-                                            </p>
-
-                                        ) : (
-
-                                            <div className="lending-borrow-form">
-
-                                                <label htmlFor={`return-${item.id}`}>
-                                                    Gewünschtes Rückgabedatum
-                                                </label>
-
-                                                <input
-                                                    id={`return-${item.id}`}
-                                                    type="date"
-                                                    min={today}
-                                                    value={returnDates[item.id] || ""}
-                                                    onChange={event =>
-                                                        setReturnDates(previous => ({
-                                                            ...previous,
-                                                            [item.id]: event.target.value
-                                                        }))
-                                                    }
-                                                />
-
-                                                <button
-                                                    type="button"
-                                                    onClick={() => handleBorrow(item)}
-                                                >
-                                                    Ausleihe anfragen
-                                                </button>
-
+                                                <p>
+                                                    Durchsuche den Kleiderschrank
+                                                    und finde dein Lieblingsstück.
+                                                </p>
                                             </div>
 
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+
+                                                    setFriendSortCriterion("");
+                                                    setFriendSortDirection("asc");
+
+                                                    setFriendFilters({
+                                                        category: "all",
+                                                        color: "all",
+                                                        season: "all",
+                                                        occasion: "all",
+                                                        borrowed: "all"
+                                                    });
+
+                                                }}
+                                            >
+                                                ↺ Zurücksetzen
+                                            </button>
+
+                                        </div>
+
+                                        <ItemSort
+                                            sortCriterion={friendSortCriterion}
+                                            sortDirection={friendSortDirection}
+                                            onCriterionChange={setFriendSortCriterion}
+                                            onDirectionChange={setFriendSortDirection}
+                                        />
+
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                setShowFriendFilters(current => !current)
+                                            }
+                                            aria-expanded={showFriendFilters}
+                                        >
+                                            ☷ Filtern {showFriendFilters ? "⌃" : "⌄"}
+                                        </button>
+
+                                        {showFriendFilters && (
+
+                                            <ItemFilter
+                                                items={friendItems}
+                                                filters={friendFilters}
+                                                onFilterChange={setFriendFilters}
+                                            />
+
                                         )}
 
-                                    </article>
+                                    </section>
 
-                                ))}
+                                    <p>
+                                        {visibleFriendItems.length} Kleidungsstücke angezeigt
+                                    </p>
 
-                            </div>
+                                    {visibleFriendItems.length === 0 ? (
+
+                                        <div className="empty-state">
+
+                                            <h2>Keine passenden Kleidungsstücke gefunden.</h2>
+
+                                            <p>
+                                                Ändere deine Filter, um weitere Kleidungsstücke
+                                                zu finden.
+                                            </p>
+
+                                        </div>
+
+                                    ) : (
+
+                                        <section className="item-grid">
+
+                                            {visibleFriendItems.map(item => (
+
+                                                <ItemCard
+
+                                                    key={item.id}
+
+                                                    item={item}
+
+                                                    readOnly={true}
+
+                                                    footer={
+
+                                                        item.borrowed ? (
+
+                                                            <p className="lending-unavailable">
+                                                                Dieses Kleidungsstück ist
+                                                                bereits ausgeliehen.
+                                                            </p>
+
+                                                        ) : (
+
+                                                            <div className="lending-borrow-form">
+
+                                                                <label
+                                                                    htmlFor={`return-${item.id}`}
+                                                                >
+                                                                    Gewünschtes Rückgabedatum
+                                                                </label>
+
+                                                                <input
+
+                                                                    id={`return-${item.id}`}
+
+                                                                    type="date"
+
+                                                                    min={today}
+
+                                                                    value={
+                                                                        returnDates[item.id] || ""
+                                                                    }
+
+                                                                    onChange={event =>
+
+                                                                        setReturnDates(previous => ({
+                                                                            ...previous,
+                                                                            [item.id]: event.target.value
+                                                                        }))
+
+                                                                    }
+
+                                                                />
+
+                                                                <button
+
+                                                                    type="button"
+
+                                                                    onClick={() =>
+                                                                        handleBorrow(item)
+                                                                    }
+
+                                                                >
+                                                                    Ausleihe anfragen
+
+                                                                </button>
+
+                                                            </div>
+
+                                                        )
+
+                                                    }
+
+                                                />
+
+                                            ))}
+
+                                        </section>
+
+                                    )}
+
+                                </>
+
+                            )}
 
                         </section>
 

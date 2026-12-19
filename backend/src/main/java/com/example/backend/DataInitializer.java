@@ -131,28 +131,54 @@ public class DataInitializer implements CommandLineRunner {
                 String filename,
                 Occasion occasion) {
 
-                String itemName = filename.replaceFirst("\\.[^.]+$", "");
+                String legacyName = filename.replaceFirst("\\.[^.]+$", "");
+                String itemName = germanItemName(filename);
+                String description = germanItemDescription(filename, itemName, occasion);
+                BigDecimal price = archiveItemPrice(filename);
+                byte[] archiveImage = readArchiveImage(filename);
 
-                boolean exists = itemRepository
-                        .findByOwnerId(user.getId())
-                        .stream()
-                        .anyMatch(item -> item.getName().equals(itemName));
+                // Ein Bild/Kleidungsstück darf nur einem Demo-Nutzer gehören.
+                // Falls es bereits einem anderen Nutzer zugeordnet ist, wird es
+                // diesem Nutzer nicht zusätzlich zugewiesen.
+                Item assignedToAnotherUser = itemRepository.findAll().stream()
+                        .filter(existing -> existing.getImage() != null
+                                && Arrays.equals(existing.getImage(), archiveImage))
+                        .filter(existing -> existing.getOwner() != null
+                                && !existing.getOwner().getId().equals(user.getId()))
+                        .findFirst()
+                        .orElse(null);
 
-                if (exists) {
+                if (assignedToAnotherUser != null) {
+                        System.out.println("Archivbild bereits vergeben, übersprungen: " + filename);
                         return;
                 }
 
-                Item item = new Item();
+                // Bereits angelegte Items anhand ihres alten Dateinamens oder
+                // ihres Bildinhalts wiederfinden. Dadurch werden vorhandene
+                // Demo-Items aktualisiert statt bei jedem Start dupliziert.
+                List<Item> userItems = itemRepository.findByOwnerId(user.getId());
+                Item item = userItems.stream()
+                        .filter(existing ->
+                                existing.getName().equals(legacyName)
+                                || (existing.getImage() != null
+                                    && Arrays.equals(existing.getImage(), archiveImage)))
+                        .findFirst()
+                        .orElse(null);
+
+                if (item == null) {
+                        item = new Item();
+                        item.setOwner(user);
+                        item.setBorrowed(false);
+                        item.setSeason(Season.ALL_SEASONS);
+                }
 
                 item.setName(itemName);
-                item.setDescription("Demo-Kleidungsstück: " + itemName);
-                item.setPrice(new BigDecimal("49.99"));
-                item.setOwner(user);
-                item.setBorrowed(false);
-                item.setSeason(Season.ALL_SEASONS);
+                item.setDescription(description);
+                item.setPrice(price);
                 item.setOccasion(occasion);
+                item.setImage(archiveImage);
 
-                String lower = filename.toLowerCase();
+                String lower = filename.toLowerCase(java.util.Locale.ROOT);
 
                 if (lower.contains("jacket")
                         || lower.contains("blazer")
@@ -168,10 +194,197 @@ public class DataInitializer implements CommandLineRunner {
                         item.setSubCategory(SubCategory.DRESS);
                 }
 
-                attachArchiveImage(item, filename);
+                String contentType;
+                if (lower.endsWith(".png")) {
+                        contentType = "image/png";
+                } else if (lower.endsWith(".webp")) {
+                        contentType = "image/webp";
+                } else {
+                        contentType = "image/jpeg";
+                }
+                item.setImageContentType(contentType);
 
                 itemRepository.save(item);
+        }
+
+        private byte[] readArchiveImage(String filename) {
+                String path = "static/images/items/women fashion/" + filename;
+                try {
+                        ClassPathResource resource = new ClassPathResource(path);
+                        return resource.getInputStream().readAllBytes();
+                } catch (IOException e) {
+                        throw new IllegalStateException(
+                                "Archivbild nicht gefunden: " + path, e);
                 }
+        }
+
+        /** Deutsche Hauptbezeichnung ohne Farbangaben. */
+        private String germanItemName(String filename) {
+                String value = filename.toLowerCase(java.util.Locale.ROOT);
+                String base;
+
+                if (value.contains("anarkali")) base = "Anarkali-Kleid";
+                else if (value.contains("saree") || value.contains("sari")) base = "Sari";
+                else if (value.contains("salwar") || value.contains("kameez")) base = "Salwar-Kameez";
+                else if (value.contains("jumpsuit")) base = "Jumpsuit";
+                else if (value.contains("blazer")) base = "Blazer";
+                else if (value.contains("suit")) base = "Hosenanzug";
+                else if (value.contains("jacket")) base = "Jacke";
+                else if (value.contains("coat")) base = "Mantel";
+                else if (value.contains("trousers") || value.contains("pants")) base = "Hose";
+                else if (value.contains("skirt")) base = "Rock";
+                else if (value.contains("bustier")) base = "Bustier";
+                else if (value.contains("blouse")) base = "Bluse";
+                else if (value.contains("top")) base = "Oberteil";
+                else if (value.contains("sweater") || value.contains("knit")) base = "Pullover";
+                else if (value.contains("gown") || value.contains("ball gown")) base = "Abendkleid";
+                else if (value.contains("dress") || value.contains("party-wear")
+                        || value.contains("party women") || value.contains("club-dresses")) base = "Kleid";
+                else base = "Kleidungsstück";
+
+                List<String> features = new ArrayList<>();
+                if (value.contains("off-shoulder") || value.contains("off the shoulder")) {
+                        features.add("mit schulterfreiem Ausschnitt");
+                }
+                if (value.contains("one-shoulder") || value.contains("one shoulder")) {
+                        features.add("mit asymmetrischem Ausschnitt");
+                }
+                if (value.contains("lace")) features.add("mit Spitzendetails");
+                if (value.contains("embroider") || value.contains("embellish")) {
+                        features.add("mit Stickereien und Verzierungen");
+                }
+                if (value.contains("sequin") || value.contains("sparkling")
+                        || value.contains("glitter") || value.contains("sparkly")) {
+                        features.add("mit Pailletten und Glitzerdetails");
+                }
+                if (value.contains("floral") || value.contains("flower")) {
+                        features.add("mit Blumenmuster");
+                }
+                if (value.contains("houndstooth")) features.add("mit Hahnentrittmuster");
+                if (value.contains("gingham") || value.contains("checkered") || value.contains("plaid")) {
+                        features.add("mit Karomuster");
+                }
+                if (value.contains("fringe")) features.add("mit Fransen");
+                if (value.contains("ruched")) features.add("mit Raffungen");
+                if (value.contains("strapless")) features.add("mit trägerlosem Ausschnitt");
+                if (value.contains("sleeveless")) features.add("ohne Ärmel");
+                if (value.contains("long sleeves") || value.contains("long-sleeve")
+                        || value.contains("long sleeve")) features.add("mit langen Ärmeln");
+                if (value.contains("puffed sleeves")) features.add("mit Puffärmeln");
+                if (value.contains("pleated")) features.add("mit Falten");
+                if (value.contains("wrap-style") || value.contains("wrap style")) {
+                        features.add("in Wickeloptik");
+                }
+                if (value.contains("high slit")) features.add("mit Beinschlitz");
+                if (value.contains("wide-leg") || value.contains("wide leg")) {
+                        features.add("mit weitem Bein");
+                }
+                if (value.contains("high-waisted") || value.contains("high waisted")) {
+                        features.add("mit hohem Bund");
+                }
+                if (value.contains("double-breasted")) features.add("in zweireihiger Knopfform");
+                if (value.contains("belt")) features.add("mit Gürtel");
+                if (value.contains("asymmetrical") || value.contains("asymmetric")) {
+                        features.add("mit asymmetrischem Schnitt");
+                }
+                if (value.contains("midi")) features.add("in Midilänge");
+                if (value.contains("knee-length")) features.add("knielang");
+                if (value.contains("short")) features.add("in kurzer Länge");
+                if (value.contains("long,") || value.startsWith("long ")) {
+                        features.add("in langer Ausführung");
+                }
+
+                return features.isEmpty() ? base : base + " " + String.join(" ", features);
+        }
+
+        /** Deutsche Beschreibung mit konkreten, aus dem Dateinamen erkennbaren Merkmalen. */
+        private String germanItemDescription(
+                String filename, String itemName, Occasion occasion) {
+
+                String value = filename.toLowerCase(java.util.Locale.ROOT);
+                List<String> details = new ArrayList<>();
+
+                if (value.contains("off-shoulder") || value.contains("off the shoulder")) {
+                        details.add("Der schulterfreie Ausschnitt setzt die Schulterpartie in Szene");
+                }
+                if (value.contains("one-shoulder") || value.contains("one shoulder")) {
+                        details.add("Der asymmetrische Ausschnitt gibt dem Design eine besondere Form");
+                }
+                if (value.contains("lace")) details.add("Spitzendetails sorgen für eine feine, strukturierte Optik");
+                if (value.contains("embroider") || value.contains("embellish")) {
+                        details.add("Stickereien und Verzierungen setzen dekorative Akzente");
+                }
+                if (value.contains("sequin") || value.contains("sparkling")
+                        || value.contains("glitter") || value.contains("sparkly")) {
+                        details.add("Pailletten und Glitzerdetails sorgen für einen auffälligen Look");
+                }
+                if (value.contains("floral") || value.contains("flower")) {
+                        details.add("Das Blumenmuster verleiht dem Kleidungsstück eine verspielte Note");
+                }
+                if (value.contains("houndstooth")) details.add("Das Hahnentrittmuster wirkt klassisch und markant");
+                if (value.contains("gingham") || value.contains("checkered") || value.contains("plaid")) {
+                        details.add("Das Karomuster bringt eine klare grafische Struktur ins Design");
+                }
+                if (value.contains("fringe")) details.add("Die Fransen sorgen für Bewegung und eine auffällige Oberfläche");
+                if (value.contains("ruched")) details.add("Die Raffungen bringen zusätzliche Struktur in den Schnitt");
+                if (value.contains("puffed sleeves")) details.add("Die Puffärmel betonen die Form der Schultern");
+                if (value.contains("wide-leg") || value.contains("wide leg")) {
+                        details.add("Das weite Bein sorgt für eine lockere Silhouette");
+                }
+                if (value.contains("high-waisted") || value.contains("high waisted")) {
+                        details.add("Der hohe Bund betont die Taille");
+                }
+                if (value.contains("double-breasted")) {
+                        details.add("Die zweireihige Knopfleiste verleiht dem Stück einen klassischen Charakter");
+                }
+                if (value.contains("wrap-style") || value.contains("wrap style")) {
+                        details.add("Die Wickeloptik unterstreicht die Linienführung");
+                }
+                if (value.contains("high slit")) details.add("Der Beinschlitz setzt einen eleganten Akzent");
+                if (value.contains("metallic")) details.add("Die metallisch wirkende Oberfläche macht das Design besonders präsent");
+                if (value.contains("slip dress")) details.add("Der schlichte, fließende Schnitt erinnert an klassische Slip Dresses");
+                if (value.contains("corset")) details.add("Das korsettartige Oberteil gibt dem Look eine strukturierte Form");
+                if (value.contains("sheer")) details.add("Transparente Partien sorgen für einen leichten Lagenlook");
+                if (value.contains("velvet")) details.add("Die Samtoptik verleiht dem Kleidungsstück eine elegante Ausstrahlung");
+                if (value.contains("denim")) details.add("Der Denim-Look macht das Stück vielseitig kombinierbar");
+                if (value.contains("faux fur")) details.add("Die flauschige Oberfläche sorgt für eine weiche, auffällige Textur");
+                if (value.contains("beret")) details.add("Die Kombination wird durch eine passende Baskenmütze ergänzt");
+
+                String opening = itemName + ".";
+                String featureText = details.isEmpty()
+                        ? "Das Kleidungsstück lässt sich vielseitig mit anderen Teilen kombinieren."
+                        : String.join(". ", details) + ".";
+
+                String occasionText = switch (occasion) {
+                        case WORK -> "Es eignet sich für Büro-Outfits und gepflegte Kombinationen.";
+                        case DATE -> "Es lässt sich gut für ein Treffen oder einen besonderen Tageslook kombinieren.";
+                        case PARTY -> "Es passt zu Feiern und ausdrucksstarken Abend-Outfits.";
+                        case FORMAL -> "Es eignet sich für festliche Veranstaltungen und elegante Kombinationen.";
+                        case UNI -> "Es lässt sich unkompliziert in einen alltagstauglichen Look integrieren.";
+                        case OUTDOOR -> "Es passt zu entspannten Unternehmungen und Freizeit-Outfits.";
+                        case SPORT -> "Es ergänzt einen sportlich geprägten und bequemen Look.";
+                };
+
+                return opening + " " + featureText + " " + occasionText;
+        }
+
+        /** Stabile, aber variierende Demo-Preise zwischen etwa 29 und 155 Euro. */
+        private BigDecimal archiveItemPrice(String filename) {
+                String value = filename.toLowerCase(java.util.Locale.ROOT);
+                int base;
+                if (value.contains("suit") || value.contains("gown")) base = 8500;
+                else if (value.contains("sequined") || value.contains("sequin")
+                        || value.contains("sparkling") || value.contains("glitter")) base = 5500;
+                else if (value.contains("coat") || value.contains("jacket")
+                        || value.contains("blazer")) base = 6500;
+                else if (value.contains("saree") || value.contains("sari")
+                        || value.contains("anarkali")) base = 7000;
+                else base = 2900;
+
+                int variation = Math.floorMod(filename.hashCode(), 7000);
+                return BigDecimal.valueOf(base + variation, 2);
+        }
+
                 private void createDemoFriendship(User a, User b) {
 
         if (friendshipRepository.findRelationship(
