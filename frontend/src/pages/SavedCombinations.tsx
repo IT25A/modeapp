@@ -8,8 +8,9 @@
  *
  */
 import OutfitCheck from '../components/OutfitCheck';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import {getAuthHeaders} from "../api/auth.ts";
+
 
 interface Combination {
     id: number;
@@ -54,6 +55,19 @@ export default function SavedCombinations() {
     // Speichert die Kombination, die aktuell bearbeitet wird
     const [editingCombination, setEditingCombination] =
         useState<Combination | null>(null);
+    const editPanelRef = useRef<HTMLElement>(null);
+
+    const editingId = editingCombination?.id;
+
+// Scrollt beim Öffnen zum Bearbeitungsbereich
+    useEffect(() => {
+        if (editingId !== undefined) {
+            editPanelRef.current?.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }
+    }, [editingId]);
 
     // Speichert die aktuelle Seite und die Gesamtanzahl der Seiten
     const [page, setPage] = useState(0);
@@ -439,7 +453,11 @@ export default function SavedCombinations() {
 
             {/* Bearbeitungsbereich */}
             {editingCombination && (
-                <section className="saved-edit-panel">
+                <section
+                    className="saved-edit-panel"
+                    ref={editPanelRef}
+                    style={{ scrollMarginTop: '100px' }}
+                >
                     <div className="saved-section-heading">
                         <div>
                             <h2>Outfit bearbeiten</h2>
@@ -457,6 +475,7 @@ export default function SavedCombinations() {
                         </button>
                     </div>
 
+                    <div className="saved-filters"> {/* NEU */}
                     <label className="saved-name-field">
                         Name deiner Kombination
                         <input
@@ -468,6 +487,7 @@ export default function SavedCombinations() {
                             })}
                         />
                     </label>
+                    </div> {/* NEU */}
 
                     <div className="saved-edit-divider" />
 

@@ -430,6 +430,14 @@ export default function CreateCombination() {
                     )}
 
                     <div className="combination-actions">
+                        {!name.trim() && (
+                            <p
+                                className="selection-empty"
+                                style={{ margin: '0 12px 0 0', alignSelf: 'center' }}
+                            >
+                                Bitte gib oben einen Namen für deine Kombination ein!⚠️
+                            </p>
+                        )}
                         <button
                             type="submit"
                             disabled={!name.trim() || selectedItemIds.length === 0}
