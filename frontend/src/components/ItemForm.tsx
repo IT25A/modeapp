@@ -54,16 +54,16 @@ function ItemForm({ item, onSave, onCancel }: ItemFormProps) {
                 color: color || null,
                 price: price === "" ? null : Number(price),
                 description: description || null,
-                category,
-                subCategory,
-                season,
-                occasion
+                category: category || null,
+                subCategory: subCategory || null,
+                season: season || null,
+                occasion: occasion || null
             });
         } catch (err) {
             setError(
                 err instanceof Error
                     ? err.message
-                    : "Speichern fehlgeschlagen."
+                    : "Speichern fehlgeschlagen. Gib in allen Feldern etwas an oder versuche es später erneut."
             );
         } finally {
             setSaving(false);

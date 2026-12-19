@@ -56,11 +56,7 @@ function App() {
 
     return (
         <>
-            <Header />
-
-            <button onClick={handleLogout}>
-                Abmelden
-            </button>
+            <Header onLogout={handleLogout} />
 
             {page === "#/outfit-vorschlaege"
                 ? <OutfitSuggestions />

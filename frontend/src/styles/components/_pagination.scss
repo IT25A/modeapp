@@ -1,0 +1,30 @@
+.item-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 24px;
+    margin: 40px 0;
+}
+
+.item-pagination button {
+    padding: 10px 20px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-surface);
+    cursor: pointer;
+    transition: background 0.2s ease;
+    color: var(--color-text);
+}
+
+.item-pagination button:hover:not(:disabled) {
+    background: var(--color-surface-secondary);
+}
+
+.item-pagination button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.item-pagination span {
+    font-size: 14px;
+}

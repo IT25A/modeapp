@@ -180,155 +180,266 @@ export default function CreateCombination() {
         (!categoryFilter || item.category === categoryFilter) &&
         (!subCategoryFilter || item.subCategory === subCategoryFilter)
     );
+    const selectedItems = items.filter(item =>
+        selectedItemIds.includes(item.id)
+    );
 
+    
     return (
-        <main style={{ padding: '32px' }}>
+        <main className="create-combination-page">
 
-            <h1>Eigene Kombination erstellen</h1>
-
-            <p>
-                Stelle dein eigenes Outfit aus deinem Kleiderschrank zusammen.
-            </p>
-            <form onSubmit={saveCombination}>
-            <h2>Angaben zur Kombination</h2>
-
-            {/* Name der Kombination */}
-            <div>
-                <label>
-                    Name:
-                    <input
-                        type="text"
-                        value={name}
-                        onChange={event => setName(event.target.value)}
-                        required
-                    />
-                </label>
-            </div>
-
-            {/* Optionale Beschreibung */}
-            <div>
-                <label>
-                    Beschreibung:
-                    <textarea
-                        value={description}
-                        onChange={event => setDescription(event.target.value)}
-                        maxLength={1000}
-                    />
-                </label>
-            </div>
-
-            {/* Auswahl der Jahreszeit */}
-            <div>
-                <label>
-                    Jahreszeit:
-                    <select
-                        value={season}
-                        onChange={event => setSeason(event.target.value)}
-                    >
-                        <option value="">Bitte auswählen</option>
-                        <option value="SPRING">Frühling</option>
-                        <option value="SUMMER">Sommer</option>
-                        <option value="AUTUMN">Herbst</option>
-                        <option value="WINTER">Winter</option>
-                        <option value="MODERATE">Mild</option>
-                        <option value="ALL_SEASONS">Ganzjährig</option>
-                    </select>
-                </label>
-            </div>
-
-            {/* Auswahl des Anlasses */}
-            <div>
-                <label>
-                    Anlass:
-                    <select
-                        value={occasion}
-                        onChange={event => setOccasion(event.target.value)}
-                    >
-                        <option value="">Bitte auswählen</option>
-                        <option value="UNI">Uni</option>
-                        <option value="DATE">Date</option>
-                        <option value="PARTY">Party</option>
-                        <option value="WORK">Arbeit</option>
-                        <option value="OUTDOOR">Outdoor</option>
-                        <option value="SPORT">Sport</option>
-                        <option value="FORMAL">Festlich</option>
-                    </select>
-                </label>
-            </div>
-            <h2>Mein Kleiderschrank</h2>
-                {/* Filter nach Hauptkategorie */}
-                <label>
-                    Kategorie:
-                    <select
-                        value={categoryFilter}
-                        onChange={event => {
-                            setCategoryFilter(event.target.value);
-                            setSubCategoryFilter('');
-                        }}
-                    >
-                        <option value="">Alle Kategorien</option>
-                        <option value="TOP">Oberteile</option>
-                        <option value="BOTTOM">Unterteile</option>
-                        <option value="FULL_BODY">Kleider und Jumpsuits</option>
-                        <option value="SHOES">Schuhe</option>
-                        <option value="JEWELRY">Schmuck</option>
-                        <option value="ACCESSORIES">Accessoires</option>
-                    </select>
-                </label>
-
-                {/* Filter nach Unterkategorie */}
-                <label>
-                    Kleidungsart:
-                    <select
-                        value={subCategoryFilter}
-                        onChange={event => setSubCategoryFilter(event.target.value)}
-                    >
-                        <option value="">Alle Kleidungsarten</option>
-
-                        {availableSubCategories.map(subCategory => (
-                            <option key={subCategory} value={subCategory}>
-                                {subCategory}
-                            </option>
-                        ))}
-                    </select>
-                </label>
-
-                {/* Setzt beide Kleidungsfilter zurück */}
-                <button
-                    type="button"
-                    onClick={() => {
-                        setCategoryFilter('');
-                        setSubCategoryFilter('');
-                    }}
-                >
-                    Filter zurücksetzen
-                </button>
-
-                <p>Gefundene Kleidungsstücke: {filteredItems.length}</p>
-
-            {error && <p role="alert">{error}</p>}
-
-            {/* Kleidungsstücke mit Auswahlmöglichkeit anzeigen */}
-                {filteredItems.map(item => (
-                <div key={item.id}>
-                    <label>
-                        <input
-                            type="checkbox"
-                            checked={selectedItemIds.includes(item.id)}
-                            onChange={() => toggleItem(item.id)}
-                        />
-                        {item.name} – {item.color}
-                    </label>
+            <header className="page-header">
+                <div>
+                    <h1>Outfit zusammenstellen</h1>
+                    <p>
+                        Stelle dein eigenes Outfit aus deinem Kleiderschrank zusammen.
+                    </p>
                 </div>
-            ))}
+            </header>
 
-            <p>Ausgewählte Kleidungsstücke: {selectedItemIds.length}</p>
-                <button type="submit">
-                    Kombination speichern
-                </button>
+            <form onSubmit={saveCombination}>
+
+                {/* Angaben zur Kombination */}
+                <section className="combination-section">
+                    <h2>Angaben zur Kombination</h2>
+
+                    <div className="combination-details">
+
+                        <label>
+                            Name *
+                            <input
+                                type="text"
+                                placeholder="z. B. Casual Uni Look"
+                                value={name}
+                                onChange={event => setName(event.target.value)}
+                                required
+                            />
+                        </label>
+
+                        <label>
+                            Beschreibung
+                            <textarea
+                                placeholder="Beschreibe dein Outfit ..."
+                                value={description}
+                                onChange={event => setDescription(event.target.value)}
+                                maxLength={1000}
+                            />
+                        </label>
+
+                        <label>
+                            Jahreszeit
+                            <select
+                                value={season}
+                                onChange={event => setSeason(event.target.value)}
+                            >
+                                <option value="">Bitte auswählen</option>
+                                <option value="SPRING">Frühling</option>
+                                <option value="SUMMER">Sommer</option>
+                                <option value="AUTUMN">Herbst</option>
+                                <option value="WINTER">Winter</option>
+                                <option value="MODERATE">Mild</option>
+                                <option value="ALL_SEASONS">Ganzjährig</option>
+                            </select>
+                        </label>
+
+                        <label>
+                            Anlass
+                            <select
+                                value={occasion}
+                                onChange={event => setOccasion(event.target.value)}
+                            >
+                                <option value="">Bitte auswählen</option>
+                                <option value="UNI">Uni</option>
+                                <option value="DATE">Date</option>
+                                <option value="PARTY">Party</option>
+                                <option value="WORK">Arbeit</option>
+                                <option value="OUTDOOR">Outdoor</option>
+                                <option value="SPORT">Sport</option>
+                                <option value="FORMAL">Festlich</option>
+                            </select>
+                        </label>
+
+                    </div>
+                </section>
+
+                {/* Kleiderschrank */}
+                <section className="combination-section">
+                    <div className="combination-section-header">
+                        <div>
+                            <h2>Mein Kleiderschrank</h2>
+                            <p>Wähle die Kleidungsstücke für dein Outfit aus.</p>
+                        </div>
+
+                        <span className="selection-count">
+                            {selectedItemIds.length} ausgewählt
+                        </span>
+                    </div>
+
+                    {/* Filter */}
+                    <div className="combination-filters">
+
+                        <label>
+                            Kategorie
+                            <select
+                                value={categoryFilter}
+                                onChange={event => {
+                                    setCategoryFilter(event.target.value);
+                                    setSubCategoryFilter('');
+                                }}
+                            >
+                                <option value="">Alle Kategorien</option>
+                                <option value="TOP">Oberteile</option>
+                                <option value="BOTTOM">Unterteile</option>
+                                <option value="FULL_BODY">Kleider und Jumpsuits</option>
+                                <option value="SHOES">Schuhe</option>
+                                <option value="JEWELRY">Schmuck</option>
+                                <option value="ACCESSORIES">Accessoires</option>
+                            </select>
+                        </label>
+
+                        <label>
+                            Kleidungsart
+                            <select
+                                value={subCategoryFilter}
+                                onChange={event => setSubCategoryFilter(event.target.value)}
+                            >
+                                <option value="">Alle Kleidungsarten</option>
+
+                                {availableSubCategories.map(subCategory => (
+                                    <option key={subCategory} value={subCategory}>
+                                        {subCategory}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+
+                        <button
+                            type="button"
+                            className="filter-reset"
+                            onClick={() => {
+                                setCategoryFilter('');
+                                setSubCategoryFilter('');
+                            }}
+                        >
+                            Filter zurücksetzen
+                        </button>
+
+                    </div>
+
+                    <p className="combination-results">
+                        {filteredItems.length} Kleidungsstücke gefunden
+                    </p>
+
+                    {error && (
+                        <p className="error-message" role="alert">
+                            {error}
+                        </p>
+                    )}
+
+                    {/* Kleidungsstücke */}
+                    {filteredItems.length > 0 ? (
+
+                        <div className="combination-item-grid">
+
+                            {filteredItems.map(item => (
+                                <label
+                                    key={item.id}
+                                    className={`combination-item ${
+                                        selectedItemIds.includes(item.id)
+                                            ? 'selected'
+                                            : ''
+                                    }`}
+                                >
+                                    <input
+                                        type="checkbox"
+                                        checked={selectedItemIds.includes(item.id)}
+                                        onChange={() => toggleItem(item.id)}
+                                    />
+
+                                    <div className="combination-item-content">
+                                        <h3>{item.name}</h3>
+                                        <p>{item.subCategory}</p>
+                                        <span>
+                                            {item.color || 'Keine Farbe angegeben'}
+                                        </span>
+                                    </div>
+                                </label>
+                            ))}
+
+                        </div>
+
+                    ) : (
+                        <div className="empty-state">
+                            <h2>Keine Kleidungsstücke gefunden</h2>
+                            <p>
+                                Passe deine Filter an oder füge neue
+                                Kleidungsstücke hinzu.
+                            </p>
+                        </div>
+                    )}
+
+                </section>
+
+                {/* Ausgewählte Kleidungsstücke */}
+                <section className="combination-section selected-section">
+
+                    <div className="combination-section-header">
+                        <div>
+                            <h2>Meine Auswahl</h2>
+                            <p>Diese Kleidungsstücke gehören zu deinem Outfit.</p>
+                        </div>
+
+                        <span className="selection-count">
+                            {selectedItemIds.length}
+                        </span>
+                    </div>
+
+                    {selectedItemIds.length > 0 ? (
+
+                        <div className="selected-items">
+
+                            {items
+                                .filter(item => selectedItemIds.includes(item.id))
+                                .map(item => (
+                                    <div key={item.id} className="selected-item">
+                                        <div>
+                                            <strong>{item.name}</strong>
+                                            <span>{item.color || 'Keine Farbe'}</span>
+                                        </div>
+
+                                        <button
+                                            type="button"
+                                            className="remove-item"
+                                            aria-label={`${item.name} entfernen`}
+                                            onClick={() => toggleItem(item.id)}
+                                        >
+                                            ×
+                                        </button>
+                                    </div>
+                                ))}
+
+                        </div>
+
+                    ) : (
+                        <p className="selection-empty">
+                            Du hast noch keine Kleidungsstücke ausgewählt.
+                        </p>
+                    )}
+
+                    <div className="combination-actions">
+                        <button
+                            type="submit"
+                            disabled={!name.trim() || selectedItemIds.length === 0}
+                        >
+                            Kombination speichern
+                        </button>
+                    </div>
+
+                </section>
 
             </form>
 
         </main>
     );
+
 }

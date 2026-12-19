@@ -1,41 +1,115 @@
+
+// ========================================
+// DARK THEME
+// ========================================
+
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --color-background: #211b1e;
-  --color-surface: #30272c;
-  --color-surface-secondary: #49353e;
+  // BACKGROUNDS
+  --color-background: #17191d;
+  --color-surface: #24272d;
+  --color-surface-secondary: #30343c;
+  --color-surface-hover: #393e47;
+  --color-surface-selected: #49333d;
 
-  --color-text: #f3e9e9;
-  --color-text-muted: #bbaeb2;
+  // TEXT
+  --color-text: #f1e9eb;
+  --color-text-muted: #c1b6bb;
+  --color-text-subtle: #a3979d;
+  --color-text-inverted: #17191d;
 
-  --color-primary: #b87589;
-  --color-primary-hover: #d8b9c1;
-  --color-primary-soft: #49353e;
+  // BRAND / BORDEAUX
+  --color-primary: #d58da2;
+  --color-primary-hover: #f0b6c5;
+  --color-primary-soft: #49333d;
+  --color-primary-light: #e6a9b9;
 
-  --color-border: #49353e;
+  --color-accent: #e0a4b4;
+  --color-accent-soft: #49333d;
 
-  --color-shadow: rgba(0, 0, 0, 0.2);
+  // BORDERS
+  --color-border: #41454e;
+  --color-border-strong: #5b606b;
+  --color-divider: #353940;
+
+  // STATUS COLORS
+  --color-success: #91d6a5;
+  --color-success-background: #233b2c;
+
+  --color-warning: #f0c879;
+  --color-warning-background: #40351f;
+
+  --color-danger: #f09aaa;
+  --color-danger-background: #442832;
+
+  --color-info: #9dc9ed;
+  --color-info-background: #253747;
+
+  // INTERACTIVE STATES
+  --color-focus: #f0b6c5;
+  --color-disabled: #454950;
+
+  // SHADOWS
+  --color-shadow: rgba(0, 0, 0, 0.22);
+  --color-shadow-strong: rgba(0, 0, 0, 0.4);
 }
 
-// Automatische Erkennung der Systemeinstellung.
-// Eine manuell gewählte Einstellung hat Vorrang.
+
+// ========================================
+// AUTOMATIC SYSTEM PREFERENCE
+// ========================================
+
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     color-scheme: dark;
 
-    --color-background: #211b1e;
-    --color-surface: #30272c;
-    --color-surface-secondary: #49353e;
+    // BACKGROUNDS
+    --color-background: #17191d;
+    --color-surface: #24272d;
+    --color-surface-secondary: #30343c;
+    --color-surface-hover: #393e47;
+    --color-surface-selected: #49333d;
 
-    --color-text: #f3e9e9;
-    --color-text-muted: #bbaeb2;
+    // TEXT
+    --color-text: #f1e9eb;
+    --color-text-muted: #c1b6bb;
+    --color-text-subtle: #a3979d;
+    --color-text-inverted: #17191d;
 
-    --color-primary: #b87589;
-    --color-primary-hover: #d8b9c1;
-    --color-primary-soft: #49353e;
+    // BRAND / BORDEAUX
+    --color-primary: #d58da2;
+    --color-primary-hover: #f0b6c5;
+    --color-primary-soft: #49333d;
+    --color-primary-light: #e6a9b9;
 
-    --color-border: #49353e;
+    --color-accent: #e0a4b4;
+    --color-accent-soft: #49333d;
 
-    --color-shadow: rgba(0, 0, 0, 0.2);
+    // BORDERS
+    --color-border: #41454e;
+    --color-border-strong: #5b606b;
+    --color-divider: #353940;
+
+    // STATUS COLORS
+    --color-success: #91d6a5;
+    --color-success-background: #233b2c;
+
+    --color-warning: #f0c879;
+    --color-warning-background: #40351f;
+
+    --color-danger: #f09aaa;
+    --color-danger-background: #442832;
+
+    --color-info: #9dc9ed;
+    --color-info-background: #253747;
+
+    // INTERACTIVE STATES
+    --color-focus: #f0b6c5;
+    --color-disabled: #454950;
+
+    // SHADOWS
+    --color-shadow: rgba(0, 0, 0, 0.22);
+    --color-shadow-strong: rgba(0, 0, 0, 0.4);
   }
 }

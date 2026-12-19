@@ -2,18 +2,72 @@
 :root[data-theme="light"] {
   color-scheme: light;
 
+  // ========================================
+  // BACKGROUNDS
+  // ========================================
+
   --color-background: #f8f5f2;
   --color-surface: #ffffff;
   --color-surface-secondary: #f0e7e8;
+  --color-surface-hover: #f7edef;
+  --color-surface-selected: #ead5da;
+
+  // ========================================
+  // TEXT
+  // ========================================
 
   --color-text: #30272c;
   --color-text-muted: #81757a;
+  --color-text-subtle: #a3979c;
+  --color-text-inverted: #ffffff;
+
+  // ========================================
+  // BRAND / BORDEAUX
+  // ========================================
 
   --color-primary: #702d42;
   --color-primary-hover: #49212e;
   --color-primary-soft: #f0e4e7;
+  --color-primary-light: #98596a;
+
+  --color-accent: #c18b9a;
+  --color-accent-soft: #ead5da;
+
+  // ========================================
+  // BORDERS
+  // ========================================
 
   --color-border: #e8dfe1;
+  --color-border-strong: #d8c6cc;
+  --color-divider: #eee7e9;
+
+  // ========================================
+  // STATUS COLORS
+  // ========================================
+
+  --color-success: #356344;
+  --color-success-background: #e4eee6;
+
+  --color-warning: #94651e;
+  --color-warning-background: #f7efd9;
+
+  --color-danger: #a33b4b;
+  --color-danger-background: #f3e5e8;
+
+  --color-info: #496b83;
+  --color-info-background: #e7eff4;
+
+  // ========================================
+  // INTERACTIVE STATES
+  // ========================================
+
+  --color-focus: #98596a;
+  --color-disabled: #d9d2d4;
+
+  // ========================================
+  // SHADOWS
+  // ========================================
 
   --color-shadow: rgba(40, 20, 28, 0.06);
+  --color-shadow-strong: rgba(40, 20, 28, 0.12);
 }
