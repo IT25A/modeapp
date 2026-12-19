@@ -712,7 +712,7 @@ export default function SavedCombinations() {
                     </div>
 
                     {/* Seitennavigation */}
-                    <div className="saved-pagination">
+                    <div className="item-pagination">
                         <button
                             type="button"
                             disabled={page === 0 || loading || editing || deleting}
