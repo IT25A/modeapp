@@ -150,7 +150,7 @@ export default function SavedCombinations() {
 
         try {
             const response = await fetch(
-                `/api/combinations/mine/${id}`,
+                `/api/combinations/${id}`,
                 {
                     method: 'DELETE',
                     headers: getAuthHeaders()
@@ -303,6 +303,11 @@ export default function SavedCombinations() {
                     })
                 }
             );
+
+            if (response.status === 409) {
+                window.alert('Dieses Outfit ist bereits gespeichert!');
+                return;
+            }
 
             if (!response.ok) {
                 throw new Error('Bearbeiten fehlgeschlagen');

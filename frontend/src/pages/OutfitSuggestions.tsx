@@ -78,18 +78,42 @@ export default function OutfitSuggestions() {
             setLoading(false);
         }
     }
+    function outfitKey(ids: number[]): string {
+        return [...ids].sort((a, b) => a - b).join('-');
+    }
     /** Speichert einen ausgewählten Outfit-Vorschlag. */
     async function saveOutfit(outfit: number[]) {
-
-        const name = window.prompt('Wie soll dein Outfit heißen?');
-
-        if (name === null || name.trim() === '') {
-            return;
-        }
 
         setSaving(true);
 
         try {
+            // Bereits gespeicherte Outfits abrufen
+            const savedResponse = await fetch('/api/combinations/mine', {
+                headers: getAuthHeaders()
+            });
+
+            if (!savedResponse.ok) {
+                throw new Error('Abrufen fehlgeschlagen');
+            }
+
+            const saved: { itemIds: number[] }[] = await savedResponse.json();
+
+            // Prüfen, ob dieselbe Kombination bereits existiert
+            const alreadySaved = saved.some(
+                combination => outfitKey(combination.itemIds) === outfitKey(outfit)
+            );
+
+            if (alreadySaved) {
+                window.alert('Dieses Outfit ist bereits gespeichert!');
+                return;
+            }
+
+            const name = window.prompt('Wie soll dein Outfit heißen?');
+
+            if (name === null || name.trim() === '') {
+                return;
+            }
+
             const response = await fetch('/api/combinations', {
                 method: 'POST',
                 headers: {

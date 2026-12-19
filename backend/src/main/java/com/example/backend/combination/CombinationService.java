@@ -71,8 +71,28 @@ public class CombinationService {
                         "Item belongs to another user");
             }
         }
+    // IDs der angefragten Kleidungsstücke
+        Set<Long> requestedItemIds = Set.copyOf(request.itemIds());
 
+    // Prüft, ob der Nutzer diese Kombination bereits gespeichert hat
+        boolean alreadyExists = combinationRepository.findByOwnerId(ownerId)
+                .stream()
+                .anyMatch(existing ->
+                        Set.copyOf(existing.getItems()
+                                        .stream()
+                                        .map(Item::getId)
+                                        .toList())
+                                .equals(requestedItemIds)
+                );
+
+        if (alreadyExists) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Outfit bereits vorhanden"
+            );
+        }
         Combination combination = new Combination();
+
 
         combination.setName(request.name());
         combination.setDescription(request.description());
@@ -171,6 +191,27 @@ public class CombinationService {
                         "Item belongs to another user");
             }
         }
+        // Prüft, ob die neue Kombination bereits existiert
+        Set<Long> requestedItemIds = Set.copyOf(request.itemIds());
+
+        boolean alreadyExists = combinationRepository.findByOwnerId(ownerId)
+                .stream()
+                .filter(existing -> !existing.getId().equals(id))
+                .anyMatch(existing ->
+                        Set.copyOf(existing.getItems()
+                                        .stream()
+                                        .map(Item::getId)
+                                        .toList())
+                                .equals(requestedItemIds)
+                );
+
+        if (alreadyExists) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Outfit bereits vorhanden"
+            );
+        }
+
 
         combination.setName(request.name());
         combination.setDescription(request.description());
