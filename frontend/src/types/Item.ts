@@ -11,4 +11,7 @@ export interface Item {
     borrowed: boolean;
     borrowedUntil: string | null;
     ownerId: number;
+
+    hasImage: boolean;
+    imageUrl: string | null;
 }

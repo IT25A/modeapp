@@ -12,6 +12,15 @@ import com.example.backend.combination.CombinationService;
 import com.example.backend.combination.dto.CombinationRequest;
 import java.util.Arrays;
 import java.util.Set;
+import com.example.backend.friend.Friendship;
+import com.example.backend.friend.FriendshipRepository;
+import com.example.backend.friend.FriendshipStatus;
+
+import org.springframework.core.io.ClassPathResource;
+
+import java.io.IOException;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -26,20 +35,23 @@ public class DataInitializer implements CommandLineRunner {
     private final ItemRepository itemRepository;
     private final PasswordEncoder passwordEncoder;
     private final CombinationService combinationService; // NEU
+    private final FriendshipRepository friendshipRepository;
 
     // Festes Passwort für das lokale Testkonto
     private final String testPassword = "Test12345";
     public DataInitializer(
-            UserRepository userRepository,
-            ItemRepository itemRepository,
-            PasswordEncoder passwordEncoder,
-            CombinationService combinationService) {
+                UserRepository userRepository,
+                ItemRepository itemRepository,
+                PasswordEncoder passwordEncoder,
+                CombinationService combinationService,
+                FriendshipRepository friendshipRepository) {
 
         this.userRepository = userRepository;
         this.itemRepository = itemRepository;
         this.passwordEncoder = passwordEncoder;
         this.combinationService = combinationService;
-    }
+        this.friendshipRepository = friendshipRepository;
+        }
     /** Erstellt eine Testkombination aus vorhandenen Kleidungsstücken. */
     private void createTestCombination(
             User user, String name, String... itemNames) {
@@ -69,12 +81,119 @@ public class DataInitializer implements CommandLineRunner {
             );
         }
     }
+    private User createDemoUser(String name, String email) {
 
+        return userRepository.findByEmail(email)
+                .orElseGet(() -> {
+                        User user = new User();
+                        user.setUsername(name);
+                        user.setEmail(email);
+                        user.setPassword(
+                        passwordEncoder.encode("ModeApp2026!")
+                        );
+
+                        return userRepository.save(user);
+                });
+        }
+        private void attachArchiveImage(Item item, String filename) {
+
+                String path = "static/images/items/women fashion/" + filename;
+
+                try {
+                        ClassPathResource resource = new ClassPathResource(path);
+
+                        byte[] image = resource.getInputStream().readAllBytes();
+
+                        String lower = filename.toLowerCase();
+
+                        String contentType;
+
+                        if (lower.endsWith(".png")) {
+                        contentType = "image/png";
+                        } else if (lower.endsWith(".webp")) {
+                        contentType = "image/webp";
+                        } else {
+                        contentType = "image/jpeg";
+                        }
+
+                        item.setImage(image);
+                        item.setImageContentType(contentType);
+
+                } catch (IOException e) {
+                        throw new IllegalStateException(
+                        "Archivbild nicht gefunden: " + path,
+                        e
+                        );
+                }
+        }
+        private void createArchiveItem(
+                User user,
+                String filename,
+                Occasion occasion) {
+
+                String itemName = filename.replaceFirst("\\.[^.]+$", "");
+
+                boolean exists = itemRepository
+                        .findByOwnerId(user.getId())
+                        .stream()
+                        .anyMatch(item -> item.getName().equals(itemName));
+
+                if (exists) {
+                        return;
+                }
+
+                Item item = new Item();
+
+                item.setName(itemName);
+                item.setDescription("Demo-Kleidungsstück: " + itemName);
+                item.setPrice(new BigDecimal("49.99"));
+                item.setOwner(user);
+                item.setBorrowed(false);
+                item.setSeason(Season.ALL_SEASONS);
+                item.setOccasion(occasion);
+
+                String lower = filename.toLowerCase();
+
+                if (lower.contains("jacket")
+                        || lower.contains("blazer")
+                        || lower.contains("sweater")
+                        || lower.contains("top")
+                        || lower.contains("trousers")) {
+
+                        item.setCategory(Category.TOP);
+                        item.setSubCategory(SubCategory.TOP);
+
+                } else {
+                        item.setCategory(Category.FULL_BODY);
+                        item.setSubCategory(SubCategory.DRESS);
+                }
+
+                attachArchiveImage(item, filename);
+
+                itemRepository.save(item);
+                }
+                private void createDemoFriendship(User a, User b) {
+
+        if (friendshipRepository.findRelationship(
+                a, b, FriendshipStatus.ACCEPTED
+        ).isPresent()) {
+                return;
+        }
+
+        Friendship friendship = new Friendship();
+
+        friendship.setRequester(a);
+        friendship.setReceiver(b);
+        friendship.setStatus(FriendshipStatus.ACCEPTED);
+        friendship.setRespondedAt(LocalDateTime.now());
+
+        friendshipRepository.save(friendship);
+}
     @Override
     @Transactional
     public void run(String... args) {
          System.out.println(">>> DATA INITIALIZER WIRD AUSGEFÜHRT <<<");
-
+        createFourDemoUsers();
         // Erstellt einen Testbenutzer mit gehashtem Passwort
         User testUser = userRepository.findByEmail("testuser@test.de")
                 .orElseGet(() -> {
@@ -319,4 +438,163 @@ public class DataInitializer implements CommandLineRunner {
             Occasion occasion,
             boolean borrowed
     ) {}
+
+        private void createFourDemoUsers() {
+
+                User clara = createDemoUser(
+                        "Clara Hoffmann",
+                        "clara.hoffmann@test.de"
+                );
+
+                User emilia = createDemoUser(
+                        "Emilia Wagner",
+                        "emilia.wagner@test.de"
+                );
+
+                User zoe = createDemoUser(
+                        "Zoe Schneider",
+                        "zoe.schneider@test.de"
+                );
+
+                User sophia = createDemoUser(
+                        "Sophia Becker",
+                        "sophia.becker@test.de"
+                );
+
+                // CLARA – MINIMALISTISCH / BUSINESS
+                String[] claraImages = {
+                        "beige top adorned with black dots and a green skirt.jpg",
+                        "black and white gingham checkered A-line dress with a flared skirt.jpg",
+                        "black double-breasted blazer with gold buttons, paired with a mid-length skirt.jpg",
+                        "black top, white trousers.jpg",
+                        "chic and elegant outfit consisting of a pair of high-waisted wide-leg trousers paired with a long-sleeve sheer lace top.jpg",
+                        "classic black slip dress with a midi length.jpg",
+                        "cream-colored, long, open-front coat with wide lapels.jpg",
+                        "dark blue, knee-length dress with thin straps.jpg",
+                        "dark, elegant, sleeveless dress that reaches down to about mid-calf.jpg",
+                        "dress with a classic black and white houndstooth pattern.jpg",
+                        "fitted black dress that reaches down to mid-calf.jpg",
+                        "fitted dress with a classic black and white houndstooth pattern.webp",
+                        "fitted, cream-colored dress with long sheer sleeves.jpg",
+                        "fitted, off-the-shoulder white dress with horizontal ribbed texture.jpg",
+                        "fluffy, possibly faux fur or eyelash knit sweater with a cropped cut top.jpg",
+                        "high-waisted white trousers paired with a structured, corset-style bodice featuring mesh.jpg",
+                        "light brown sleeveless double-breasted blazer paired with matching straight-leg trousers.jpg",
+                        "long, flowing dress with a full skirt.jpg",
+                        "long, intricately designed dress with full sleeves.jpg",
+                        "short, white, sleeveless dress with thin straps.jpg",
+                        "sleeveless dress with a high neckline.jpeg",
+                        "solid dark blue top and a floral pattern on the bottom.jpg",
+                        "well-fitted beige suit.jpg",
+                        "white, intricately detailed top and a flowing dark blue skirt.jpg"
+                };
+
+                // EMILIA – VINTAGE / ROMANTIC
+                String[] emiliaImages = {
+                        "Anarkali suit with a modern twist.jpg",
+                        "Anarkali suit with fitted bodice with a high neckline.jpg",
+                        "anarkali suit with a long, olive green kurta adorned with intricate embroidery around the neckline and cuffs, paired with matching fitted trousers.jpg",
+                        "anarkali suit with intricate silver embellishments on the neckline, sleeves.jpg",
+                        "anarkali suit with lavender in color with intricate white patterns throughout the fabric.jpg",
+                        "anarkali suit. It consists of a turquoise skirt with detailed golden embroidery, a multicolored blouse with floral patterns, and an orange dupatta with lace borders.jpg",
+                        "ark green, knee-length dress with short sleeves and a white, patterned neckline.jpg",
+                        "black floral saree.jpg",
+                        "blue dress with a floral pattern.jpg",
+                        "bright red kurta with an intricate patterned design.jpg",
+                        "burnt orange long-sleeve top, a plaid skirt with brown tones, and a matching burnt orange beret.jpeg",
+                        "colorful saree.jpg",
+                        "floral dress with long sleeves.jpeg",
+                        "flowing green off-shoulder dress.jpg",
+                        "form-fitting dress with a vibrant pattern of yellow, blue, and black.jpg",
+                        "green dress with a floral pattern, paired with matching green trousers.jpg",
+                        "light green, short dress with lace detailing around the waist and the edges of the sleeves and hem.jpg",
+                        "light peach, knee-length dress with off-the-shoulder sleeves.webp",
+                        "red dress adorned with an intricate white pattern.jpg",
+                        "red dress with a pattern of small white flowers.jpg",
+                        "salwar kameez in a vibrant red color with detailed embroidery.jpg",
+                        "short, blue floral dress with long puffed sleeves.jpg",
+                        "vibrant blue and a neutral tone adorned with colorful floral patterns.jpg",
+                        "yellow, intricately designed Anarkali suit.jpeg"
+                };
+
+                // ZOE – URBAN / STATEMENT
+                String[] zoeImages = {
+                        "black jumpsuit with a diagonal stripe of glittering material running across the body.jpg",
+                        "black lace bustier top paired with high-waisted black trousers.jpg",
+                        "black off-shoulder dress with belt.jpg",
+                        "black top with spaghetti straps and a black skirt adorned with a fringe detail at the hem.jpg",
+                        "bright red, form-fitting, strapless dress with a high slit on one side revealing part of the leg.jpg",
+                        "burgundy off-the-shoulder dress with an asymmetrical hemline.jpg",
+                        "deep burgundy, silky dress with long sleeves and a wrap-style front.jpg",
+                        "fitted, ruched dress with a sweetheart neckline and long mesh sleeves.jpg",
+                        "fitted, short, yellow dress with short sleeves.jpeg",
+                        "l-htdrss7133-honky-tonky-original-imagszfhfghhs2rp.jpeg",
+                        "ladies-party-wear-cotton-short-dress-full.jpg",
+                        "long, elegant, teal dress with a high slit on one side.jpg",
+                        "metallic-looking jacket with intricate designs and fringes hanging from the sleeves.jpg",
+                        "mustard yellow fitted dress with white off-the-shoulder sleeves.webp",
+                        "off-the-shoulder black ball gown.jpg",
+                        "one-shoulder, black, sequined dress with fringe detailing at the hem.jpg",
+                        "one-shoulder, fitted dress that features sequin embellishments and sheer panels.jpg",
+                        "red velvet sheath midi dress.jpg",
+                        "royal blue off-shoulder dress.jpg",
+                        "shiny purple sequined dress with a one-shoulder design.jpg",
+                        "shiny, silver, wrap-style dress with long sleeves.jpg",
+                        "sophisticated black dress with an asymmetrical design with one sleeve and a strapless neckline on the opposite side.jpg",
+                        "strapless red midi dress with a mermaid silhouette.jpg",
+                        "tight-fitting, off-the-shoulder white dress 2.jpg"
+                };
+
+                // SOPHIA – GLAMOUR / ELEGANT
+                String[] sophiaImages = {
+                        "Latest-Party-Wear-One-Piece-Gown-For-Women.webp",
+                        "Sleeveless-Ruched-Tight-Fashion-Sexy-Bodycon-Party-Women-Club-Dresses.webp",
+                        "Women-off-the-shoulder-sexy-embroidery-fashion-party-dress-1.png",
+                        "black dress with lace detailing.jpg",
+                        "black dress with sparkling details.jpg",
+                        "black, sequined dress with thin shoulder straps.jpg",
+                        "bright red, sequined dress with thin shoulder straps.jpg",
+                        "glamorous two-piece outfit featuring a sequined design.jpeg",
+                        "light blue, sequined dress with a V-neckline, long sleeves.jpg",
+                        "long, elegant blue dress with an off-the-shoulder design with sheer sleeves.jpg",
+                        "long, flowing, pink dress with a sparkly texture.jpg",
+                        "pink, knee-length dress that sparkles.jpg",
+                        "sleeveless dress adorned with pink sequins.jpg",
+                        "sparkling black dress.jpg",
+                        "sparkling blue dress.jpeg",
+                        "sparkling white dress with long sleeves.jpg",
+                        "sparkling, fitted dress 2.jpeg",
+                        "sparkling, fitted dress with long sleeves.jpg",
+                        "sparkling, fitted dress.jpeg",
+                        "sparkling, sequined dress.jpg",
+                        "strapless, sequined dress that sparkles with multiple colors.jpg",
+                        "tight-fitting, off-the-shoulder white dress.webp",
+                        "white dress adorned with colorful floral patterns.jpg",
+                        "white knee-length dress with a fitted design and long sleeves.webp"
+                };
+
+                for (String filename : claraImages) {
+                        createArchiveItem(clara, filename, Occasion.WORK);
+                }
+
+                for (String filename : emiliaImages) {
+                        createArchiveItem(emilia, filename, Occasion.DATE);
+                }
+
+                for (String filename : zoeImages) {
+                        createArchiveItem(zoe, filename, Occasion.PARTY);
+                }
+
+                for (String filename : sophiaImages) {
+                        createArchiveItem(sophia, filename, Occasion.FORMAL);
+                }
+
+                // Freundschaften
+                createDemoFriendship(clara, emilia);
+                createDemoFriendship(clara, zoe);
+                createDemoFriendship(emilia, sophia);
+
+                System.out.println("Vier Demo-Kleiderschränke erstellt.");
+        }
+
 }

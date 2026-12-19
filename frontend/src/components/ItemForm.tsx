@@ -3,6 +3,8 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import type { Item } from "../types/Item";
 import type { ItemInput } from "../api/items";
+import ItemImagePicker from "./ItemImagePicker";
+
 import {
     colorOptions,
     categoryOptions,
@@ -15,6 +17,7 @@ interface ItemFormProps {
     item?: Item;
     onSave: (data: ItemInput) => Promise<void>;
     onCancel: () => void;
+    initialImage?: string | null;
 }
 
 function ItemForm({ item, onSave, onCancel }: ItemFormProps) {
@@ -36,6 +39,7 @@ function ItemForm({ item, onSave, onCancel }: ItemFormProps) {
 
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [image, setImage] = useState<File | null>(null);
 
     const availableSubCategories =
     category in subCategoryOptions
@@ -57,7 +61,8 @@ function ItemForm({ item, onSave, onCancel }: ItemFormProps) {
                 category: category || null,
                 subCategory: subCategory || null,
                 season: season || null,
-                occasion: occasion || null
+                occasion: occasion || null,
+                image
             });
         } catch (err) {
             setError(
@@ -182,6 +187,11 @@ function ItemForm({ item, onSave, onCancel }: ItemFormProps) {
                     maxLength={1000}
                 />
             </label>
+
+            <ItemImagePicker
+                initialImage={initialImage}
+                onImageChange={setImage}
+            />
 
             {error && <p className="error-message">{error}</p>}
 

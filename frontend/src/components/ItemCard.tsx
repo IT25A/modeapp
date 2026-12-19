@@ -1,5 +1,7 @@
 
 import type { Item } from "../types/Item";
+import { useEffect, useState } from "react";
+import { getItemImage } from "../api/items";
 
 interface ItemCardProps {
     item: Item;
@@ -8,12 +10,49 @@ interface ItemCardProps {
 }
 
 function ItemCard({ item, onEdit, onDelete }: ItemCardProps) {
+    const [imageSrc, setImageSrc] = useState<string | null>(null);
 
+    useEffect(() => {
+        let objectUrl: string | null = null;
+
+        if (!item.hasImage) {
+            setImageSrc(null);
+            return;
+        }
+
+        getItemImage(item.id)
+            .then(blob => {
+                objectUrl = URL.createObjectURL(blob);
+                setImageSrc(objectUrl);
+            })
+            .catch(() => {
+                setImageSrc(null);
+            });
+
+        return () => {
+            if (objectUrl) {
+                URL.revokeObjectURL(objectUrl);
+            }
+        };
+    }, [item.id, item.hasImage]);
     return (
         <article className="item-card">
-
             <div className="item-card-image">
-                <span>Kein Bild vorhanden</span>
+
+                {imageSrc ? (
+                    <img
+                        src={imageSrc}
+                        alt={item.name}
+                        loading="lazy"
+                    />
+                ) : (
+                    <span>
+                        {item.hasImage
+                            ? "Bild wird geladen ..."
+                            : "Kein Bild vorhanden"}
+                    </span>
+                )}
+
             </div>
 
             <div className="item-card-content">
