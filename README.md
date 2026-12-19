@@ -79,6 +79,13 @@ Eine zusätzliche Registrierung ist für den Testzugang nicht erforderlich.
 Alternativ können Benutzer ein eigenes Konto registrieren.
 Dieses besitzt zunächst einen leeren Kleiderschrank.
 
+### Testnutzer mit Bildern
+Benutzer	E-Mail	Passwort
+Clara Hoffmann	clara.hoffmann@test.de	ModeApp2026!
+Emilia Wagner	emilia.wagner@test.de	ModeApp2026!
+Zoe Schneider	zoe.schneider@test.de	ModeApp2026!
+Sophia Becker	sophia.becker@test.de	ModeApp2026!
+
 ## Backend-Tests
 
 Die Backend-Tests wurden mit JUnit und Mockito umgesetzt.

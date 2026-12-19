@@ -74,18 +74,20 @@ export async function getItemById(id: number): Promise<Item> {
 }
 
 // Neues Item erstellen
-export async function createItem(item: ItemInput): Promise<Item> {
+export async function createItem(
+    item: ItemInput
+): Promise<Item> {
+
     const response = await fetch(API_URL, {
         method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            ...getAuthHeaders()
-        },
-        body: JSON.stringify(item)
+        headers: getAuthHeaders(),
+        body: createItemFormData(item)
     });
 
     if (!response.ok) {
-        throw new Error("Item konnte nicht erstellt werden.");
+        throw new Error(
+            "Item konnte nicht erstellt werden."
+        );
     }
 
     return response.json();
@@ -96,20 +98,37 @@ export async function updateItem(
     id: number,
     item: ItemInput
 ): Promise<Item> {
+
     const response = await fetch(`${API_URL}/${id}`, {
         method: "PUT",
-        headers: {
-            "Content-Type": "application/json",
-            ...getAuthHeaders()
-        },
-        body: JSON.stringify(item)
+        headers: getAuthHeaders(),
+        body: createItemFormData(item)
     });
 
     if (!response.ok) {
-        throw new Error("Item konnte nicht bearbeitet werden.");
+        throw new Error(
+            "Item konnte nicht bearbeitet werden."
+        );
     }
 
     return response.json();
+}
+export async function getItemImage(
+    id: number
+): Promise<Blob> {
+
+    const response = await fetch(
+        `${API_URL}/${id}/image`,
+        {
+            headers: getAuthHeaders()
+        }
+    );
+
+    if (!response.ok) {
+        throw new Error("Bild konnte nicht geladen werden.");
+    }
+
+    return response.blob();
 }
 
 // Item löschen
@@ -133,6 +152,43 @@ export interface ItemInput {
     subCategory: string | null;
     season: string | null;
     occasion: string | null;
+
+    image?: File | null;
+    removeImage?: boolean;
+}
+function createItemFormData(item: ItemInput): FormData {
+    const formData = new FormData();
+
+    formData.append("name", item.name);
+
+    if (item.color) formData.append("color", item.color);
+    if (item.price !== null) {
+        formData.append("price", String(item.price));
+    }
+    if (item.description) {
+        formData.append("description", item.description);
+    }
+    if (item.category) {
+        formData.append("category", item.category);
+    }
+    if (item.subCategory) {
+        formData.append("subCategory", item.subCategory);
+    }
+    if (item.season) {
+        formData.append("season", item.season);
+    }
+    if (item.occasion) {
+        formData.append("occasion", item.occasion);
+    }
+
+    if (item.image) {
+        formData.append("image", item.image);
+    }
+    if (item.removeImage) {
+        formData.append("removeImage", "true");
+    }
+
+    return formData;
 }
 // Kleiderschrank eines Freundes laden
 export async function getFriendItems(

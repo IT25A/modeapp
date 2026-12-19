@@ -49,6 +49,12 @@ public class Item {
     private boolean borrowed = false;
 
     private LocalDate borrowedUntil;
+    // Optional gespeichertes Item-Bild
+    @Column(name = "image", columnDefinition = "bytea")
+    private byte[] image;
+
+    @Column(name = "image_content_type", length = 100)
+    private String imageContentType;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "owner_id", nullable = false)
@@ -146,5 +152,20 @@ public class Item {
 
     public void setOwner(User owner) {
         this.owner = owner;
+    }
+    public byte[] getImage() {
+        return image;
+    }
+
+    public void setImage(byte[] image) {
+        this.image = image;
+    }
+
+    public String getImageContentType() {
+        return imageContentType;
+    }
+
+    public void setImageContentType(String imageContentType) {
+        this.imageContentType = imageContentType;
     }
 }

@@ -12,6 +12,15 @@ import com.example.backend.combination.CombinationService;
 import com.example.backend.combination.dto.CombinationRequest;
 import java.util.Arrays;
 import java.util.Set;
+import com.example.backend.friend.Friendship;
+import com.example.backend.friend.FriendshipRepository;
+import com.example.backend.friend.FriendshipStatus;
+
+import org.springframework.core.io.ClassPathResource;
+
+import java.io.IOException;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -26,20 +35,23 @@ public class DataInitializer implements CommandLineRunner {
     private final ItemRepository itemRepository;
     private final PasswordEncoder passwordEncoder;
     private final CombinationService combinationService; // NEU
+    private final FriendshipRepository friendshipRepository;
 
     // Festes Passwort für das lokale Testkonto
     private final String testPassword = "Test12345";
     public DataInitializer(
-            UserRepository userRepository,
-            ItemRepository itemRepository,
-            PasswordEncoder passwordEncoder,
-            CombinationService combinationService) {
+                UserRepository userRepository,
+                ItemRepository itemRepository,
+                PasswordEncoder passwordEncoder,
+                CombinationService combinationService,
+                FriendshipRepository friendshipRepository) {
 
         this.userRepository = userRepository;
         this.itemRepository = itemRepository;
         this.passwordEncoder = passwordEncoder;
         this.combinationService = combinationService;
-    }
+        this.friendshipRepository = friendshipRepository;
+        }
     /** Erstellt eine Testkombination aus vorhandenen Kleidungsstücken. */
     private void createTestCombination(
             User user, String name, String... itemNames) {
@@ -69,12 +81,332 @@ public class DataInitializer implements CommandLineRunner {
             );
         }
     }
+    private User createDemoUser(String name, String email) {
 
+        return userRepository.findByEmail(email)
+                .orElseGet(() -> {
+                        User user = new User();
+                        user.setUsername(name);
+                        user.setEmail(email);
+                        user.setPassword(
+                        passwordEncoder.encode("ModeApp2026!")
+                        );
+
+                        return userRepository.save(user);
+                });
+        }
+        private void attachArchiveImage(Item item, String filename) {
+
+                String path = "static/images/items/women fashion/" + filename;
+
+                try {
+                        ClassPathResource resource = new ClassPathResource(path);
+
+                        byte[] image = resource.getInputStream().readAllBytes();
+
+                        String lower = filename.toLowerCase();
+
+                        String contentType;
+
+                        if (lower.endsWith(".png")) {
+                        contentType = "image/png";
+                        } else if (lower.endsWith(".webp")) {
+                        contentType = "image/webp";
+                        } else {
+                        contentType = "image/jpeg";
+                        }
+
+                        item.setImage(image);
+                        item.setImageContentType(contentType);
+
+                } catch (IOException e) {
+                        throw new IllegalStateException(
+                        "Archivbild nicht gefunden: " + path,
+                        e
+                        );
+                }
+        }
+        private void createArchiveItem(
+                User user,
+                String filename,
+                Occasion occasion) {
+
+                String legacyName = filename.replaceFirst("\\.[^.]+$", "");
+                String itemName = germanItemName(filename);
+                String description = germanItemDescription(filename, itemName, occasion);
+                BigDecimal price = archiveItemPrice(filename);
+                byte[] archiveImage = readArchiveImage(filename);
+
+                // Ein Bild/Kleidungsstück darf nur einem Demo-Nutzer gehören.
+                // Falls es bereits einem anderen Nutzer zugeordnet ist, wird es
+                // diesem Nutzer nicht zusätzlich zugewiesen.
+                Item assignedToAnotherUser = itemRepository.findAll().stream()
+                        .filter(existing -> existing.getImage() != null
+                                && Arrays.equals(existing.getImage(), archiveImage))
+                        .filter(existing -> existing.getOwner() != null
+                                && !existing.getOwner().getId().equals(user.getId()))
+                        .findFirst()
+                        .orElse(null);
+
+                if (assignedToAnotherUser != null) {
+                        System.out.println("Archivbild bereits vergeben, übersprungen: " + filename);
+                        return;
+                }
+
+                // Bereits angelegte Items anhand ihres alten Dateinamens oder
+                // ihres Bildinhalts wiederfinden. Dadurch werden vorhandene
+                // Demo-Items aktualisiert statt bei jedem Start dupliziert.
+                List<Item> userItems = itemRepository.findByOwnerId(user.getId());
+                Item item = userItems.stream()
+                        .filter(existing ->
+                                existing.getName().equals(legacyName)
+                                || (existing.getImage() != null
+                                    && Arrays.equals(existing.getImage(), archiveImage)))
+                        .findFirst()
+                        .orElse(null);
+
+                if (item == null) {
+                        item = new Item();
+                        item.setOwner(user);
+                        item.setBorrowed(false);
+                        item.setSeason(Season.ALL_SEASONS);
+                }
+
+                item.setName(itemName);
+                item.setDescription(description);
+                item.setPrice(price);
+                item.setOccasion(occasion);
+                item.setImage(archiveImage);
+
+                String lower = filename.toLowerCase(java.util.Locale.ROOT);
+
+                if (lower.contains("jacket")
+                        || lower.contains("blazer")
+                        || lower.contains("sweater")
+                        || lower.contains("top")
+                        || lower.contains("trousers")) {
+
+                        item.setCategory(Category.TOP);
+                        item.setSubCategory(SubCategory.TOP);
+
+                } else {
+                        item.setCategory(Category.FULL_BODY);
+                        item.setSubCategory(SubCategory.DRESS);
+                }
+
+                String contentType;
+                if (lower.endsWith(".png")) {
+                        contentType = "image/png";
+                } else if (lower.endsWith(".webp")) {
+                        contentType = "image/webp";
+                } else {
+                        contentType = "image/jpeg";
+                }
+                item.setImageContentType(contentType);
+
+                itemRepository.save(item);
+        }
+
+        private byte[] readArchiveImage(String filename) {
+                String path = "static/images/items/women fashion/" + filename;
+                try {
+                        ClassPathResource resource = new ClassPathResource(path);
+                        return resource.getInputStream().readAllBytes();
+                } catch (IOException e) {
+                        throw new IllegalStateException(
+                                "Archivbild nicht gefunden: " + path, e);
+                }
+        }
+
+        /** Deutsche Hauptbezeichnung ohne Farbangaben. */
+        private String germanItemName(String filename) {
+                String value = filename.toLowerCase(java.util.Locale.ROOT);
+                String base;
+
+                if (value.contains("anarkali")) base = "Anarkali-Kleid";
+                else if (value.contains("saree") || value.contains("sari")) base = "Sari";
+                else if (value.contains("salwar") || value.contains("kameez")) base = "Salwar-Kameez";
+                else if (value.contains("jumpsuit")) base = "Jumpsuit";
+                else if (value.contains("blazer")) base = "Blazer";
+                else if (value.contains("suit")) base = "Hosenanzug";
+                else if (value.contains("jacket")) base = "Jacke";
+                else if (value.contains("coat")) base = "Mantel";
+                else if (value.contains("trousers") || value.contains("pants")) base = "Hose";
+                else if (value.contains("skirt")) base = "Rock";
+                else if (value.contains("bustier")) base = "Bustier";
+                else if (value.contains("blouse")) base = "Bluse";
+                else if (value.contains("top")) base = "Oberteil";
+                else if (value.contains("sweater") || value.contains("knit")) base = "Pullover";
+                else if (value.contains("gown") || value.contains("ball gown")) base = "Abendkleid";
+                else if (value.contains("dress") || value.contains("party-wear")
+                        || value.contains("party women") || value.contains("club-dresses")) base = "Kleid";
+                else base = "Kleidungsstück";
+
+                List<String> features = new ArrayList<>();
+                if (value.contains("off-shoulder") || value.contains("off the shoulder")) {
+                        features.add("mit schulterfreiem Ausschnitt");
+                }
+                if (value.contains("one-shoulder") || value.contains("one shoulder")) {
+                        features.add("mit asymmetrischem Ausschnitt");
+                }
+                if (value.contains("lace")) features.add("mit Spitzendetails");
+                if (value.contains("embroider") || value.contains("embellish")) {
+                        features.add("mit Stickereien und Verzierungen");
+                }
+                if (value.contains("sequin") || value.contains("sparkling")
+                        || value.contains("glitter") || value.contains("sparkly")) {
+                        features.add("mit Pailletten und Glitzerdetails");
+                }
+                if (value.contains("floral") || value.contains("flower")) {
+                        features.add("mit Blumenmuster");
+                }
+                if (value.contains("houndstooth")) features.add("mit Hahnentrittmuster");
+                if (value.contains("gingham") || value.contains("checkered") || value.contains("plaid")) {
+                        features.add("mit Karomuster");
+                }
+                if (value.contains("fringe")) features.add("mit Fransen");
+                if (value.contains("ruched")) features.add("mit Raffungen");
+                if (value.contains("strapless")) features.add("mit trägerlosem Ausschnitt");
+                if (value.contains("sleeveless")) features.add("ohne Ärmel");
+                if (value.contains("long sleeves") || value.contains("long-sleeve")
+                        || value.contains("long sleeve")) features.add("mit langen Ärmeln");
+                if (value.contains("puffed sleeves")) features.add("mit Puffärmeln");
+                if (value.contains("pleated")) features.add("mit Falten");
+                if (value.contains("wrap-style") || value.contains("wrap style")) {
+                        features.add("in Wickeloptik");
+                }
+                if (value.contains("high slit")) features.add("mit Beinschlitz");
+                if (value.contains("wide-leg") || value.contains("wide leg")) {
+                        features.add("mit weitem Bein");
+                }
+                if (value.contains("high-waisted") || value.contains("high waisted")) {
+                        features.add("mit hohem Bund");
+                }
+                if (value.contains("double-breasted")) features.add("in zweireihiger Knopfform");
+                if (value.contains("belt")) features.add("mit Gürtel");
+                if (value.contains("asymmetrical") || value.contains("asymmetric")) {
+                        features.add("mit asymmetrischem Schnitt");
+                }
+                if (value.contains("midi")) features.add("in Midilänge");
+                if (value.contains("knee-length")) features.add("knielang");
+                if (value.contains("short")) features.add("in kurzer Länge");
+                if (value.contains("long,") || value.startsWith("long ")) {
+                        features.add("in langer Ausführung");
+                }
+
+                return features.isEmpty() ? base : base + " " + String.join(" ", features);
+        }
+
+        /** Deutsche Beschreibung mit konkreten, aus dem Dateinamen erkennbaren Merkmalen. */
+        private String germanItemDescription(
+                String filename, String itemName, Occasion occasion) {
+
+                String value = filename.toLowerCase(java.util.Locale.ROOT);
+                List<String> details = new ArrayList<>();
+
+                if (value.contains("off-shoulder") || value.contains("off the shoulder")) {
+                        details.add("Der schulterfreie Ausschnitt setzt die Schulterpartie in Szene");
+                }
+                if (value.contains("one-shoulder") || value.contains("one shoulder")) {
+                        details.add("Der asymmetrische Ausschnitt gibt dem Design eine besondere Form");
+                }
+                if (value.contains("lace")) details.add("Spitzendetails sorgen für eine feine, strukturierte Optik");
+                if (value.contains("embroider") || value.contains("embellish")) {
+                        details.add("Stickereien und Verzierungen setzen dekorative Akzente");
+                }
+                if (value.contains("sequin") || value.contains("sparkling")
+                        || value.contains("glitter") || value.contains("sparkly")) {
+                        details.add("Pailletten und Glitzerdetails sorgen für einen auffälligen Look");
+                }
+                if (value.contains("floral") || value.contains("flower")) {
+                        details.add("Das Blumenmuster verleiht dem Kleidungsstück eine verspielte Note");
+                }
+                if (value.contains("houndstooth")) details.add("Das Hahnentrittmuster wirkt klassisch und markant");
+                if (value.contains("gingham") || value.contains("checkered") || value.contains("plaid")) {
+                        details.add("Das Karomuster bringt eine klare grafische Struktur ins Design");
+                }
+                if (value.contains("fringe")) details.add("Die Fransen sorgen für Bewegung und eine auffällige Oberfläche");
+                if (value.contains("ruched")) details.add("Die Raffungen bringen zusätzliche Struktur in den Schnitt");
+                if (value.contains("puffed sleeves")) details.add("Die Puffärmel betonen die Form der Schultern");
+                if (value.contains("wide-leg") || value.contains("wide leg")) {
+                        details.add("Das weite Bein sorgt für eine lockere Silhouette");
+                }
+                if (value.contains("high-waisted") || value.contains("high waisted")) {
+                        details.add("Der hohe Bund betont die Taille");
+                }
+                if (value.contains("double-breasted")) {
+                        details.add("Die zweireihige Knopfleiste verleiht dem Stück einen klassischen Charakter");
+                }
+                if (value.contains("wrap-style") || value.contains("wrap style")) {
+                        details.add("Die Wickeloptik unterstreicht die Linienführung");
+                }
+                if (value.contains("high slit")) details.add("Der Beinschlitz setzt einen eleganten Akzent");
+                if (value.contains("metallic")) details.add("Die metallisch wirkende Oberfläche macht das Design besonders präsent");
+                if (value.contains("slip dress")) details.add("Der schlichte, fließende Schnitt erinnert an klassische Slip Dresses");
+                if (value.contains("corset")) details.add("Das korsettartige Oberteil gibt dem Look eine strukturierte Form");
+                if (value.contains("sheer")) details.add("Transparente Partien sorgen für einen leichten Lagenlook");
+                if (value.contains("velvet")) details.add("Die Samtoptik verleiht dem Kleidungsstück eine elegante Ausstrahlung");
+                if (value.contains("denim")) details.add("Der Denim-Look macht das Stück vielseitig kombinierbar");
+                if (value.contains("faux fur")) details.add("Die flauschige Oberfläche sorgt für eine weiche, auffällige Textur");
+                if (value.contains("beret")) details.add("Die Kombination wird durch eine passende Baskenmütze ergänzt");
+
+                String opening = itemName + ".";
+                String featureText = details.isEmpty()
+                        ? "Das Kleidungsstück lässt sich vielseitig mit anderen Teilen kombinieren."
+                        : String.join(". ", details) + ".";
+
+                String occasionText = switch (occasion) {
+                        case WORK -> "Es eignet sich für Büro-Outfits und gepflegte Kombinationen.";
+                        case DATE -> "Es lässt sich gut für ein Treffen oder einen besonderen Tageslook kombinieren.";
+                        case PARTY -> "Es passt zu Feiern und ausdrucksstarken Abend-Outfits.";
+                        case FORMAL -> "Es eignet sich für festliche Veranstaltungen und elegante Kombinationen.";
+                        case UNI -> "Es lässt sich unkompliziert in einen alltagstauglichen Look integrieren.";
+                        case OUTDOOR -> "Es passt zu entspannten Unternehmungen und Freizeit-Outfits.";
+                        case SPORT -> "Es ergänzt einen sportlich geprägten und bequemen Look.";
+                };
+
+                return opening + " " + featureText + " " + occasionText;
+        }
+
+        /** Stabile, aber variierende Demo-Preise zwischen etwa 29 und 155 Euro. */
+        private BigDecimal archiveItemPrice(String filename) {
+                String value = filename.toLowerCase(java.util.Locale.ROOT);
+                int base;
+                if (value.contains("suit") || value.contains("gown")) base = 8500;
+                else if (value.contains("sequined") || value.contains("sequin")
+                        || value.contains("sparkling") || value.contains("glitter")) base = 5500;
+                else if (value.contains("coat") || value.contains("jacket")
+                        || value.contains("blazer")) base = 6500;
+                else if (value.contains("saree") || value.contains("sari")
+                        || value.contains("anarkali")) base = 7000;
+                else base = 2900;
+
+                int variation = Math.floorMod(filename.hashCode(), 7000);
+                return BigDecimal.valueOf(base + variation, 2);
+        }
+
+                private void createDemoFriendship(User a, User b) {
+
+        if (friendshipRepository.findRelationship(
+                a, b, FriendshipStatus.ACCEPTED
+        ).isPresent()) {
+                return;
+        }
+
+        Friendship friendship = new Friendship();
+
+        friendship.setRequester(a);
+        friendship.setReceiver(b);
+        friendship.setStatus(FriendshipStatus.ACCEPTED);
+        friendship.setRespondedAt(LocalDateTime.now());
+
+        friendshipRepository.save(friendship);
+}
     @Override
     @Transactional
     public void run(String... args) {
          System.out.println(">>> DATA INITIALIZER WIRD AUSGEFÜHRT <<<");
-
+        createFourDemoUsers();
         // Erstellt einen Testbenutzer mit gehashtem Passwort
         User testUser = userRepository.findByEmail("testuser@test.de")
                 .orElseGet(() -> {
@@ -319,4 +651,163 @@ public class DataInitializer implements CommandLineRunner {
             Occasion occasion,
             boolean borrowed
     ) {}
+
+        private void createFourDemoUsers() {
+
+                User clara = createDemoUser(
+                        "Clara Hoffmann",
+                        "clara.hoffmann@test.de"
+                );
+
+                User emilia = createDemoUser(
+                        "Emilia Wagner",
+                        "emilia.wagner@test.de"
+                );
+
+                User zoe = createDemoUser(
+                        "Zoe Schneider",
+                        "zoe.schneider@test.de"
+                );
+
+                User sophia = createDemoUser(
+                        "Sophia Becker",
+                        "sophia.becker@test.de"
+                );
+
+                // CLARA – MINIMALISTISCH / BUSINESS
+                String[] claraImages = {
+                        "beige top adorned with black dots and a green skirt.jpg",
+                        "black and white gingham checkered A-line dress with a flared skirt.jpg",
+                        "black double-breasted blazer with gold buttons, paired with a mid-length skirt.jpg",
+                        "black top, white trousers.jpg",
+                        "chic and elegant outfit consisting of a pair of high-waisted wide-leg trousers paired with a long-sleeve sheer lace top.jpg",
+                        "classic black slip dress with a midi length.jpg",
+                        "cream-colored, long, open-front coat with wide lapels.jpg",
+                        "dark blue, knee-length dress with thin straps.jpg",
+                        "dark, elegant, sleeveless dress that reaches down to about mid-calf.jpg",
+                        "dress with a classic black and white houndstooth pattern.jpg",
+                        "fitted black dress that reaches down to mid-calf.jpg",
+                        "fitted dress with a classic black and white houndstooth pattern.webp",
+                        "fitted, cream-colored dress with long sheer sleeves.jpg",
+                        "fitted, off-the-shoulder white dress with horizontal ribbed texture.jpg",
+                        "fluffy, possibly faux fur or eyelash knit sweater with a cropped cut top.jpg",
+                        "high-waisted white trousers paired with a structured, corset-style bodice featuring mesh.jpg",
+                        "light brown sleeveless double-breasted blazer paired with matching straight-leg trousers.jpg",
+                        "long, flowing dress with a full skirt.jpg",
+                        "long, intricately designed dress with full sleeves.jpg",
+                        "short, white, sleeveless dress with thin straps.jpg",
+                        "sleeveless dress with a high neckline.jpeg",
+                        "solid dark blue top and a floral pattern on the bottom.jpg",
+                        "well-fitted beige suit.jpg",
+                        "white, intricately detailed top and a flowing dark blue skirt.jpg"
+                };
+
+                // EMILIA – VINTAGE / ROMANTIC
+                String[] emiliaImages = {
+                        "Anarkali suit with a modern twist.jpg",
+                        "Anarkali suit with fitted bodice with a high neckline.jpg",
+                        "anarkali suit with a long, olive green kurta adorned with intricate embroidery around the neckline and cuffs, paired with matching fitted trousers.jpg",
+                        "anarkali suit with intricate silver embellishments on the neckline, sleeves.jpg",
+                        "anarkali suit with lavender in color with intricate white patterns throughout the fabric.jpg",
+                        "anarkali suit. It consists of a turquoise skirt with detailed golden embroidery, a multicolored blouse with floral patterns, and an orange dupatta with lace borders.jpg",
+                        "ark green, knee-length dress with short sleeves and a white, patterned neckline.jpg",
+                        "black floral saree.jpg",
+                        "blue dress with a floral pattern.jpg",
+                        "bright red kurta with an intricate patterned design.jpg",
+                        "burnt orange long-sleeve top, a plaid skirt with brown tones, and a matching burnt orange beret.jpeg",
+                        "colorful saree.jpg",
+                        "floral dress with long sleeves.jpeg",
+                        "flowing green off-shoulder dress.jpg",
+                        "form-fitting dress with a vibrant pattern of yellow, blue, and black.jpg",
+                        "green dress with a floral pattern, paired with matching green trousers.jpg",
+                        "light green, short dress with lace detailing around the waist and the edges of the sleeves and hem.jpg",
+                        "light peach, knee-length dress with off-the-shoulder sleeves.webp",
+                        "red dress adorned with an intricate white pattern.jpg",
+                        "red dress with a pattern of small white flowers.jpg",
+                        "salwar kameez in a vibrant red color with detailed embroidery.jpg",
+                        "short, blue floral dress with long puffed sleeves.jpg",
+                        "vibrant blue and a neutral tone adorned with colorful floral patterns.jpg",
+                        "yellow, intricately designed Anarkali suit.jpeg"
+                };
+
+                // ZOE – URBAN / STATEMENT
+                String[] zoeImages = {
+                        "black jumpsuit with a diagonal stripe of glittering material running across the body.jpg",
+                        "black lace bustier top paired with high-waisted black trousers.jpg",
+                        "black off-shoulder dress with belt.jpg",
+                        "black top with spaghetti straps and a black skirt adorned with a fringe detail at the hem.jpg",
+                        "bright red, form-fitting, strapless dress with a high slit on one side revealing part of the leg.jpg",
+                        "burgundy off-the-shoulder dress with an asymmetrical hemline.jpg",
+                        "deep burgundy, silky dress with long sleeves and a wrap-style front.jpg",
+                        "fitted, ruched dress with a sweetheart neckline and long mesh sleeves.jpg",
+                        "fitted, short, yellow dress with short sleeves.jpeg",
+                        "l-htdrss7133-honky-tonky-original-imagszfhfghhs2rp.jpeg",
+                        "ladies-party-wear-cotton-short-dress-full.jpg",
+                        "long, elegant, teal dress with a high slit on one side.jpg",
+                        "metallic-looking jacket with intricate designs and fringes hanging from the sleeves.jpg",
+                        "mustard yellow fitted dress with white off-the-shoulder sleeves.webp",
+                        "off-the-shoulder black ball gown.jpg",
+                        "one-shoulder, black, sequined dress with fringe detailing at the hem.jpg",
+                        "one-shoulder, fitted dress that features sequin embellishments and sheer panels.jpg",
+                        "red velvet sheath midi dress.jpg",
+                        "royal blue off-shoulder dress.jpg",
+                        "shiny purple sequined dress with a one-shoulder design.jpg",
+                        "shiny, silver, wrap-style dress with long sleeves.jpg",
+                        "sophisticated black dress with an asymmetrical design with one sleeve and a strapless neckline on the opposite side.jpg",
+                        "strapless red midi dress with a mermaid silhouette.jpg",
+                        "tight-fitting, off-the-shoulder white dress 2.jpg"
+                };
+
+                // SOPHIA – GLAMOUR / ELEGANT
+                String[] sophiaImages = {
+                        "Latest-Party-Wear-One-Piece-Gown-For-Women.webp",
+                        "Sleeveless-Ruched-Tight-Fashion-Sexy-Bodycon-Party-Women-Club-Dresses.webp",
+                        "Women-off-the-shoulder-sexy-embroidery-fashion-party-dress-1.png",
+                        "black dress with lace detailing.jpg",
+                        "black dress with sparkling details.jpg",
+                        "black, sequined dress with thin shoulder straps.jpg",
+                        "bright red, sequined dress with thin shoulder straps.jpg",
+                        "glamorous two-piece outfit featuring a sequined design.jpeg",
+                        "light blue, sequined dress with a V-neckline, long sleeves.jpg",
+                        "long, elegant blue dress with an off-the-shoulder design with sheer sleeves.jpg",
+                        "long, flowing, pink dress with a sparkly texture.jpg",
+                        "pink, knee-length dress that sparkles.jpg",
+                        "sleeveless dress adorned with pink sequins.jpg",
+                        "sparkling black dress.jpg",
+                        "sparkling blue dress.jpeg",
+                        "sparkling white dress with long sleeves.jpg",
+                        "sparkling, fitted dress 2.jpeg",
+                        "sparkling, fitted dress with long sleeves.jpg",
+                        "sparkling, fitted dress.jpeg",
+                        "sparkling, sequined dress.jpg",
+                        "strapless, sequined dress that sparkles with multiple colors.jpg",
+                        "tight-fitting, off-the-shoulder white dress.webp",
+                        "white dress adorned with colorful floral patterns.jpg",
+                        "white knee-length dress with a fitted design and long sleeves.webp"
+                };
+
+                for (String filename : claraImages) {
+                        createArchiveItem(clara, filename, Occasion.WORK);
+                }
+
+                for (String filename : emiliaImages) {
+                        createArchiveItem(emilia, filename, Occasion.DATE);
+                }
+
+                for (String filename : zoeImages) {
+                        createArchiveItem(zoe, filename, Occasion.PARTY);
+                }
+
+                for (String filename : sophiaImages) {
+                        createArchiveItem(sophia, filename, Occasion.FORMAL);
+                }
+
+                // Freundschaften
+                createDemoFriendship(clara, emilia);
+                createDemoFriendship(clara, zoe);
+                createDemoFriendship(emilia, sophia);
+
+                System.out.println("Vier Demo-Kleiderschränke erstellt.");
+        }
+
 }

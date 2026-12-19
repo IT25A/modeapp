@@ -1,19 +1,94 @@
 
 import type { Item } from "../types/Item";
+import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
+import { getItemImage } from "../api/items";
 
 interface ItemCardProps {
     item: Item;
-    onEdit: (item: Item) => void;
-    onDelete: (id: number) => void;
+
+    onEdit?: (item: Item) => void;
+    onDelete?: (id: number) => void;
+
+    readOnly?: boolean;
+
+    footer?: ReactNode;
 }
 
-function ItemCard({ item, onEdit, onDelete }: ItemCardProps) {
+
+function ItemCard({
+    item,
+    onEdit,
+    onDelete,
+    readOnly = false,
+    footer
+}: ItemCardProps) {
+
+    const [imageSrc, setImageSrc] = useState<string | null>(null);
+
+    useEffect(() => {
+
+        let objectUrl: string | null = null;
+        let cancelled = false;
+
+        if (!item.hasImage) {
+            setImageSrc(null);
+            return;
+        }
+
+        getItemImage(item.id)
+            .then(blob => {
+
+                if (cancelled) return;
+
+                objectUrl = URL.createObjectURL(blob);
+                setImageSrc(objectUrl);
+
+            })
+            .catch(() => {
+
+                if (!cancelled) {
+                    setImageSrc(null);
+                }
+
+            });
+
+        return () => {
+
+            cancelled = true;
+
+            if (objectUrl) {
+                URL.revokeObjectURL(objectUrl);
+            }
+
+        };
+
+    }, [item.id, item.hasImage]);
 
     return (
+
         <article className="item-card">
 
             <div className="item-card-image">
-                <span>Kein Bild vorhanden</span>
+
+                {imageSrc ? (
+
+                    <img
+                        src={imageSrc}
+                        alt={item.name}
+                        loading="lazy"
+                    />
+
+                ) : (
+
+                    <span>
+                        {item.hasImage
+                            ? "Bild wird geladen ..."
+                            : "Kein Bild vorhanden"}
+                    </span>
+
+                )}
+
             </div>
 
             <div className="item-card-content">
@@ -26,13 +101,17 @@ function ItemCard({ item, onEdit, onDelete }: ItemCardProps) {
                 </p>
 
                 <div className="item-details">
-                    <span>Farbe: {item.color ?? "Keine Angabe"}</span>
+
+                    <span>
+                        Farbe: {item.color ?? "Keine Angabe"}
+                    </span>
 
                     <span>
                         Preis: {item.price != null
                             ? `${item.price.toFixed(2)} €`
                             : "Keine Angabe"}
                     </span>
+
                 </div>
 
                 <p className="item-description">
@@ -43,24 +122,45 @@ function ItemCard({ item, onEdit, onDelete }: ItemCardProps) {
                     {item.borrowed ? "Verliehen" : "Verfügbar"}
                 </span>
 
-                <div className="item-actions">
+                {!readOnly && (onEdit || onDelete) && (
 
-                    <button onClick={() => onEdit(item)}>
-                        Bearbeiten
-                    </button>
+                    <div className="item-actions">
 
-                    <button
-                        className="delete-button"
-                        onClick={() => onDelete(item.id)}
-                    >
-                        Löschen
-                    </button>
+                        {onEdit && (
+                            <button
+                                type="button"
+                                onClick={() => onEdit(item)}
+                            >
+                                Bearbeiten
+                            </button>
+                        )}
 
-                </div>
+                        {onDelete && (
+                            <button
+                                type="button"
+                                className="delete-button"
+                                onClick={() => onDelete(item.id)}
+                            >
+                                Löschen
+                            </button>
+                        )}
+
+                    </div>
+
+                )}
+
+                {footer && (
+
+                    <div className="item-card-footer">
+                        {footer}
+                    </div>
+
+                )}
 
             </div>
 
         </article>
+
     );
 }
 
