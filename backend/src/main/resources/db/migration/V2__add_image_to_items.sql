@@ -1,0 +1,5 @@
+ALTER TABLE items
+ADD COLUMN image BYTEA;
+
+ALTER TABLE items
+ADD COLUMN image_content_type VARCHAR(100);
