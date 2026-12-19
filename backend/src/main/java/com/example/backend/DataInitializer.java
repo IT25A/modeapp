@@ -8,6 +8,10 @@ import com.example.backend.user.UserRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import com.example.backend.combination.CombinationService;
+import com.example.backend.combination.dto.CombinationRequest;
+import java.util.Arrays;
+import java.util.Set;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -21,17 +25,49 @@ public class DataInitializer implements CommandLineRunner {
     private final UserRepository userRepository;
     private final ItemRepository itemRepository;
     private final PasswordEncoder passwordEncoder;
+    private final CombinationService combinationService; // NEU
 
     // Festes Passwort für das lokale Testkonto
     private final String testPassword = "Test12345";
     public DataInitializer(
             UserRepository userRepository,
             ItemRepository itemRepository,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder,
+            CombinationService combinationService) {
 
         this.userRepository = userRepository;
         this.itemRepository = itemRepository;
         this.passwordEncoder = passwordEncoder;
+        this.combinationService = combinationService;
+    }
+    /** Erstellt eine Testkombination aus vorhandenen Kleidungsstücken. */
+    private void createTestCombination(
+            User user, String name, String... itemNames) {
+
+        List<Item> userItems = itemRepository.findByOwnerId(user.getId());
+
+        // Ermittelt die tatsächlichen IDs anhand der Kleidungsstücknamen
+        List<Long> itemIds = Arrays.stream(itemNames)
+                .map(itemName -> userItems.stream()
+                        .filter(item -> item.getName().equals(itemName))
+                        .findFirst()
+                        .orElseThrow()
+                        .getId())
+                .toList();
+
+        // Verhindert Duplikate bei erneutem Backend-Start
+        boolean exists = combinationService.getCombinationsByUser(user.getId())
+                .stream()
+                .anyMatch(existing ->
+                        Set.copyOf(existing.itemIds()).equals(Set.copyOf(itemIds))
+                );
+
+        if (!exists) {
+            combinationService.createCombination(
+                    new CombinationRequest(name, null, null, null, itemIds),
+                    user.getId()
+            );
+        }
     }
 
     @Override
@@ -244,6 +280,15 @@ public class DataInitializer implements CommandLineRunner {
             itemRepository.save(item);
             index++;
         }
+        // Testkombinationen für die Demonstration des OutfitChecks
+        createTestCombination(testUser, "Harmonischer Look",
+                "Basic T-Shirt", "Skinny Jeans", "Weiße Sneaker");
+
+        createTestCombination(testUser, "Mutiger Farbmix",
+                "Bunter Pullover", "Jeansrock", "Weiße Sneaker");
+
+        createTestCombination(testUser, "Unvollständige Farbbewertung",
+                "Schwarzes Abendkleid");
 
         System.out.println("Testdaten für TestUser bereitgestellt!");
     }

@@ -144,6 +144,11 @@ export default function CreateCombination() {
                         itemIds: selectedItemIds
                     })
                 });
+                // Prüft, ob die Kombination bereits vorhanden ist
+                if (response.status === 409) {
+                    window.alert('Dieses Outfit ist bereits gespeichert!');
+                    return;
+                }
 
                 if (!response.ok) {
                     throw new Error('Speichern fehlgeschlagen');
@@ -180,9 +185,7 @@ export default function CreateCombination() {
         (!categoryFilter || item.category === categoryFilter) &&
         (!subCategoryFilter || item.subCategory === subCategoryFilter)
     );
-    const selectedItems = items.filter(item =>
-        selectedItemIds.includes(item.id)
-    );
+
 
     
     return (
