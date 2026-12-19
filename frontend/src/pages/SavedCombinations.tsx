@@ -67,7 +67,7 @@ export default function SavedCombinations() {
     const [categoryFilter, setCategoryFilter] = useState('');
     const [subCategoryFilter, setSubCategoryFilter] = useState('');
 
-    const size = 2; // Anzahl der Kombinationen pro Seite
+    const size = 4; // Anzahl der Kombinationen pro Seite
 
 
     /** Lädt gespeicherte Kombinationen und Kleidungsstücke. */
