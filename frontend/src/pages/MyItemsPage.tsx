@@ -1,6 +1,5 @@
 
-import { useEffect, useState } from "react";
-
+import { useEffect, useState, useRef } from "react";
 import type { Item } from "../types/Item";
 import type { ItemInput } from "../api/items";
 
@@ -27,6 +26,7 @@ function MyItemsPage() {
     const [items, setItems] = useState<Item[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const formRef = useRef<HTMLDivElement>(null);
 
     const [showForm, setShowForm] = useState(false);
     const [editingItem, setEditingItem] = useState<Item | null>(null);
@@ -44,6 +44,22 @@ function MyItemsPage() {
         borrowed: "all"
     });
     const [showFilters, setShowFilters] = useState<boolean>(false);
+
+    const [page, setPage] = useState(0);
+
+    const pageSize = 9; // Items pro Seite
+
+    const totalPages = Math.ceil(items.length / pageSize);
+
+    const currentPage = Math.min(
+        page,
+        Math.max(totalPages - 1, 0)
+    );
+
+    const paginatedItems = items.slice(
+        currentPage * pageSize,
+        (currentPage + 1) * pageSize
+    );
 
     function handleReset() {
         setSortCriterion("");
@@ -89,6 +105,9 @@ function MyItemsPage() {
         sortCriterion,
         sortDirection
     ]);
+    useEffect(() => {
+        setPage(0);
+    }, [filters, sortCriterion, sortDirection]);
 
     // Neues Item erstellen oder bestehendes bearbeiten
     async function handleSave(data: ItemInput) {
@@ -131,6 +150,13 @@ function MyItemsPage() {
     function handleEdit(item: Item) {
         setEditingItem(item);
         setShowForm(true);
+
+        setTimeout(() => {
+            formRef.current?.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        }, 100);
     }
 
     // Löschen
@@ -229,11 +255,13 @@ function MyItemsPage() {
             )}
 
             {showForm && (
-                <ItemForm
-                    item={editingItem ?? undefined}
-                    onSave={handleSave}
-                    onCancel={handleCancel}
-                />
+                <div ref={formRef} className="form-container">
+                    <ItemForm
+                        item={editingItem ?? undefined}
+                        onSave={handleSave}
+                        onCancel={handleCancel}
+                    />
+                </div>
             )}
 
             <p>{items.length} Items angezeigt</p>
@@ -261,7 +289,7 @@ function MyItemsPage() {
             ) : (
 
                 <section className="item-grid">
-                    {items.map(item => (
+                    {paginatedItems.map(item => (
                         <ItemCard
                             key={item.id}
                             item={item}
@@ -270,7 +298,32 @@ function MyItemsPage() {
                         />
                     ))}
                 </section>
+                
+            )}
+            {totalPages > 1 && (
+                <div className="item-pagination">
 
+                    <button
+                        type="button"
+                        disabled={currentPage === 0}
+                        onClick={() => setPage(currentPage - 1)}
+                    >
+                        ← Zurück
+                    </button>
+
+                    <span>
+                        Seite <strong>{currentPage + 1}</strong> von {totalPages}
+                    </span>
+
+                    <button
+                        type="button"
+                        disabled={currentPage + 1 >= totalPages}
+                        onClick={() => setPage(currentPage + 1)}
+                    >
+                        Weiter →
+                    </button>
+
+                </div>
             )}
         </main>
     );
