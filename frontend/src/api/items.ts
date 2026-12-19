@@ -134,3 +134,23 @@ export interface ItemInput {
     season: string | null;
     occasion: string | null;
 }
+// Kleiderschrank eines Freundes laden
+export async function getFriendItems(
+    friendId: number
+): Promise<Item[]> {
+
+    const response = await fetch(
+        `${API_URL}/friends/${friendId}`,
+        {
+            headers: getAuthHeaders()
+        }
+    );
+
+    if (!response.ok) {
+        throw new Error(
+            "Der Kleiderschrank dieses Freundes konnte nicht geladen werden."
+        );
+    }
+
+    return response.json();
+}

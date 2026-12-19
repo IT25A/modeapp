@@ -67,7 +67,7 @@ export default function SavedCombinations() {
     const [categoryFilter, setCategoryFilter] = useState('');
     const [subCategoryFilter, setSubCategoryFilter] = useState('');
 
-    const size = 2; // Anzahl der Kombinationen pro Seite
+    const size = 4; // Anzahl der Kombinationen pro Seite
 
 
     /** Lädt gespeicherte Kombinationen und Kleidungsstücke. */
@@ -717,7 +717,7 @@ export default function SavedCombinations() {
                     </div>
 
                     {/* Seitennavigation */}
-                    <div className="saved-pagination">
+                    <div className="item-pagination">
                         <button
                             type="button"
                             disabled={page === 0 || loading || editing || deleting}

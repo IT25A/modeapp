@@ -96,4 +96,14 @@ public class ItemController {
         itemService.deleteItem(
                 id, authentication.getName());
     }
+    @GetMapping("/friends/{friendId}")
+    public List<ItemResponse> getFriendItems(
+            @PathVariable Long friendId,
+            Authentication authentication) {
+
+        return itemService.getFriendItems(
+            authentication.getName(),
+            friendId
+        );
+    }
 }

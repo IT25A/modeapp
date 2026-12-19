@@ -86,40 +86,60 @@ export default function Spiegel() {
         loadQuote();
     }, []);
 
+    
     return (
-        <main>
-            <button onClick={kameraOeffnen} disabled={status !== "aus"}>
-                Kamera öffnen
-            </button>
+        <main className="spiegel-page">
 
-            <button onClick={kameraSchliessen} disabled={status !== "an"}>
-                Kamera schließen
-            </button>
+            <section className="spiegel-camera-section">
+                <h2>Dein Spiegel</h2>
 
-            <video
-                ref={videoRef}
-                autoPlay
-                playsInline
-                muted
-                style={{
-                    width: "100%",
-                    maxWidth: "400px",
-                    transform: "scaleX(-1)"
-                }}
-            />
-            {/* Zeigt ein motivierendes Zitat an */}
-            {quote && (
-                <blockquote>
-                    <p>„{quote.quote}“</p>
-                    <footer>– {quote.author}</footer>
-                </blockquote>
+                <video
+                    ref={videoRef}
+                    autoPlay
+                    playsInline
+                    muted
+                />
+
+                <div className="spiegel-camera-actions">
+                    <button
+                        onClick={kameraOeffnen}
+                        disabled={status !== "aus"}
+                    >
+                        Kamera öffnen
+                    </button>
+
+                    <button
+                        className="spiegel-button-secondary"
+                        onClick={kameraSchliessen}
+                        disabled={status !== "an"}
+                    >
+                        Kamera schließen
+                    </button>
+                </div>
+            </section>
+
+            <section className="spiegel-quote-section">
+                
+
+                {quote && (
+                    <blockquote>
+                        <p>„{quote.quote}“</p>
+                        <footer>– {quote.author}</footer>
+                    </blockquote>
+                )}
+
+                <button onClick={loadQuote}>
+                    Neues Zitat
+                </button>
+            </section>
+
+            {meldung && (
+                <p className="spiegel-message">
+                    {meldung}
+                </p>
             )}
 
-            <button onClick={loadQuote}>
-                Neues Zitat
-            </button>
-
-            <p>{meldung}</p>
         </main>
     );
+
 }

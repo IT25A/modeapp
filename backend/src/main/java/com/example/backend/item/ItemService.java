@@ -4,6 +4,7 @@ package com.example.backend.item;
 import com.example.backend.item.dto.*;
 import com.example.backend.user.User;
 import com.example.backend.user.UserRepository;
+import com.example.backend.friend.FriendshipService;
 
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
@@ -19,16 +20,19 @@ public class ItemService {
 
     private final ItemRepository itemRepository;
     private final UserRepository userRepository;
+    private final FriendshipService friendshipService;
 
     private static final Set<String> ALLOWED_SORT_FIELDS =
             Set.of("name", "category", "color", "price");
 
     public ItemService(
             ItemRepository itemRepository,
-            UserRepository userRepository) {
+            UserRepository userRepository,
+            FriendshipService friendshipService) {
 
         this.itemRepository = itemRepository;
         this.userRepository = userRepository;
+        this.friendshipService = friendshipService;
     }
 
     // Angemeldeten User anhand seiner E-Mail finden
@@ -198,5 +202,32 @@ public class ItemService {
                 .stream()
                 .map(this::mapToResponse)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ItemResponse> getFriendItems(
+            String currentEmail,
+            Long friendId) {
+
+        User currentUser = userRepository.findByEmail(currentEmail)
+            .orElseThrow(() ->
+                new RuntimeException("User not found")
+            );
+
+        User friend = userRepository.findById(friendId)
+            .orElseThrow(() ->
+                new RuntimeException("Friend not found")
+            );
+
+        if (!friendshipService.areFriends(currentUser, friend)) {
+            throw new RuntimeException(
+                "You are not allowed to view this wardrobe"
+            );
+        }
+
+        return itemRepository.findByOwnerId(friendId)
+            .stream()
+            .map(this::mapToResponse)
+            .toList();
     }
 }
