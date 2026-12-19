@@ -13,15 +13,20 @@
  * Authentifizierungsinformationen und zum Überprüfen des
  * aktuellen Anmeldestatus.
  */
-let authorizationHeader: string | null = null;
 
-// Erstellt den HTTP-Basic-Authorization-Header.
-function createAuthorizationHeader(email: string, password: string): string {
+const AUTH_STORAGE_KEY = "modeapp_auth";
+
+let authorizationHeader: string | null =
+    localStorage.getItem(AUTH_STORAGE_KEY);
+
+function createAuthorizationHeader(
+    email: string,
+    password: string
+): string {
     const credentials = `${email}:${password}`;
     const bytes = new TextEncoder().encode(credentials);
 
     let binary = "";
-
     bytes.forEach((byte) => {
         binary += String.fromCharCode(byte);
     });
@@ -29,8 +34,10 @@ function createAuthorizationHeader(email: string, password: string): string {
     return `Basic ${btoa(binary)}`;
 }
 
-// Anmeldung beim Backend überprüfen.
-export async function login(email: string, password: string): Promise<void> {
+export async function login(
+    email: string,
+    password: string
+): Promise<void> {
     const header = createAuthorizationHeader(email, password);
 
     const response = await fetch("/api/users/me", {
@@ -45,19 +52,20 @@ export async function login(email: string, password: string): Promise<void> {
     }
 
     if (!response.ok) {
-        throw new Error("Die Anmeldung ist fehlgeschlagen. Bitte versuche es erneut.");
+        throw new Error(
+            "Die Anmeldung ist fehlgeschlagen. Bitte versuche es erneut."
+        );
     }
 
-    // Erst nach erfolgreicher Prüfung speichern!
     authorizationHeader = header;
+    localStorage.setItem(AUTH_STORAGE_KEY, header);
 }
 
-// Zugangsdaten beim Logout löschen.
 export function clearCredentials(): void {
     authorizationHeader = null;
+    localStorage.removeItem(AUTH_STORAGE_KEY);
 }
 
-// Header für geschützte Backend-Anfragen bereitstellen.
 export function getAuthHeaders(): HeadersInit {
     if (!authorizationHeader) {
         throw new Error("Du bist nicht angemeldet.");
@@ -68,7 +76,6 @@ export function getAuthHeaders(): HeadersInit {
     };
 }
 
-// Prüfen, ob Zugangsdaten im Arbeitsspeicher vorhanden sind.
 export function isAuthenticated(): boolean {
     return authorizationHeader !== null;
 }
