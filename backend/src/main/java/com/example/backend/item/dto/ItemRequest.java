@@ -1,3 +1,4 @@
+
 package com.example.backend.item.dto;
 
 import com.example.backend.item.Category;
@@ -15,12 +16,16 @@ public record ItemRequest(
 
     String color,
 
-    @DecimalMin(value = "0.0",
-        message = "Preis darf nicht negativ sein")
+    @DecimalMin(
+        value = "0.0",
+        message = "Preis darf nicht negativ sein"
+    )
     BigDecimal price,
 
-    @Size(max = 1000,
-        message = "Beschreibung darf maximal 1000 Zeichen haben")
+    @Size(
+        max = 1000,
+        message = "Beschreibung darf maximal 1000 Zeichen haben"
+    )
     String description,
 
     Category category,

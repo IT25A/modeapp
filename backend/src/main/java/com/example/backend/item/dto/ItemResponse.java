@@ -1,3 +1,4 @@
+
 package com.example.backend.item.dto;
 
 import com.example.backend.item.Category;
@@ -32,6 +33,10 @@ public record ItemResponse(
 
     LocalDate borrowedUntil,
 
-    Long ownerId
+    Long ownerId,
+
+    boolean hasImage,
+
+    String imageUrl
 
 ) {}
