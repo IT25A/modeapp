@@ -125,7 +125,6 @@ export default function OutfitSuggestions() {
                     aus deinem Kleiderschrank.
                 </p>
             </header>
-
             <section className="suggestion-filter-panel">
                 <div className="suggestion-section-header">
                     <div>

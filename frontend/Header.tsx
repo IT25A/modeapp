@@ -157,7 +157,6 @@ export default function Header({ onLogout }: HeaderProps) {
                             <div className="settings-card-header">
                                 <h3>Einstellungen</h3>
 
-                                
                             </div>
 
                             <div className="settings-divider"></div>
