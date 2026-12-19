@@ -23,16 +23,12 @@ public record ItemRequest(
         message = "Beschreibung darf maximal 1000 Zeichen haben")
     String description,
 
-    @NotNull(message = "Kategorie ist erforderlich")
     Category category,
 
-    @NotNull(message = "Unterkategorie ist erforderlich")
     SubCategory subCategory,
 
-    @NotNull(message = "Jahreszeit ist erforderlich")
     Season season,
 
-    @NotNull(message = "Anlass ist erforderlich")
     Occasion occasion
 
 ) {}

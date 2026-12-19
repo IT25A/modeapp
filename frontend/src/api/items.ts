@@ -129,7 +129,7 @@ export interface ItemInput {
     color: string | null;
     price: number | null;
     description: string | null;
-    category: string;
+    category: string | null;
     subCategory: string | null;
     season: string | null;
     occasion: string | null;
