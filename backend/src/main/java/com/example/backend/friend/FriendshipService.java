@@ -239,4 +239,17 @@ public class FriendshipService {
 
         friendshipRepository.delete(friendship);
     }
+    @Transactional(readOnly = true)
+    public List<FriendshipResponse> getFriendships(
+            String currentEmail) {
+
+        User user = getUserByEmail(currentEmail);
+
+        return friendshipRepository.findAllFriends(
+                user,
+                FriendshipStatus.ACCEPTED
+        ).stream()
+        .map(this::toResponse)
+        .toList();
+    }
 }

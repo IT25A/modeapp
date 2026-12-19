@@ -9,6 +9,8 @@ import SavedCombinations from "./pages/SavedCombinations.tsx";
 import Spiegel from "./pages/spiegel.tsx";
 import MyItemsPage from "./pages/MyItemsPage";
 import AuthPage from "./pages/AuthPage";
+import FriendsPage from "./pages/FriendsPage";
+import LendingPage from "./pages/LendingPage";
 
 import {
     clearCredentials,
@@ -58,22 +60,28 @@ function App() {
         <>
             <Header onLogout={handleLogout} />
 
-            {page === "#/outfit-vorschlaege"
-                ? <OutfitSuggestions />
+            {page === "#/freunde"
+                ? <FriendsPage />
 
-                : page === "#/meine-kombinationen"
-                    ? <SavedCombinations />
+                : page === "#/ausleihen"
+                    ? <LendingPage />
 
-                    : page === "#/eigene-kombination"
-                        ? <CreateCombination />
+                    : page === "#/outfit-vorschlaege"
+                        ? <OutfitSuggestions />
 
-                        : page === "#/spiegel"
-                            ? <Spiegel />
+                        : page === "#/meine-kombinationen"
+                            ? <SavedCombinations />
 
-                            : page === "#/mein-kleiderschrank"
-                                ? <MyItemsPage />
+                            : page === "#/eigene-kombination"
+                                ? <CreateCombination />
 
-                                : <Home />
+                                : page === "#/spiegel"
+                                    ? <Spiegel />
+
+                                    : page === "#/mein-kleiderschrank"
+                                        ? <MyItemsPage />
+
+                                        : <Home />
             }
         </>
     );

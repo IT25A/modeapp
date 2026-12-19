@@ -113,14 +113,14 @@ export default function Header({ onLogout }: HeaderProps) {
                         </li>
 
                         <li>
-                            <a href="#">
-                                Beratung
+                            <a href="#/ausleihen">
+                                Ausleihen
                             </a>
                         </li>
 
                         <li>
-                            <a href="#">
-                                Freunde adden
+                            <a href="#/freunde">
+                                Freunde 
                             </a>
                         </li>
 

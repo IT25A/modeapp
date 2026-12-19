@@ -81,6 +81,14 @@ public class FriendshipController {
             authentication.getName()
         );
     }
+    @GetMapping("/relationships")
+    public List<FriendshipResponse> getFriendships(
+            Authentication authentication) {
+
+        return friendshipService.getFriendships(
+                authentication.getName()
+        );
+    }
     @DeleteMapping("/{id}")
     public void removeFriendship(
             @PathVariable Long id,
