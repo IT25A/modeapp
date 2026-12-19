@@ -111,40 +111,42 @@ function MyItemsPage() {
 
     // Neues Item erstellen oder bestehendes bearbeiten
     async function handleSave(data: ItemInput) {
-    try {
-        setError(null);
 
-        if (editingItem) {
-            const updatedItem = await updateItem(
-                editingItem.id,
-                data
+        try {
+
+            setError(null);
+
+            if (editingItem) {
+
+                await updateItem(
+                    editingItem.id,
+                    data
+                );
+
+            } else {
+
+                await createItem(data);
+
+            }
+
+            // Daten einschließlich Bildstatus neu laden
+            await loadItems();
+
+            setShowForm(false);
+            setEditingItem(null);
+
+        } catch (err) {
+
+            setError(
+                err instanceof Error
+                    ? err.message
+                    : "Item konnte nicht gespeichert werden."
             );
 
-            setItems(current =>
-                current.map(item =>
-                    item.id === updatedItem.id
-                        ? updatedItem
-                        : item
-                )
-            );
-
-        } else {
-            const newItem = await createItem(data);
-
-            setItems(current => [...current, newItem]);
+            throw err;
         }
-
-        setShowForm(false);
-        setEditingItem(null);
-
-    } catch (err) {
-        setError(
-            err instanceof Error
-                ? err.message
-                : "Item konnte nicht gespeichert werden."
-        );
     }
-}
+
 
     // Bearbeiten öffnen
     function handleEdit(item: Item) {

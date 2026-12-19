@@ -2,7 +2,10 @@
 import { useEffect, useRef, useState } from "react";
 
 interface ItemImagePickerProps {
-    onImageChange: (file: File | null) => void;
+    onImageChange: (
+        file: File | null,
+        removeExisting?: boolean
+    ) => void;
     initialImage?: string | null;
 }
 
@@ -14,6 +17,7 @@ export default function ItemImagePicker({
     const videoRef = useRef<HTMLVideoElement>(null);
     const streamRef = useRef<MediaStream | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const previewUrlRef = useRef<string | null>(null);
 
     const [preview, setPreview] = useState<string | null>(
         initialImage ?? null
@@ -22,8 +26,44 @@ export default function ItemImagePicker({
     const [cameraOpen, setCameraOpen] = useState(false);
     const [error, setError] = useState("");
 
+    // Vorhandenes Bild aktualisieren
+    useEffect(() => {
+        setPreview(initialImage ?? null);
+    }, [initialImage]);
+
+    // Kamerastream an das Videoelement binden
+    useEffect(() => {
+        if (!cameraOpen || !streamRef.current) return;
+
+        const video = videoRef.current;
+
+        if (!video) return;
+
+        video.srcObject = streamRef.current;
+
+        video.play().catch(() => {
+            setError("Videowiedergabe konnte nicht gestartet werden.");
+        });
+    }, [cameraOpen]);
+
+    function setLocalPreview(file: File) {
+
+        if (previewUrlRef.current) {
+            URL.revokeObjectURL(previewUrlRef.current);
+        }
+
+        const url = URL.createObjectURL(file);
+
+        previewUrlRef.current = url;
+        setPreview(url);
+    }
+
     function stopCamera() {
-        streamRef.current?.getTracks().forEach(track => track.stop());
+
+        streamRef.current?.getTracks().forEach(track => {
+            track.stop();
+        });
+
         streamRef.current = null;
 
         if (videoRef.current) {
@@ -34,9 +74,18 @@ export default function ItemImagePicker({
     }
 
     async function openCamera() {
+
         setError("");
 
+        if (!navigator.mediaDevices?.getUserMedia) {
+            setError(
+                "Dein Browser unterstützt den Kamerazugriff nicht."
+            );
+            return;
+        }
+
         try {
+
             const stream =
                 await navigator.mediaDevices.getUserMedia({
                     video: {
@@ -47,45 +96,54 @@ export default function ItemImagePicker({
 
             streamRef.current = stream;
 
-            if (videoRef.current) {
-                videoRef.current.srcObject = stream;
-                await videoRef.current.play();
-                setCameraOpen(true);
-            }
+            // Erst rendern, danach Video verbinden
+            setCameraOpen(true);
 
         } catch {
+
             setError(
                 "Kamera konnte nicht geöffnet werden. Bitte prüfe die Berechtigungen."
             );
+
         }
     }
 
     function handleFileChange(
         event: React.ChangeEvent<HTMLInputElement>
     ) {
+
         const file = event.target.files?.[0];
 
         if (!file) return;
 
-        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
             setError("Bitte JPEG, PNG oder WebP auswählen.");
+            event.target.value = "";
             return;
         }
 
         if (file.size > 5 * 1024 * 1024) {
             setError("Das Bild darf maximal 5 MB groß sein.");
+            event.target.value = "";
             return;
         }
 
         setError("");
 
-        setPreview(URL.createObjectURL(file));
-        onImageChange(file);
+        setLocalPreview(file);
+        onImageChange(file, false);
 
         stopCamera();
     }
 
     function takePhoto() {
+
         const video = videoRef.current;
 
         if (!video || !video.videoWidth) return;
@@ -108,6 +166,7 @@ export default function ItemImagePicker({
         );
 
         canvas.toBlob(blob => {
+
             if (!blob) {
                 setError("Foto konnte nicht erstellt werden.");
                 return;
@@ -119,28 +178,48 @@ export default function ItemImagePicker({
                 { type: "image/jpeg" }
             );
 
-            setPreview(URL.createObjectURL(file));
-            onImageChange(file);
+            setError("");
+
+            setLocalPreview(file);
+            onImageChange(file, false);
+
             stopCamera();
 
         }, "image/jpeg", 0.9);
     }
 
     function removeImage() {
+
+        if (previewUrlRef.current) {
+            URL.revokeObjectURL(previewUrlRef.current);
+            previewUrlRef.current = null;
+        }
+
         setPreview(null);
-        onImageChange(null);
+
+        onImageChange(null, true);
 
         if (fileInputRef.current) {
             fileInputRef.current.value = "";
         }
+
+        stopCamera();
     }
 
+    // Ressourcen beim Verlassen freigeben
     useEffect(() => {
+
         return () => {
+
             streamRef.current?.getTracks().forEach(
                 track => track.stop()
             );
+
+            if (previewUrlRef.current) {
+                URL.revokeObjectURL(previewUrlRef.current);
+            }
         };
+
     }, []);
 
     return (
@@ -148,20 +227,26 @@ export default function ItemImagePicker({
 
             <h3>Bild des Kleidungsstücks</h3>
 
-            {preview && (
+            {preview ? (
                 <img
                     src={preview}
                     alt="Vorschau des Kleidungsstücks"
                     className="item-image-preview"
                 />
+            ) : (
+                <p>Noch kein Bild ausgewählt.</p>
             )}
 
-            <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                onChange={handleFileChange}
-            />
+            <label>
+                Eigenes Bild hochladen
+
+                <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={handleFileChange}
+                />
+            </label>
 
             <div className="item-image-actions">
 
@@ -183,6 +268,7 @@ export default function ItemImagePicker({
             </div>
 
             {cameraOpen && (
+
                 <div className="item-camera">
 
                     <video
@@ -207,6 +293,7 @@ export default function ItemImagePicker({
                     </button>
 
                 </div>
+
             )}
 
             {error && (

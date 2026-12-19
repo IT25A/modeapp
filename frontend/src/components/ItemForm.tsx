@@ -1,6 +1,7 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
+import { getItemImage } from "../api/items";
 import type { Item } from "../types/Item";
 import type { ItemInput } from "../api/items";
 import ItemImagePicker from "./ItemImagePicker";
@@ -20,7 +21,7 @@ interface ItemFormProps {
     initialImage?: string | null;
 }
 
-function ItemForm({ item, onSave, onCancel }: ItemFormProps) {
+function ItemForm({ item, onSave, onCancel, initialImage }: ItemFormProps) {
 
     const [name, setName] = useState(item?.name ?? "");
     const [color, setColor] = useState(item?.color ?? "");
@@ -41,10 +42,59 @@ function ItemForm({ item, onSave, onCancel }: ItemFormProps) {
     const [error, setError] = useState<string | null>(null);
     const [image, setImage] = useState<File | null>(null);
 
+    const [removeImage, setRemoveImage] = useState(false);
+
+    const [existingImage, setExistingImage] =
+    useState<string | null>(null);
+
     const availableSubCategories =
     category in subCategoryOptions
         ? subCategoryOptions[category as keyof typeof subCategoryOptions]
         : [];
+    useEffect(() => {
+
+        let objectUrl: string | null = null;
+        let cancelled = false;
+
+        async function loadExistingImage() {
+
+            if (!item?.hasImage) {
+                setExistingImage(null);
+                return;
+            }
+
+            try {
+
+                const blob = await getItemImage(item.id);
+
+                if (cancelled) return;
+
+                objectUrl = URL.createObjectURL(blob);
+
+                setExistingImage(objectUrl);
+
+            } catch {
+
+                if (!cancelled) {
+                    setExistingImage(null);
+                }
+
+            }
+        }
+
+        void loadExistingImage();
+
+        return () => {
+
+            cancelled = true;
+
+            if (objectUrl) {
+                URL.revokeObjectURL(objectUrl);
+            }
+
+        };
+
+    }, [item?.id, item?.hasImage]);
 
     async function handleSubmit(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
@@ -62,7 +112,9 @@ function ItemForm({ item, onSave, onCancel }: ItemFormProps) {
                 subCategory: subCategory || null,
                 season: season || null,
                 occasion: occasion || null,
-                image
+
+                image,
+                removeImage
             });
         } catch (err) {
             setError(
@@ -189,8 +241,14 @@ function ItemForm({ item, onSave, onCancel }: ItemFormProps) {
             </label>
 
             <ItemImagePicker
-                initialImage={initialImage}
-                onImageChange={setImage}
+                initialImage={existingImage}
+                onImageChange={(file, shouldRemove) => {
+
+                    setImage(file);
+
+                    setRemoveImage(shouldRemove ?? false);
+
+                }}
             />
 
             {error && <p className="error-message">{error}</p>}

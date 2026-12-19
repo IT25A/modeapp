@@ -152,7 +152,9 @@ export interface ItemInput {
     subCategory: string | null;
     season: string | null;
     occasion: string | null;
+
     image?: File | null;
+    removeImage?: boolean;
 }
 function createItemFormData(item: ItemInput): FormData {
     const formData = new FormData();
@@ -181,6 +183,9 @@ function createItemFormData(item: ItemInput): FormData {
 
     if (item.image) {
         formData.append("image", item.image);
+    }
+    if (item.removeImage) {
+        formData.append("removeImage", "true");
     }
 
     return formData;

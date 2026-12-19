@@ -105,6 +105,12 @@ public class ItemController {
                 required = false
             ) MultipartFile image,
 
+            @RequestParam(
+                value = "removeImage",
+                required = false,
+                defaultValue = "false"
+            ) boolean removeImage,
+            
             Authentication authentication) {
 
         return itemService.updateItem(

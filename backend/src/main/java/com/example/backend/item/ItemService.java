@@ -145,25 +145,13 @@ public class ItemService {
             String email,
             org.springframework.web.multipart.MultipartFile image) {
 
-        Item item = findOwnedItem(id, email);
-
-        item.setName(request.name());
-        item.setColor(request.color());
-        item.setPrice(request.price());
-        item.setDescription(request.description());
-        item.setCategory(request.category());
-        item.setSubCategory(request.subCategory());
-        item.setSeason(request.season());
-        item.setOccasion(request.occasion());
-
-        // Nur ersetzen, wenn tatsächlich ein neues Bild hochgeladen wurde
-        if (image != null && !image.isEmpty()) {
-            imageService.setImage(item, image);
-        }
-
-        Item updatedItem = itemRepository.save(item);
-
-        return mapToResponse(updatedItem);
+        return updateItem(
+            id,
+            request,
+            email,
+            image,
+            false
+        );
     }
 
     // Bild eines eigenen Items abrufen
@@ -329,5 +317,39 @@ public class ItemService {
             .stream()
             .map(this::mapToResponse)
             .toList();
+    }
+    @Transactional
+    public ItemResponse updateItem(
+            Long id,
+            ItemRequest request,
+            String email,
+            org.springframework.web.multipart.MultipartFile image,
+            boolean removeImage) {
+
+        Item item = findOwnedItem(id, email);
+
+        item.setName(request.name());
+        item.setColor(request.color());
+        item.setPrice(request.price());
+        item.setDescription(request.description());
+        item.setCategory(request.category());
+        item.setSubCategory(request.subCategory());
+        item.setSeason(request.season());
+        item.setOccasion(request.occasion());
+
+        // Neues Bild hat Vorrang
+        if (image != null && !image.isEmpty()) {
+
+            imageService.setImage(item, image);
+
+        } else if (removeImage) {
+
+            imageService.removeImage(item);
+
+        }
+
+        Item updatedItem = itemRepository.save(item);
+
+        return mapToResponse(updatedItem);
     }
 }
