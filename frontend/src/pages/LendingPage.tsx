@@ -109,9 +109,14 @@ export default function LendingPage() {
     }
 
     useEffect(() => {
-        void loadData();
-    }, []);
+        const timeoutId = window.setTimeout(() => {
+            void loadData();
+        }, 0);
 
+        return () => {
+            window.clearTimeout(timeoutId);
+        };
+    }, []);
     /** Öffnet den Kleiderschrank eines Freundes und lädt dessen Kleidungsstücke. */
     async function handleSelectFriend(friend: Friend) {
         setSelectedFriend(friend);

@@ -57,7 +57,6 @@ function ItemForm({ item, onSave, onCancel }: ItemFormProps) {
     const [error, setError] = useState<string | null>(null);
     const [image, setImage] = useState<File | null>(null);
     const [removeImage, setRemoveImage] = useState(false);
-    const requestIdRef = useRef(0);
 
     const [existingImage, setExistingImage] =
         useState<string | null>(null);
@@ -68,10 +67,10 @@ function ItemForm({ item, onSave, onCancel }: ItemFormProps) {
             ? subCategoryOptions[category as keyof typeof subCategoryOptions]
             : [];
 
-    // Lädt das vorhandene Bild und gibt die erzeugte Objekt-URL beim Aufräumen frei.
+    
     // Lädt das vorhandene Bild und gibt die erzeugte Objekt-URL beim Aufräumen frei.
     useEffect(() => {
-        const requestId = ++requestIdRef.current;
+        const controller = new AbortController();
 
         async function loadExistingImage() {
             if (!item?.hasImage) {
@@ -82,14 +81,15 @@ function ItemForm({ item, onSave, onCancel }: ItemFormProps) {
             try {
                 const blob = await getItemImage(item.id);
 
-                if (requestIdRef.current !== requestId) return;
+                // Verhindert Updates durch veraltete Anfragen.
+                if (controller.signal.aborted) return;
 
                 const objectUrl = URL.createObjectURL(blob);
                 objectUrlRef.current = objectUrl;
 
                 setExistingImage(objectUrl);
             } catch {
-                if (requestIdRef.current === requestId) {
+                if (!controller.signal.aborted) {
                     setExistingImage(null);
                 }
             }
@@ -98,7 +98,7 @@ function ItemForm({ item, onSave, onCancel }: ItemFormProps) {
         void loadExistingImage();
 
         return () => {
-            requestIdRef.current++;
+            controller.abort();
 
             if (objectUrlRef.current) {
                 URL.revokeObjectURL(objectUrlRef.current);

@@ -93,8 +93,15 @@ function MyItemsPage() {
     }, [filters, sortCriterion, sortDirection]);
 
     // Kleidungsstücke bei Änderungen der Filter oder Sortierung neu laden
+    // Kleidungsstücke bei Änderungen der Filter oder Sortierung neu laden
     useEffect(() => {
-        loadItems();
+        const timeoutId = window.setTimeout(() => {
+            void loadItems();
+        }, 0);
+
+        return () => {
+            window.clearTimeout(timeoutId);
+        };
     }, [loadItems]);
 
     

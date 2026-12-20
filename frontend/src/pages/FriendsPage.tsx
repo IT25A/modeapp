@@ -50,7 +50,6 @@ export default function FriendsPage() {
      * Aktualisiert die entsprechenden Zustände und behandelt Ladefehler.
      */
     async function loadData() {
-
         try {
             const [
                 loadedFriends,
@@ -82,7 +81,13 @@ export default function FriendsPage() {
 
     // Lädt die Freundschaftsdaten beim Öffnen der Seite
     useEffect(() => {
-        void loadData();
+        const timeoutId = window.setTimeout(() => {
+            void loadData();
+        }, 0);
+
+        return () => {
+            window.clearTimeout(timeoutId);
+        };
     }, []);
 
     /**
