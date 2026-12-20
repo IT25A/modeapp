@@ -1,10 +1,11 @@
-
+/* Gestaltung der Outfit-Vorschläge mit Filtern und Ergebnisübersicht. */
 .outfit-suggestions-page {
     display: flex;
     flex-direction: column;
     gap: 28px;
 }
 
+/* Container für die Filter zur Eingrenzung der Outfit-Vorschläge. */
 .suggestion-filter-panel {
     padding: 24px;
     background: var(--color-surface);
@@ -12,6 +13,7 @@
     border-radius: 12px;
 }
 
+/* Kopfbereiche des Filter- und Ergebnisbereichs. */
 .suggestion-section-header,
 .suggestion-results-header {
     display: flex;
@@ -30,6 +32,7 @@
     }
 }
 
+/* Anordnung und Gestaltung der Filterfelder. */
 .suggestion-filters {
     display: flex;
     align-items: flex-end;
@@ -61,17 +64,20 @@
         }
     }
 
+    /* Zurücksetzen der gespeicherten Filter. */
     .saved-reset-button {
         background: var(--color-surface-secondary);
         color: var(--color-text);
     }
 }
 
+/* Vertikale Anordnung der vorgeschlagenen Outfits. */
 .suggestion-results {
     display: flex;
     flex-direction: column;
 }
 
+/* Anzeige der Anzahl gefundener Vorschläge. */
 .suggestion-count {
     padding: 7px 13px;
     color: var(--color-primary);
@@ -81,12 +87,14 @@
     white-space: nowrap;
 }
 
+/* Raster für die Outfit-Vorschläge. */
 .suggestion-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
     gap: 20px;
 }
 
+/* Karte für einen einzelnen Outfit-Vorschlag. */
 .suggestion-card {
     display: flex;
     flex-direction: column;
@@ -98,6 +106,7 @@
     box-shadow: 0 3px 12px var(--color-shadow);
 }
 
+/* Kopfbereich einer Vorschlagskarte mit Nummer und Titel. */
 .suggestion-card-heading {
     display: flex;
     align-items: center;
@@ -110,6 +119,7 @@
     }
 }
 
+/* Nummerierte Kennzeichnung eines Outfit-Vorschlags. */
 .suggestion-number {
     display: grid;
     place-items: center;
@@ -121,12 +131,14 @@
     font-size: 13px;
 }
 
+/* Vertikale Liste der Kleidungsstücke eines Outfits. */
 .suggestion-items {
     display: flex;
     flex-direction: column;
     gap: 10px;
 }
 
+/* Darstellung eines einzelnen Kleidungsstücks im Vorschlag. */
 .suggestion-item {
     display: flex;
     justify-content: space-between;
@@ -137,22 +149,26 @@
     border-radius: 8px;
 }
 
+/* Gruppierung der Textinformationen eines Kleidungsstücks. */
 .suggestion-item > div {
     display: flex;
     flex-direction: column;
     gap: 2px;
 }
 
+/* Hervorhebung des Kleidungsstücknamens. */
 .suggestion-item-name {
     font-weight: 500;
 }
 
+/* Dezente Darstellung von Farbe und Kategorie. */
 .suggestion-item-color,
 .suggestion-item-category {
     color: var(--color-text-muted);
     font-size: 12px;
 }
 
+/* Fußbereich der Vorschlagskarte mit vollbreitem Button. */
 .suggestion-card-footer {
     margin-top: auto;
 
@@ -161,6 +177,7 @@
     }
 }
 
+/* Anzeige, wenn keine passenden Outfit-Vorschläge vorhanden sind. */
 .suggestion-empty-state {
     padding: 36px 24px;
     text-align: center;
@@ -179,13 +196,3 @@
     }
 }
 
-@media (max-width: 700px) {
-    .suggestion-filters {
-        grid-template-columns: 1fr;
-    }
-
-    .suggestion-results-header {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-}

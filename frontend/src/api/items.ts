@@ -1,3 +1,10 @@
+/**
+ * Modul zur Verwaltung von Kleidungsstücken (Items).
+ *
+ * Stellt Funktionen zum Laden, Filtern, Sortieren, Erstellen, Bearbeiten
+ * und Löschen von Items bereit. Ermöglicht außerdem das Laden von Bildern
+ * und den Zugriff auf die Kleiderschränke befreundeter Benutzer.
+ */
 
 import type { Item } from "../types/Item";
 import type {
@@ -10,9 +17,27 @@ import { getAuthHeaders } from "./auth";
 
 const API_URL = "/api/items";
 
+export interface ItemInput {
+    name: string;
+    color: string | null;
+    price: number | null;
+    description: string | null;
+    category: string | null;
+    subCategory: string | null;
+    season: string | null;
+    occasion: string | null;
+    image?: File | null;
+    removeImage?: boolean;
+}
 
-
-// Eigene Items laden und filtern
+/**
+ * Lädt die eigenen Items mit den angegebenen Filtern und Sortieroptionen.
+ *
+ * @param filters Filterkriterien für die Items
+ * @param sortCriterion Kriterium für die Sortierung
+ * @param sortDirection Sortierrichtung
+ * @returns Gefilterte und sortierte Liste der eigenen Items
+ */
 export async function getMyItems(
     filters: ItemFilters,
     sortCriterion: SortCriterion | "",
@@ -60,12 +85,15 @@ export async function getMyItems(
     return response.json();
 }
 
-
-// Neues Item erstellen
+/**
+ * Erstellt ein neues Item und überträgt die zugehörigen Daten und Bilder.
+ *
+ * @param item Daten des zu erstellenden Items
+ * @returns Das erstellte Item
+ */
 export async function createItem(
     item: ItemInput
 ): Promise<Item> {
-
     const response = await fetch(API_URL, {
         method: "POST",
         headers: getAuthHeaders(),
@@ -73,20 +101,23 @@ export async function createItem(
     });
 
     if (!response.ok) {
-        throw new Error(
-            "Item konnte nicht erstellt werden."
-        );
+        throw new Error("Item konnte nicht erstellt werden.");
     }
 
     return response.json();
 }
 
-// Item bearbeiten
+/**
+ * Bearbeitet ein bestehendes Item.
+ *
+ * @param id ID des zu bearbeitenden Items
+ * @param item Neue Daten des Items
+ * @returns Das aktualisierte Item
+ */
 export async function updateItem(
     id: number,
     item: ItemInput
 ): Promise<Item> {
-
     const response = await fetch(`${API_URL}/${id}`, {
         method: "PUT",
         headers: getAuthHeaders(),
@@ -94,23 +125,24 @@ export async function updateItem(
     });
 
     if (!response.ok) {
-        throw new Error(
-            "Item konnte nicht bearbeitet werden."
-        );
+        throw new Error("Item konnte nicht bearbeitet werden.");
     }
 
     return response.json();
 }
+
+/**
+ * Lädt das Bild eines Items.
+ *
+ * @param id ID des Items
+ * @returns Bilddaten als Blob
+ */
 export async function getItemImage(
     id: number
 ): Promise<Blob> {
-
-    const response = await fetch(
-        `${API_URL}/${id}/image`,
-        {
-            headers: getAuthHeaders()
-        }
-    );
+    const response = await fetch(`${API_URL}/${id}/image`, {
+        headers: getAuthHeaders()
+    });
 
     if (!response.ok) {
         throw new Error("Bild konnte nicht geladen werden.");
@@ -119,7 +151,11 @@ export async function getItemImage(
     return response.blob();
 }
 
-// Item löschen
+/**
+ * Löscht ein bestehendes Item.
+ *
+ * @param id ID des zu löschenden Items
+ */
 export async function deleteItem(id: number): Promise<void> {
     const response = await fetch(`${API_URL}/${id}`, {
         method: "DELETE",
@@ -131,40 +167,39 @@ export async function deleteItem(id: number): Promise<void> {
     }
 }
 
-export interface ItemInput {
-    name: string;
-    color: string | null;
-    price: number | null;
-    description: string | null;
-    category: string | null;
-    subCategory: string | null;
-    season: string | null;
-    occasion: string | null;
-
-    image?: File | null;
-    removeImage?: boolean;
-}
+/**
+ * Erstellt die FormData für das Übertragen eines Items inklusive Bild.
+ *
+ * @param item Zu übertragende Item-Daten
+ * @returns FormData mit den vorhandenen Item-Feldern
+ */
 function createItemFormData(item: ItemInput): FormData {
     const formData = new FormData();
 
     formData.append("name", item.name);
 
     if (item.color) formData.append("color", item.color);
+
     if (item.price !== null) {
         formData.append("price", String(item.price));
     }
+
     if (item.description) {
         formData.append("description", item.description);
     }
+
     if (item.category) {
         formData.append("category", item.category);
     }
+
     if (item.subCategory) {
         formData.append("subCategory", item.subCategory);
     }
+
     if (item.season) {
         formData.append("season", item.season);
     }
+
     if (item.occasion) {
         formData.append("occasion", item.occasion);
     }
@@ -172,17 +207,23 @@ function createItemFormData(item: ItemInput): FormData {
     if (item.image) {
         formData.append("image", item.image);
     }
+
     if (item.removeImage) {
         formData.append("removeImage", "true");
     }
 
     return formData;
 }
-// Kleiderschrank eines Freundes laden
+
+/**
+ * Lädt die Items aus dem Kleiderschrank eines befreundeten Benutzers.
+ *
+ * @param friendId ID des befreundeten Benutzers
+ * @returns Liste der Items des Freundes
+ */
 export async function getFriendItems(
     friendId: number
 ): Promise<Item[]> {
-
     const response = await fetch(
         `${API_URL}/friends/${friendId}`,
         {

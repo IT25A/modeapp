@@ -1,3 +1,4 @@
+/* Globale Grundeinstellungen für das Seitenlayout und grundlegende Elemente. */
 
 html {
   min-width: 320px;
@@ -15,15 +16,18 @@ body {
     color 0.2s ease;
 }
 
+/* Einheitliche Größenberechnung für alle Elemente. */
 * {
   box-sizing: border-box;
 }
 
+/* Bilder bleiben innerhalb ihres verfügbaren Bereichs. */
 img {
   display: block;
   max-width: 100%;
 }
 
+/* Formularelemente übernehmen die Schriftart ihrer Umgebung. */
 button,
 input,
 select,
@@ -31,6 +35,7 @@ textarea {
   font: inherit;
 }
 
+/* Einheitliche Abstände für Überschriften und Textabsätze. */
 h1,
 h2,
 h3,
@@ -39,6 +44,7 @@ p {
   margin-top: 0;
 }
 
+/* Verhindert, dass Sections schmaler Inhalte überlaufen. */
 section {
   min-width: 0;
 }

@@ -1,4 +1,7 @@
-
+/**
+ * Hauptkomponente der Anwendung. Verwaltet die Navigation zwischen den Seiten,
+ * den Anmeldestatus und die Darstellung geschützter Inhalte.
+ */
 import { useEffect, useState } from "react";
 
 import Header from "./components/Header";
@@ -26,7 +29,7 @@ function App() {
         isAuthenticated()
     );
 
-    // Änderungen der URL beobachten.
+    // Beobachtet Änderungen des URL-Fragments und aktualisiert die angezeigte Seite.
     useEffect(() => {
         function handleNavigation() {
             setPage(window.location.hash || "#/");
@@ -39,19 +42,19 @@ function App() {
         };
     }, []);
 
-    // Wird nach erfolgreichem Login aufgerufen.
+    /** Aktualisiert den Anmeldestatus nach erfolgreichem Login. */
     function handleLogin() {
         setIsLoggedIn(true);
     }
 
-    // Benutzer abmelden.
+    /** Meldet den Benutzer ab, löscht die Zugangsdaten und navigiert zur Startseite. */
     function handleLogout() {
         clearCredentials();
         setIsLoggedIn(false);
         window.location.hash = "#/";
     }
 
-    // Ohne Anmeldung keine geschützten Seiten anzeigen.
+    // Zeigt nicht angemeldeten Benutzern ausschließlich die Anmeldeseite.
     if (!isLoggedIn) {
         return <AuthPage onLogin={handleLogin} />;
     }

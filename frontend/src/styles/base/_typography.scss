@@ -1,8 +1,14 @@
+/*
+ * Definiert die globale Schriftfamilie und grundlegende Typografie
+ * für Texte und Überschriften.
+ */
+
+/* Zentrale Definition der Schriftfamilie für das gesamte Projekt. */
 :root {
-  --font-family:
-    Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-family: Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 
+/* Legt Schriftart, Schriftgröße, Zeilenhöhe und Textfarbe fest. */
 body {
   font-family: var(--font-family);
   font-size: 15px;
@@ -10,6 +16,7 @@ body {
   color: var(--color-text);
 }
 
+/* Einheitliche Grundgestaltung für alle Überschriften. */
 h1,
 h2,
 h3,
@@ -20,20 +27,24 @@ h4 {
   line-height: 1.2;
 }
 
+/* Gestaltung der Hauptüberschrift. */
 h1 {
   font-size: 2rem;
   letter-spacing: -0.04em;
 }
 
+/* Gestaltung der Überschriften der zweiten Ebene. */
 h2 {
   font-size: 1.5rem;
   letter-spacing: -0.025em;
 }
 
+/* Gestaltung der Überschriften der dritten Ebene. */
 h3 {
   font-size: 1.125rem;
 }
 
+/* Entfernt den oberen Außenabstand von Textabsätzen. */
 p {
   margin-top: 0;
 }

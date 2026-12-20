@@ -1,3 +1,10 @@
+/**
+ * Komponente zum Filtern der Items im Kleiderschrank.
+ *
+ * Stellt Filter für Kategorie, Farbe, Jahreszeit, Anlass und
+ * Ausleihstatus bereit. Die verfügbaren Filteroptionen werden
+ * anhand der vorhandenen Items ermittelt.
+ */
 
 import type { Item } from "../types/Item";
 import type { ItemFilters } from "../types/SortAndFilter";
@@ -8,12 +15,21 @@ interface ItemFilterProps {
     onFilterChange: (filters: ItemFilters) => void;
 }
 
+/**
+ * Rendert die Filteroptionen und übergibt Änderungen an die übergeordnete Komponente.
+ *
+ * @param items Vorhandene Items zur Ermittlung der Filteroptionen
+ * @param filters Aktuell ausgewählte Filter
+ * @param onFilterChange Callback bei Änderungen der Filter
+ * @returns Filterbereich für die Items
+ */
 function ItemFilter({
     items,
     filters,
     onFilterChange
 }: ItemFilterProps) {
 
+    // Aktualisiert einen Filter und übernimmt die übrigen Einstellungen.
     function updateFilter<K extends keyof ItemFilters>(
         key: K,
         value: ItemFilters[K]
@@ -48,7 +64,6 @@ function ItemFilter({
 
     return (
         <div className="filter-panel">
-
             <label>
                 Kategorie
                 <select
@@ -133,7 +148,6 @@ function ItemFilter({
                     <option value="no">Nicht geliehene</option>
                 </select>
             </label>
-
         </div>
     );
 }

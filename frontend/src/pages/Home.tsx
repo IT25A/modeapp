@@ -1,3 +1,4 @@
+// Startseite der Modeapp mit Informationen zu den Funktionen und Möglichkeiten der Anwendung.
 
 const features = [
     {
@@ -29,6 +30,7 @@ const features = [
     }
 ];
 
+/** Zeigt die Startseite mit einer Übersicht der wichtigsten Funktionen der Modeapp an. */
 export default function Home() {
     return (
         <main className="home-page">
@@ -72,7 +74,10 @@ export default function Home() {
                     </div>
                 </div>
 
-                <div className="home-hero-visual" aria-label="Illustration eines digitalen Kleiderschranks">
+                <div
+                    className="home-hero-visual"
+                    aria-label="Illustration eines digitalen Kleiderschranks"
+                >
                     <div className="home-visual-circle" />
 
                     <div className="home-visual-label">

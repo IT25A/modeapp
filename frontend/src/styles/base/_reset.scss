@@ -1,20 +1,29 @@
+/*
+ * Globale CSS-Grundeinstellungen für ein einheitliches Layout und
+ * ein konsistentes Verhalten der HTML-Elemente.
+ */
+
+/* Einheitliche Größenberechnung für alle Elemente und Pseudoelemente. */
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
 
+/* Legt die Mindestgröße des HTML-Dokuments fest. */
 html {
   min-width: 320px;
   min-height: 100%;
 }
 
+/* Definiert die grundlegenden Abmessungen des Seiteninhalts. */
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
 }
 
+/* Formularelemente übernehmen die Schriftart ihrer Umgebung. */
 button,
 input,
 textarea,
@@ -22,15 +31,18 @@ select {
   font: inherit;
 }
 
+/* Zeigt bei Buttons den Mauszeiger als Zeiger an. */
 button {
   cursor: pointer;
 }
 
+/* Bilder bleiben innerhalb ihres verfügbaren Bereichs. */
 img {
   display: block;
   max-width: 100%;
 }
 
+/* Links übernehmen die Textfarbe und erhalten keine Unterstreichung. */
 a {
   color: inherit;
   text-decoration: none;

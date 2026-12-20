@@ -1,323 +1,363 @@
+/*
+ * Styles für die gespeicherten Kombinationen. Enthält die Filter,
+ * den Bearbeitungsbereich und die Darstellung der Ergebniskarten.
+ */
 
+/* Gesamtlayout der Seite mit vertikalen Abständen. */
 .saved-combinations-page {
-    display: flex;
-    flex-direction: column;
-    gap: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
 }
 
+/* Grundgestaltung der Filter- und Bearbeitungsbereiche. */
 .saved-filter-panel,
 .saved-edit-panel {
-    padding: 24px;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: 12px;
+  padding: 24px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
 }
 
+/* Überschriftenbereiche mit Titel und ergänzender Beschreibung. */
 .saved-section-heading,
 .saved-results-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
-    margin-bottom: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
 
-    h2,
-    h3 {
-        margin: 0 0 5px;
-    }
+  h2,
+  h3 {
+    margin: 0 0 5px;
+  }
 
-    p {
-        margin: 0;
-        color: var(--color-text-muted);
-    }
+  p {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
 }
 
+/* Anordnung und Gestaltung der Filterfelder. */
 .saved-filters {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 14px;
+
+  label,
+  .saved-name-field {
     display: flex;
-    align-items: flex-end;
-    flex-wrap: wrap;
-    gap: 14px;
+    flex-direction: column;
+    flex: 1 1 180px;
+    gap: 7px;
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
 
-    label,
-    .saved-name-field {
-        display: flex;
-        flex-direction: column;
-        flex: 1 1 180px;
-        gap: 7px;
-        font-size: 0.875rem;
-        font-weight: 500;
+  /* Eingabefelder und Auswahlfelder der Filter. */
+  input,
+  select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-background);
+    color: var(--color-text);
+
+    &:focus {
+      outline: none;
+      border-color: var(--color-primary);
     }
+  }
 
-    input,
-    select {
-        width: 100%;
-        padding: 10px 12px;
-        border: 1px solid var(--color-border);
-        border-radius: 8px;
-        background: var(--color-background);
-        color: var(--color-text);
-
-        &:focus {
-            outline: none;
-            border-color: var(--color-primary);
-        }
-    }
-
-    .saved-reset-button {
-        background: var(--color-surface-secondary);
-        color: var(--color-text);
-    }
+  /* Gestaltung des Zurücksetzen-Buttons innerhalb der Filter. */
+  .saved-reset-button {
+    background: var(--color-surface-secondary);
+    color: var(--color-text);
+  }
 }
 
+/* Einheitliche Gestaltung der Zurücksetzen-, Abbrechen- und Schließen-Buttons. */
 .saved-reset-button,
 .saved-cancel-button,
 .saved-close-button {
-    background: var(--color-surface-secondary);
-    color: var(--color-text);
+  background: var(--color-surface-secondary);
+  color: var(--color-text);
 }
 
+/* Hebt den Bearbeitungsbereich durch eine angepasste Rahmenfarbe hervor. */
 .saved-edit-panel {
-    border-color: var(--color-rose-muted, var(--color-border));
+  border-color: var(--color-rose-muted, var(--color-border));
 }
 
+/* Eingabefeld für den Namen einer gespeicherten Kombination. */
 .saved-name-field {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    max-width: 500px;
-    font-weight: 500;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 500px;
+  font-weight: 500;
 }
 
+/* Trennlinien zwischen den Bereichen. */
 .saved-edit-divider,
 .saved-card-divider {
-    height: 1px;
-    margin: 24px 0;
-    background: var(--color-border);
+  height: 1px;
+  margin: 24px 0;
+  background: var(--color-border);
 }
 
+/* Anordnung und Gestaltung der Filter im Bearbeitungsbereich. */
 .saved-edit-filters {
-    display: flex;
-    align-items: flex-end;
-    flex-wrap: wrap;
-    gap: 14px;
-    margin-bottom: 20px;
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 20px;
 
-    label {
-        display: flex;
-        flex-direction: column;
-        flex: 1 1 180px;
-        gap: 7px;
-        font-size: 0.875rem;
-        font-weight: 500;
-    }
-
-    select {
-        width: 100%;
-        padding: 10px 12px;
-        border: 1px solid var(--color-border);
-        border-radius: 8px;
-        background: var(--color-background);
-        color: var(--color-text);
-
-        &:focus {
-            outline: none;
-            border-color: var(--color-primary);
-        }
-    }
-}
-
-
-.saved-edit-items {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 12px;
-}
-
-.saved-edit-item {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 14px;
-    background: var(--color-surface-secondary);
-    border: 1px solid transparent;
-    border-radius: 9px;
-    cursor: pointer;
-    transition: border-color 0.2s, background 0.2s;
-
-    &.selected {
-        background: var(--color-primary-soft);
-        border-color: var(--color-primary);
-    }
-
-    input {
-        accent-color: var(--color-primary);
-    }
-}
-
-.saved-edit-item-info {
+  label {
     display: flex;
     flex-direction: column;
-    gap: 3px;
-    min-width: 0;
-}
-
-.saved-edit-item-name {
+    flex: 1 1 180px;
+    gap: 7px;
+    font-size: 0.875rem;
     font-weight: 500;
-}
+  }
 
-.saved-edit-item-details {
-    color: var(--color-text-muted);
-    font-size: 12px;
-}
-
-.saved-edit-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 24px;
-}
-
-.saved-results {
-    display: flex;
-    flex-direction: column;
-}
-
-.saved-combination-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 20px;
-}
-
-.saved-combination-card {
-    display: flex;
-    flex-direction: column;
-    padding: 22px;
-    background: var(--color-surface);
+  /* Auswahlfelder mit Hervorhebung beim Fokussieren. */
+  select {
+    width: 100%;
+    padding: 10px 12px;
     border: 1px solid var(--color-border);
-    border-radius: 12px;
-    box-shadow: 0 3px 12px var(--color-shadow);
-}
+    border-radius: 8px;
+    background: var(--color-background);
+    color: var(--color-text);
 
-.saved-card-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 12px;
-
-    h3 {
-        margin: 5px 0 0;
-        color: var(--color-primary);
-        overflow-wrap: anywhere;
+    &:focus {
+      outline: none;
+      border-color: var(--color-primary);
     }
+  }
 }
 
+/* Rasteranordnung der auswählbaren Kleidungsstücke. */
+.saved-edit-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+/* Einzelne auswählbare Elemente mit hervorgehobenem Auswahlzustand. */
+.saved-edit-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  background: var(--color-surface-secondary);
+  border: 1px solid transparent;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+
+  /* Optische Hervorhebung ausgewählter Elemente. */
+  &.selected {
+    background: var(--color-primary-soft);
+    border-color: var(--color-primary);
+  }
+
+  /* Passt die Checkbox-Farbe an die Hauptfarbe an. */
+  input {
+    accent-color: var(--color-primary);
+  }
+}
+
+/* Vertikale Anordnung der Informationen eines auswählbaren Elements. */
+.saved-edit-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+/* Name eines auswählbaren Elements. */
+.saved-edit-item-name {
+  font-weight: 500;
+}
+
+/* Ergänzende Details eines auswählbaren Elements. */
+.saved-edit-item-details {
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+/* Anordnung der Aktionen im Bearbeitungsbereich. */
+.saved-edit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+/* Vertikale Anordnung des Ergebnisbereichs. */
+.saved-results {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Rasterlayout für die gespeicherten Kombinationen. */
+.saved-combination-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+/* Grundgestaltung der einzelnen Kombinationskarten. */
+.saved-combination-card {
+  display: flex;
+  flex-direction: column;
+  padding: 22px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  box-shadow: 0 3px 12px var(--color-shadow);
+}
+
+/* Kopfbereich einer Karte mit Titel und Symbol. */
+.saved-card-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+
+  h3 {
+    margin: 5px 0 0;
+    color: var(--color-primary);
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Kleine übergeordnete Beschriftung innerhalb einer Karte. */
 .saved-card-eyebrow {
-    color: var(--color-text-muted);
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 1.2px;
+  color: var(--color-text-muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
 }
 
+/* Rundes Symbolfeld im Kartenkopf. */
 .saved-card-icon {
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
-    width: 36px;
-    height: 36px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+  border-radius: 50%;
+}
+
+/* Beschreibungstext einer gespeicherten Kombination. */
+.saved-description {
+  margin: 14px 0 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+/* Anordnung und Gestaltung der Schlagwörter einer Kombination. */
+.saved-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 14px;
+
+  span {
+    padding: 5px 10px;
     color: var(--color-primary);
     background: var(--color-primary-soft);
-    border-radius: 50%;
-}
-
-.saved-description {
-    margin: 14px 0 0;
-    color: var(--color-text-muted);
-    font-size: 14px;
-}
-
-.saved-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
-    margin-top: 14px;
-
-    span {
-        padding: 5px 10px;
-        color: var(--color-primary);
-        background: var(--color-primary-soft);
-        border-radius: 20px;
-        font-size: 12px;
-    }
-}
-
-.saved-card-divider {
-    margin: 18px 0;
-}
-
-.saved-card-items {
-    display: flex;
-    flex-direction: column;
-    gap: 9px;
-
-    h4 {
-        margin: 0 0 5px;
-        font-size: 14px;
-    }
-}
-
-.saved-card-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 12px;
-    background: var(--color-surface-secondary);
-    border-radius: 7px;
-}
-
-.saved-card-item-name {
-    font-weight: 500;
-    font-size: 13px;
-}
-
-.saved-card-item-color {
-    color: var(--color-text-muted);
+    border-radius: 20px;
     font-size: 12px;
-    text-align: right;
+  }
 }
 
+/* Angepasster Abstand der Trennlinie innerhalb einer Karte. */
+.saved-card-divider {
+  margin: 18px 0;
+}
+
+/* Vertikale Anordnung der Kleidungsstücke innerhalb einer Karte. */
+.saved-card-items {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+
+  h4 {
+    margin: 0 0 5px;
+    font-size: 14px;
+  }
+}
+
+/* Darstellung eines einzelnen Kleidungsstücks in der Karte. */
+.saved-card-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--color-surface-secondary);
+  border-radius: 7px;
+}
+
+/* Name des Kleidungsstücks innerhalb einer Karte. */
+.saved-card-item-name {
+  font-weight: 500;
+  font-size: 13px;
+}
+
+/* Farbangabe des jeweiligen Kleidungsstücks. */
+.saved-card-item-color {
+  color: var(--color-text-muted);
+  font-size: 12px;
+  text-align: right;
+}
+
+/* Abstand für die Outfit-Prüfanzeige. */
 .saved-outfit-check {
-    margin-top: 16px;
+  margin-top: 16px;
 }
 
+/* Anordnung der Aktionsbuttons am unteren Kartenrand. */
 .saved-card-actions {
-    display: flex;
-    gap: 10px;
-    margin-top: 20px;
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
 
-    button {
-        flex: 1;
-    }
+  button {
+    flex: 1;
+  }
 }
 
+/* Zurückhaltende Gestaltung des Lösch-Buttons. */
 .saved-delete-button {
-    background: var(--color-surface-secondary);
-    color: var(--color-text-muted);
+  background: var(--color-surface-secondary);
+  color: var(--color-text-muted);
 }
 
+/* Hinweisbereich, wenn keine gespeicherten Kombinationen vorhanden sind. */
 .saved-empty-state {
-    padding: 36px 24px;
-    text-align: center;
-    background: var(--color-surface);
-    border: 1px dashed var(--color-border);
-    border-radius: 12px;
+  padding: 36px 24px;
+  text-align: center;
+  background: var(--color-surface);
+  border: 1px dashed var(--color-border);
+  border-radius: 12px;
 
-    h2 {
-        margin-bottom: 8px;
-    }
+  h2 {
+    margin-bottom: 8px;
+  }
 
-    p {
-        margin: 0;
-        color: var(--color-text-muted);
-    }
+  p {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
 }

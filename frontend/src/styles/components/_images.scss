@@ -1,13 +1,13 @@
-
+/* Gestaltung der Artikelbilder innerhalb der Artikelkarten. */
 .item-card-image {
-    width: 100%;
-    height: 260px;
-    overflow: hidden;
-    background: #f3f0ed;
     display: flex;
     align-items: center;
     justify-content: center;
+    width: 100%;
+    height: 260px;
+    overflow: hidden;
     border-radius: 12px 12px 0 0;
+    background: #f3f0ed;
 
     img {
         width: 100%;
@@ -16,16 +16,17 @@
     }
 }
 
+/* Container für die Bildauswahl und Bearbeitung eines Kleidungsstücks. */
 .item-image-picker {
     display: flex;
     flex-direction: column;
     gap: 14px;
     margin: 20px 0;
-
     padding: 18px;
     border: 1px solid #ddd;
     border-radius: 12px;
 
+    /* Vorschau des ausgewählten oder aufgenommenen Bildes. */
     .item-image-preview {
         width: 100%;
         max-width: 320px;
@@ -35,11 +36,13 @@
         background: #f3f0ed;
     }
 
+    /* Dateiauswahl für das Hochladen eines Bildes. */
     input[type="file"] {
         width: 100%;
         margin-top: 8px;
     }
 
+    /* Anordnung der Aktionen zur Bildverwaltung. */
     .item-image-actions {
         display: flex;
         flex-wrap: wrap;
@@ -47,6 +50,7 @@
     }
 }
 
+/* Bereich für die Aufnahme von Bildern über die Kamera. */
 .item-camera {
     display: flex;
     flex-direction: column;

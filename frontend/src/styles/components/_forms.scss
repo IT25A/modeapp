@@ -1,77 +1,80 @@
-
+/* Formular zum Erstellen und Bearbeiten von Gegenständen. */
 .item-form {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
-
   max-width: 850px;
   padding: 28px;
-
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 14px;
-
   box-shadow: 0 4px 16px var(--color-shadow);
 
+  /* Überschrift über die gesamte Formularbreite. */
   h2 {
     grid-column: 1 / -1;
     margin-bottom: 4px;
   }
 
+  /* Beschriftungen der einzelnen Formularfelder. */
   label {
     display: flex;
     flex-direction: column;
     gap: 7px;
-
     color: var(--color-text);
     font-size: 0.875rem;
     font-weight: 500;
   }
 
+  /* Einheitliche Gestaltung der Eingabe- und Auswahlfelder. */
   input,
   select,
   textarea {
     width: 100%;
     padding: 11px 12px;
-
     background-color: var(--color-background);
     color: var(--color-text);
-
     border: 1px solid var(--color-border);
     border-radius: 8px;
-
     outline: none;
     transition: border-color 0.2s ease;
 
+    /* Hebt fokussierte Felder durch die Hauptfarbe hervor. */
     &:focus {
       border-color: var(--color-primary);
     }
 
+    /* Kennzeichnet deaktivierte Eingabefelder. */
     &:disabled {
       opacity: 0.5;
       cursor: not-allowed;
     }
   }
 
+  /* Mehrzeiliges Eingabefeld für längere Texte. */
   textarea {
     min-height: 110px;
     resize: vertical;
   }
 
+  /* Beschreibungsfeld über die gesamte Formularbreite. */
   label:has(textarea) {
     grid-column: 1 / -1;
   }
 
+  /* Fehleranzeigen und Formularaktionen über beide Spalten. */
   .error-message,
   .form-buttons {
     grid-column: 1 / -1;
   }
 
+  /* Gestaltung der Fehlermeldungen. */
   .error-message {
     color: var(--color-danger);
   }
 }
 
+/* Anordnung der Formularbuttons am rechten Rand. */
 .form-buttons {
   display: flex;
   justify-content: flex-end;
@@ -79,6 +82,7 @@
   margin-top: 8px;
 }
 
+/* Auswahlfeld für die Sortierung der Gegenstände. */
 .sort-controls {
   select {
     padding: 10px 12px;
@@ -89,6 +93,7 @@
     font: inherit;
     cursor: pointer;
 
+    /* Hebt das Auswahlfeld beim Fokussieren hervor. */
     &:focus {
       outline: 2px solid var(--color-primary);
       outline-offset: 2px;

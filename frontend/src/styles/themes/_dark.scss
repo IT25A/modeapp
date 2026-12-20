@@ -1,114 +1,100 @@
+/* Farbvariablen für das dunkle Design und die automatische Systemdarstellung. */
 
-// ========================================
-// DARK THEME
-// ========================================
-
+/* Farbpalette für das manuell aktivierte dunkle Theme. */
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  // BACKGROUNDS
+  /* Hintergrund- und Oberflächenfarben. */
   --color-background: #17191d;
   --color-surface: #24272d;
   --color-surface-secondary: #30343c;
   --color-surface-hover: #393e47;
   --color-surface-selected: #49333d;
 
-  // TEXT
+  /* Textfarben für verschiedene Hervorhebungsstufen. */
   --color-text: #f1e9eb;
   --color-text-muted: #c1b6bb;
   --color-text-subtle: #a3979d;
   --color-text-inverted: #17191d;
 
-  // BRAND / BORDEAUX
+  /* Bordeauxfarbene Marken- und Akzentfarben. */
   --color-primary: #d58da2;
   --color-primary-hover: #f0b6c5;
   --color-primary-soft: #49333d;
   --color-primary-light: #e6a9b9;
-
   --color-accent: #e0a4b4;
   --color-accent-soft: #49333d;
 
-  // BORDERS
+  /* Rahmen- und Trennlinienfarben. */
   --color-border: #41454e;
   --color-border-strong: #5b606b;
   --color-divider: #353940;
 
-  // STATUS COLORS
+  /* Farben für Erfolgs-, Warn-, Fehler- und Informationsmeldungen. */
   --color-success: #91d6a5;
   --color-success-background: #233b2c;
-
   --color-warning: #f0c879;
   --color-warning-background: #40351f;
-
   --color-danger: #f09aaa;
   --color-danger-background: #442832;
-
   --color-info: #9dc9ed;
   --color-info-background: #253747;
 
-  // INTERACTIVE STATES
+  /* Farben für Fokuszustände und deaktivierte Elemente. */
   --color-focus: #f0b6c5;
   --color-disabled: #454950;
 
-  // SHADOWS
+  /* Schatten für Oberflächen und hervorgehobene Elemente. */
   --color-shadow: rgba(0, 0, 0, 0.22);
   --color-shadow-strong: rgba(0, 0, 0, 0.4);
 }
 
-
-// ========================================
-// AUTOMATIC SYSTEM PREFERENCE
-// ========================================
-
+/* Aktiviert das dunkle Farbschema automatisch bei entsprechender Systemeinstellung. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     color-scheme: dark;
 
-    // BACKGROUNDS
+    /* Hintergrund- und Oberflächenfarben. */
     --color-background: #17191d;
     --color-surface: #24272d;
     --color-surface-secondary: #30343c;
     --color-surface-hover: #393e47;
     --color-surface-selected: #49333d;
 
-    // TEXT
+    /* Textfarben für verschiedene Hervorhebungsstufen. */
     --color-text: #f1e9eb;
     --color-text-muted: #c1b6bb;
     --color-text-subtle: #a3979d;
     --color-text-inverted: #17191d;
 
-    // BRAND / BORDEAUX
+    /* Bordeauxfarbene Marken- und Akzentfarben. */
     --color-primary: #d58da2;
     --color-primary-hover: #f0b6c5;
     --color-primary-soft: #49333d;
     --color-primary-light: #e6a9b9;
-
     --color-accent: #e0a4b4;
     --color-accent-soft: #49333d;
 
-    // BORDERS
+    /* Rahmen- und Trennlinienfarben. */
     --color-border: #41454e;
     --color-border-strong: #5b606b;
     --color-divider: #353940;
 
-    // STATUS COLORS
+    /* Farben für Erfolgs-, Warn-, Fehler- und Informationsmeldungen. */
     --color-success: #91d6a5;
     --color-success-background: #233b2c;
-
     --color-warning: #f0c879;
     --color-warning-background: #40351f;
-
     --color-danger: #f09aaa;
     --color-danger-background: #442832;
-
     --color-info: #9dc9ed;
     --color-info-background: #253747;
 
-    // INTERACTIVE STATES
+    /* Farben für Fokuszustände und deaktivierte Elemente. */
     --color-focus: #f0b6c5;
     --color-disabled: #454950;
 
-    // SHADOWS
+    /* Schatten für Oberflächen und hervorgehobene Elemente. */
     --color-shadow: rgba(0, 0, 0, 0.22);
     --color-shadow-strong: rgba(0, 0, 0, 0.4);
   }

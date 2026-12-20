@@ -1,6 +1,7 @@
-
+// Gestaltet die Freundesübersicht mit Tabs, Freundeskarten und Suchfunktion.
 .friends-page {
 
+    // Überschrift und Beschreibung der Seite.
     .page-header {
         margin-bottom: 30px;
 
@@ -13,6 +14,7 @@
         }
     }
 
+    // Navigation zwischen den verschiedenen Freundesbereichen.
     .friends-tabs {
         display: flex;
         flex-wrap: wrap;
@@ -27,6 +29,7 @@
             border-radius: 8px;
             padding: 12px 18px;
 
+            // Hebt den aktuell ausgewählten Tab hervor.
             &.active {
                 background: var(--color-primary);
                 color: var(--color-text-inverted);
@@ -34,6 +37,7 @@
         }
     }
 
+    // Trennt die einzelnen Bereiche der Freundesübersicht optisch.
     .friends-section {
         margin-bottom: 40px;
 
@@ -43,6 +47,7 @@
         }
     }
 
+    // Ordnet Freundeskarten in einem responsiven Raster an.
     .friends-grid {
         display: grid;
         grid-template-columns: repeat(
@@ -53,18 +58,16 @@
         margin-bottom: 30px;
     }
 
+    // Stellt einzelne Freunde mit ihren Informationen und Aktionen dar.
     .friend-card {
         display: flex;
         flex-direction: column;
         align-items: flex-start;
         gap: 12px;
-
         padding: 22px;
-
         background: var(--color-surface);
         border: 1px solid var(--color-border);
         border-radius: 12px;
-
         box-shadow: var(--shadow-card, none);
 
         h3 {
@@ -82,6 +85,7 @@
         }
     }
 
+    // Ordnet die Aktionsbuttons innerhalb einer Freundeskarte an.
     .friend-actions {
         display: flex;
         flex-wrap: wrap;
@@ -94,6 +98,7 @@
         }
     }
 
+    // Gestaltet das Suchfeld mit zugehörigem Button.
     .friend-search {
         display: flex;
         gap: 12px;
@@ -110,12 +115,14 @@
         }
     }
 
+    // Trennt den Kleiderschrank eines Freundes vom übrigen Inhalt.
     .friend-wardrobe {
         margin-top: 40px;
         padding-top: 25px;
         border-top: 1px solid var(--color-border);
     }
 
+    // Ordnet die Eingabefelder des Ausleihformulars untereinander an.
     .borrow-form {
         display: flex;
         flex-direction: column;
@@ -133,22 +140,26 @@
         }
     }
 
+    // Gemeinsame Grundgestaltung für Statusmeldungen.
     .friends-message {
         padding: 14px 18px;
         margin-bottom: 20px;
         border-radius: 8px;
     }
 
+    // Kennzeichnet erfolgreiche Aktionen.
     .success-message {
         background: var(--color-surface-secondary);
         color: var(--color-text);
     }
 
+    // Hebt Fehlermeldungen farblich hervor.
     .error-message {
         color: var(--color-danger);
         border: 1px solid var(--color-danger);
     }
 
+    // Einheitliches Erscheinungsbild für Eingabefelder.
     input {
         padding: 11px 13px;
         border: 1px solid var(--color-border);
@@ -158,14 +169,17 @@
     }
 }
 
+// Passt die Freundesübersicht für schmale Bildschirme an.
 @media (max-width: 600px) {
 
     .friends-page {
 
+        // Stapelt Suchfeld und Suchbutton untereinander.
         .friend-search {
             flex-direction: column;
         }
 
+        // Zeigt die Tabs auf kleinen Bildschirmen untereinander an.
         .friends-tabs {
             flex-direction: column;
 
@@ -174,6 +188,7 @@
             }
         }
 
+        // Ordnet die Aktionen einer Freundeskarte untereinander an.
         .friend-actions {
             flex-direction: column;
         }
