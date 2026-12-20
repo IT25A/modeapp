@@ -513,17 +513,19 @@ class ItemServiceTest {
     }
 
     // ==========================================
-    // IMAGE – BILD LÖSCHEN
+    // IMAGE – BILD BEIM UPDATE ENTFERNEN
     // ==========================================
 
     @Test
-    void shouldDeleteItemImage() {
+    void shouldRemoveExistingImageWhenRemoveImageIsTrue() {
 
         User user = createTestUser(1L, EMAIL);
         Item item = createTestItemWithImage(10L, user);
 
         when(itemRepository.findById(10L))
             .thenReturn(Optional.of(item));
+        when(itemRepository.save(any(Item.class)))
+            .thenAnswer(invocation -> invocation.getArgument(0));
 
         doAnswer(invocation -> {
             Item target = invocation.getArgument(0);
@@ -532,57 +534,63 @@ class ItemServiceTest {
             return null;
         }).when(imageService).removeImage(item);
 
-        itemService.deleteItemImage(10L, EMAIL);
+        ItemResponse response = itemService.updateItem(
+            10L, createTestRequest(), EMAIL, null, true
+        );
 
+        assertFalse(response.hasImage());
+        assertNull(response.imageUrl());
         assertNull(item.getImage());
         assertNull(item.getImageContentType());
-
         verify(imageService).removeImage(item);
         verify(itemRepository).save(item);
     }
 
     @Test
-    void shouldRejectDeleteImageWhenItemHasNoImage() {
+    void shouldNotRemoveImageWhenRemoveImageIsFalse() {
 
         User user = createTestUser(1L, EMAIL);
-        Item item = createTestItem(10L, user);
+        Item item = createTestItemWithImage(10L, user);
 
         when(itemRepository.findById(10L))
             .thenReturn(Optional.of(item));
+        when(itemRepository.save(any(Item.class)))
+            .thenAnswer(invocation -> invocation.getArgument(0));
 
-        ResponseStatusException exception = assertThrows(
-            ResponseStatusException.class,
-            () -> itemService.deleteItemImage(10L, EMAIL)
+        ItemResponse response = itemService.updateItem(
+            10L, createTestRequest(), EMAIL, null, false
         );
 
-        assertEquals(
-            HttpStatus.NOT_FOUND,
-            exception.getStatusCode()
-        );
-
+        assertTrue(response.hasImage());
+        assertArrayEquals(TEST_IMAGE, item.getImage());
+        assertEquals("image/jpeg", item.getImageContentType());
         verify(imageService, never()).removeImage(any());
-        verify(itemRepository, never()).save(any());
+        verify(itemRepository).save(item);
     }
 
     @Test
-    void shouldRejectDeleteImageByAnotherUser() {
+    void shouldPreferNewImageOverRemoveImageFlag() {
 
-        User otherUser = createTestUser(2L, OTHER_EMAIL);
-        Item item = createTestItemWithImage(10L, otherUser);
+        User user = createTestUser(1L, EMAIL);
+        Item item = createTestItemWithImage(10L, user);
+        MockMultipartFile newImage = createTestImageFile();
 
         when(itemRepository.findById(10L))
             .thenReturn(Optional.of(item));
+        doAnswer(invocation -> {
+            item.setImage(new byte[] {1, 2, 3, 4});
+            item.setImageContentType("image/jpeg");
+            return null;
+        }).when(imageService).setImage(item, newImage);
+        when(itemRepository.save(any(Item.class)))
+            .thenAnswer(invocation -> invocation.getArgument(0));
 
-        ResponseStatusException exception = assertThrows(
-            ResponseStatusException.class,
-            () -> itemService.deleteItemImage(10L, EMAIL)
+        ItemResponse response = itemService.updateItem(
+            10L, createTestRequest(), EMAIL, newImage, true
         );
 
-        assertEquals(
-            HttpStatus.NOT_FOUND,
-            exception.getStatusCode()
-        );
-
+        assertTrue(response.hasImage());
+        verify(imageService).setImage(item, newImage);
         verify(imageService, never()).removeImage(any());
     }
 

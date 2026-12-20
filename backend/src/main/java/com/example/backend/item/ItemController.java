@@ -58,15 +58,7 @@ public class ItemController {
         );
     }
 
-    // Einzelnes eigenes Item abrufen
-    @GetMapping("/{id}")
-    public ItemResponse getItemById(
-            @PathVariable Long id,
-            Authentication authentication) {
-
-        return itemService.getItemById(
-                id, authentication.getName());
-    }
+   
 
     // Neues Item erstellen
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -110,14 +102,15 @@ public class ItemController {
                 required = false,
                 defaultValue = "false"
             ) boolean removeImage,
-            
+
             Authentication authentication) {
 
         return itemService.updateItem(
                 id,
                 request,
                 authentication.getName(),
-                image
+                image,
+                removeImage
         );
     }
 
@@ -170,18 +163,5 @@ public class ItemController {
                 )
                 .body(item.getImage());
     }
-    // Bild eines eigenen Items löschen
-    @DeleteMapping("/{id}/image")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteItemImage(
 
-            @PathVariable Long id,
-
-            Authentication authentication) {
-
-        itemService.deleteItemImage(
-                id,
-                authentication.getName()
-        );
-    }
 }
