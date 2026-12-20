@@ -1,4 +1,3 @@
-
 package com.example.backend.item;
 
 import com.example.backend.item.dto.ItemRequest;
@@ -16,6 +15,10 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
+/**
+ * Stellt REST-Endpunkte zur Verwaltung eigener Items und zum Abrufen von Items von Freunden bereit.
+ * Die eigentliche Verarbeitung übernimmt der ItemService.
+ */
 @RestController
 @RequestMapping("/api/items")
 public class ItemController {
@@ -27,6 +30,12 @@ public class ItemController {
     }
 
     // Alle eigenen Items anzeigen
+    /**
+     * Gibt alle Items des angemeldeten Benutzers zurück.
+     *
+     * @param authentication Authentifizierungsinformationen des Benutzers
+     * @return Liste der eigenen Items
+     */
     @GetMapping("/mine")
     public List<ItemResponse> getMyItems(
             Authentication authentication) {
@@ -35,6 +44,19 @@ public class ItemController {
     }
 
     // Eigene Items filtern und sortieren
+    /**
+     * Gibt die eigenen Items anhand optionaler Filter- und Sortierkriterien zurück.
+     *
+     * @param authentication Authentifizierungsinformationen des Benutzers
+     * @param category gewünschte Kategorie
+     * @param color gewünschte Farbe
+     * @param season gewünschte Jahreszeit
+     * @param occasion gewünschter Anlass
+     * @param borrowed Filter für den Ausleihstatus
+     * @param sortBy Feld für die Sortierung
+     * @param sortDirection Sortierrichtung
+     * @return Gefilterte und sortierte Liste der eigenen Items
+     */
     @GetMapping("/mine/filter")
     public List<ItemResponse> getFilteredItems(
             Authentication authentication,
@@ -58,9 +80,17 @@ public class ItemController {
         );
     }
 
-   
+
 
     // Neues Item erstellen
+    /**
+     * Erstellt ein neues Item für den angemeldeten Benutzer.
+     *
+     * @param request Angaben zum neuen Item
+     * @param image optionales Bild des Items
+     * @param authentication Authentifizierungsinformationen des Benutzers
+     * @return Das erstellte Item
+     */
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
     public ItemResponse createItem(
@@ -82,6 +112,16 @@ public class ItemController {
     }
 
     // Eigenes Item aktualisieren
+    /**
+     * Aktualisiert ein eigenes Item und verarbeitet optional dessen Bild.
+     *
+     * @param id ID des zu aktualisierenden Items
+     * @param request neue Angaben zum Item
+     * @param image optionales neues Bild
+     * @param removeImage gibt an, ob das bisherige Bild entfernt werden soll
+     * @param authentication Authentifizierungsinformationen des Benutzers
+     * @return Das aktualisierte Item
+     */
     @PutMapping(
         value = "/{id}",
         consumes = MediaType.MULTIPART_FORM_DATA_VALUE
@@ -115,6 +155,12 @@ public class ItemController {
     }
 
     // Eigenes Item löschen
+    /**
+     * Löscht ein eigenes Item des angemeldeten Benutzers.
+     *
+     * @param id ID des zu löschenden Items
+     * @param authentication Authentifizierungsinformationen des Benutzers
+     */
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteItem(
@@ -124,6 +170,14 @@ public class ItemController {
         itemService.deleteItem(
                 id, authentication.getName());
     }
+
+    /**
+     * Gibt die Items eines Freundes zurück.
+     *
+     * @param friendId ID des Freundes
+     * @param authentication Authentifizierungsinformationen des Benutzers
+     * @return Liste der Items des Freundes
+     */
     @GetMapping("/friends/{friendId}")
     public List<ItemResponse> getFriendItems(
             @PathVariable Long friendId,
@@ -134,7 +188,15 @@ public class ItemController {
             friendId
         );
     }
+
     // Bild eines eigenen Items abrufen
+    /**
+     * Gibt das Bild eines eigenen Items inklusive passender HTTP-Header zurück.
+     *
+     * @param id ID des Items
+     * @param authentication Authentifizierungsinformationen des Benutzers
+     * @return Bilddaten als HTTP-Antwort
+     */
     @GetMapping("/{id}/image")
     public ResponseEntity<byte[]> getItemImage(
 

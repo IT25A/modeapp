@@ -5,6 +5,9 @@ import com.example.backend.lending.LoanStatus;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+/**
+ * Response-DTO mit den Informationen zu einer Ausleihanfrage.
+ */
 public record LoanRequestResponse(
     Long id,
     Long itemId,

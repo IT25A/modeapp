@@ -1,6 +1,8 @@
 package com.example.backend.item;
 
-
+/**
+ * Mögliche Unterkategorien zur genaueren Einordnung eines Items.
+ */
 public enum SubCategory {
     SHIRT,
     TOP,

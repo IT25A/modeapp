@@ -11,17 +11,33 @@ import java.util.List;
 
 import com.example.backend.lending.dto.LoanRequestResponse;
 
+/**
+ * Controller für die Verwaltung von Ausleihanfragen.
+ * Stellt Endpunkte zum Erstellen und Verwalten von Anfragen bereit.
+ */
 @RestController
 @RequestMapping("/api/loans")
 public class LoanRequestController {
 
     private final LoanRequestService loanRequestService;
 
+    /**
+     * Erstellt den Controller mit dem benötigten LoanRequestService.
+     *
+     * @param loanRequestService Service für Ausleihanfragen
+     */
     public LoanRequestController(
             LoanRequestService loanRequestService) {
         this.loanRequestService = loanRequestService;
     }
 
+    /**
+     * Erstellt eine neue Ausleihanfrage.
+     *
+     * @param request Daten der Ausleihanfrage
+     * @param authentication Authentifizierung des angemeldeten Users
+     * @return Die erstellte Ausleihanfrage
+     */
     @PostMapping
     public LoanRequestResponse createRequest(
             @Valid @RequestBody CreateLoanRequest request,
@@ -34,6 +50,12 @@ public class LoanRequestController {
         );
     }
 
+    /**
+     * Ruft alle eingegangenen Ausleihanfragen des angemeldeten Users ab.
+     *
+     * @param authentication Authentifizierung des angemeldeten Users
+     * @return Liste der eingegangenen Ausleihanfragen
+     */
     @GetMapping("/received")
     public List<LoanRequestResponse> getReceivedRequests(
             Authentication authentication) {
@@ -43,6 +65,12 @@ public class LoanRequestController {
         );
     }
 
+    /**
+     * Ruft alle vom angemeldeten User gesendeten Ausleihanfragen ab.
+     *
+     * @param authentication Authentifizierung des angemeldeten Users
+     * @return Liste der gesendeten Ausleihanfragen
+     */
     @GetMapping("/sent")
     public List<LoanRequestResponse> getSentRequests(
             Authentication authentication) {
@@ -52,6 +80,13 @@ public class LoanRequestController {
         );
     }
 
+    /**
+     * Nimmt eine eingegangene Ausleihanfrage an.
+     *
+     * @param id ID der Ausleihanfrage
+     * @param authentication Authentifizierung des angemeldeten Users
+     * @return Die aktualisierte Ausleihanfrage
+     */
     @PatchMapping("/{id}/accept")
     public LoanRequestResponse acceptRequest(
             @PathVariable Long id,
@@ -63,8 +98,15 @@ public class LoanRequestController {
         );
     }
 
+    /**
+     * Lehnt eine eingegangene Ausleihanfrage ab.
+     *
+     * @param id ID der Ausleihanfrage
+     * @param authentication Authentifizierung des angemeldeten Users
+     * @return Die aktualisierte Ausleihanfrage
+     */
     @PatchMapping("/{id}/reject")
-    public LoanRequestResponse   rejectRequest(
+    public LoanRequestResponse rejectRequest(
             @PathVariable Long id,
             Authentication authentication) {
 
@@ -74,8 +116,15 @@ public class LoanRequestController {
         );
     }
 
+    /**
+     * Bestätigt die Rückgabe eines ausgeliehenen Items.
+     *
+     * @param id ID der Ausleihanfrage
+     * @param authentication Authentifizierung des angemeldeten Users
+     * @return Die aktualisierte Ausleihanfrage
+     */
     @PatchMapping("/{id}/return")
-    public LoanRequestResponse  confirmReturn(
+    public LoanRequestResponse confirmReturn(
             @PathVariable Long id,
             Authentication authentication) {
 
@@ -85,6 +134,13 @@ public class LoanRequestController {
         );
     }
 
+    /**
+     * Storniert eine eigene Ausleihanfrage.
+     *
+     * @param id ID der Ausleihanfrage
+     * @param authentication Authentifizierung des angemeldeten Users
+     * @return Die aktualisierte Ausleihanfrage
+     */
     @PatchMapping("/{id}/cancel")
     public LoanRequestResponse cancelRequest(
             @PathVariable Long id,

@@ -1,11 +1,9 @@
-
 package com.example.backend.item;
 
 import com.example.backend.item.dto.*;
 import com.example.backend.user.User;
 import com.example.backend.user.UserRepository;
 import com.example.backend.friend.FriendshipService;
-
 
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
@@ -16,6 +14,10 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * Service für die Verwaltung von Items.
+ * Übernimmt CRUD-Operationen, Filterung und Zugriffsprüfungen.
+ */
 @Service
 public class ItemService {
 
@@ -27,6 +29,9 @@ public class ItemService {
     private static final Set<String> ALLOWED_SORT_FIELDS =
             Set.of("name", "category", "color", "price");
 
+    /**
+     * Erstellt den Service mit den benötigten Repositories und Services.
+     */
     public ItemService(
             ItemRepository itemRepository,
             UserRepository userRepository,
@@ -39,14 +44,14 @@ public class ItemService {
         this.imageService = imageService;
     }
 
-    // Angemeldeten User anhand seiner E-Mail finden
+    /** Sucht einen User anhand seiner E-Mail-Adresse. */
     private User findUserByEmail(String email) {
         return userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "User not found"));
     }
 
-    // Item finden und prüfen, ob es dem angemeldeten User gehört
+    /** Sucht ein Item und prüft, ob es dem angemeldeten User gehört. */
     private Item findOwnedItem(Long id, String email) {
 
         Item item = itemRepository.findById(id)
@@ -61,7 +66,7 @@ public class ItemService {
         return item;
     }
 
-    // Entity in Response DTO umwandeln
+    /** Wandelt ein Item in ein Response-DTO um. */
     private ItemResponse mapToResponse(Item item) {
 
         boolean hasImage = item.getImage() != null
@@ -91,11 +96,26 @@ public class ItemService {
 
     // CREATE
 
-    // Kompatibilität für bisherige Tests und Aufrufe ohne Bild
+    /**
+     * Erstellt ein neues Item ohne Bild.
+     *
+     * @param request Daten des Items
+     * @param email E-Mail des angemeldeten Users
+     * @return Das erstellte Item
+     */
     @Transactional
     public ItemResponse createItem(ItemRequest request, String email) {
         return createItem(request, email, null);
     }
+
+    /**
+     * Erstellt ein neues Item mit optionalem Bild.
+     *
+     * @param request Daten des Items
+     * @param email E-Mail des angemeldeten Users
+     * @param image Optionales Bild des Items
+     * @return Das erstellte Item
+     */
     @Transactional
     public ItemResponse createItem(
             ItemRequest request,
@@ -129,7 +149,15 @@ public class ItemService {
     }
 
     // UPDATE
-    // Kompatibilität für bisherige Tests und Aufrufe ohne neues Bild
+
+    /**
+     * Aktualisiert ein Item ohne ein neues Bild zu übergeben.
+     *
+     * @param id ID des Items
+     * @param request Neue Item-Daten
+     * @param email E-Mail des angemeldeten Users
+     * @return Das aktualisierte Item
+     */
     @Transactional
     public ItemResponse updateItem(
             Long id,
@@ -138,6 +166,16 @@ public class ItemService {
 
         return updateItem(id, request, email, null);
     }
+
+    /**
+     * Aktualisiert ein Item mit optionalem neuem Bild.
+     *
+     * @param id ID des Items
+     * @param request Neue Item-Daten
+     * @param email E-Mail des angemeldeten Users
+     * @param image Neues Bild des Items
+     * @return Das aktualisierte Item
+     */
     @Transactional
     public ItemResponse updateItem(
             Long id,
@@ -154,7 +192,13 @@ public class ItemService {
         );
     }
 
-    // Bild eines eigenen Items abrufen
+    /**
+     * Ruft das Bild eines eigenen Items oder eines Freundes ab.
+     *
+     * @param id ID des Items
+     * @param email E-Mail des angemeldeten Users
+     * @return Das Item mit den gespeicherten Bilddaten
+     */
     @Transactional(readOnly = true)
     public Item getItemImage(Long id, String email) {
 
@@ -193,8 +237,14 @@ public class ItemService {
         return item;
     }
 
-
     // DELETE
+
+    /**
+     * Löscht ein eigenes Item.
+     *
+     * @param id ID des Items
+     * @param email E-Mail des angemeldeten Users
+     */
     @Transactional
     public void deleteItem(Long id, String email) {
 
@@ -204,6 +254,13 @@ public class ItemService {
     }
 
     // READ: Alle eigenen Items
+
+    /**
+     * Ruft alle Items des angemeldeten Users ab.
+     *
+     * @param email E-Mail des angemeldeten Users
+     * @return Liste aller eigenen Items
+     */
     @Transactional(readOnly = true)
     public List<ItemResponse> getItemsByUser(String email) {
 
@@ -216,6 +273,14 @@ public class ItemService {
     }
 
     // READ: Einzelnes eigenes Item
+
+    /**
+     * Ruft ein bestimmtes eigenes Item ab.
+     *
+     * @param id ID des Items
+     * @param email E-Mail des angemeldeten Users
+     * @return Das gesuchte Item
+     */
     @Transactional(readOnly = true)
     public ItemResponse getItemById(Long id, String email) {
 
@@ -225,6 +290,20 @@ public class ItemService {
     }
 
     // FILTER UND SORTIERUNG: Nur eigene Items
+
+    /**
+     * Ruft eigene Items anhand optionaler Filter- und Sortierkriterien ab.
+     *
+     * @param email E-Mail des angemeldeten Users
+     * @param category Kategorie des Items
+     * @param color Farbe des Items
+     * @param season Jahreszeit
+     * @param occasion Anlass
+     * @param borrowed Ausleihstatus
+     * @param sortBy Feld für die Sortierung
+     * @param sortDirection Sortierrichtung (ASC oder DESC)
+     * @return Gefilterte und sortierte Liste der Items
+     */
     @Transactional(readOnly = true)
     public List<ItemResponse> getFilteredItemsByUser(
             String email,
@@ -274,6 +353,13 @@ public class ItemService {
                 .toList();
     }
 
+    /**
+     * Ruft die Items eines Freundes ab, sofern eine Freundschaft besteht.
+     *
+     * @param currentEmail E-Mail des angemeldeten Users
+     * @param friendId ID des Freundes
+     * @return Liste der Items des Freundes
+     */
     @Transactional(readOnly = true)
     public List<ItemResponse> getFriendItems(
             String currentEmail,
@@ -300,6 +386,18 @@ public class ItemService {
             .map(this::mapToResponse)
             .toList();
     }
+
+    /**
+     * Aktualisiert ein Item und ermöglicht das Ersetzen oder Entfernen des Bildes.
+     * Ein neues Bild hat Vorrang vor dem Entfernen.
+     *
+     * @param id ID des Items
+     * @param request Neue Item-Daten
+     * @param email E-Mail des angemeldeten Users
+     * @param image Neues Bild des Items
+     * @param removeImage Gibt an, ob das vorhandene Bild entfernt werden soll
+     * @return Das aktualisierte Item
+     */
     @Transactional
     public ItemResponse updateItem(
             Long id,

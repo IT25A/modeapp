@@ -20,6 +20,9 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+/**
+ * Tests retrieving user information by email.
+ */
 @ExtendWith(MockitoExtension.class)
 class UserServiceTest {
 

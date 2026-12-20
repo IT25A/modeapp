@@ -27,6 +27,11 @@ import java.time.LocalDate;
 import java.util.List;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.context.annotation.Profile;
+/**
+ * Initialisiert Beispieldaten für lokale Tests und Demonstrationen.
+ * Wird nur mit dem Profil "testdata" ausgeführt und erstellt Benutzer,
+ * Kleidungsstücke, Kombinationen und Freundschaften.
+ */
 @Component
 @Profile("testdata")
 public class DataInitializer implements CommandLineRunner {
@@ -39,6 +44,16 @@ public class DataInitializer implements CommandLineRunner {
 
     // Festes Passwort für das lokale Testkonto
     private final String testPassword = "Test12345";
+
+    /**
+     * Erstellt den Initializer mit den benötigten Repositories und Services.
+     *
+     * @param userRepository Repository für Benutzer
+     * @param itemRepository Repository für Kleidungsstücke
+     * @param passwordEncoder Zum Verschlüsseln der Testpasswörter
+     * @param combinationService Service zum Erstellen von Kombinationen
+     * @param friendshipRepository Repository für Freundschaften
+     */
     public DataInitializer(
                 UserRepository userRepository,
                 ItemRepository itemRepository,
@@ -402,6 +417,12 @@ public class DataInitializer implements CommandLineRunner {
 
         friendshipRepository.save(friendship);
 }
+    /**
+     * Legt die Testdaten an, sofern sie noch nicht vorhanden sind.
+     * Erstellt Testbenutzer, deren Kleidungsstücke und Beispielkombinationen.
+     *
+     * @param args Kommandozeilenargumente beim Anwendungsstart
+     */
     @Override
     @Transactional
     public void run(String... args) {

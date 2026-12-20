@@ -1,4 +1,3 @@
-
 package com.example.backend.user;
 
 import com.example.backend.user.dto.RegisterRequest;
@@ -9,12 +8,7 @@ import org.springframework.web.bind.annotation.*;
 
 /**
  * REST-Controller für die Benutzerregistrierung.
- *
- * Stellt den HTTP-Endpunkt zur Registrierung neuer Benutzer bereit.
- * Nimmt die Registrierungsdaten als Request entgegen, validiert
- * diese und leitet sie an den AuthService zur Verarbeitung weiter.
- * Gibt nach erfolgreicher Registrierung die Benutzerdaten als
- * UserResponse zurück.
+ * Nimmt Registrierungsanfragen entgegen und leitet sie an den AuthService weiter.
  */
 @RestController
 @RequestMapping("/api/auth")
@@ -22,10 +16,21 @@ public class AuthController {
 
     private final AuthService authService;
 
+    /**
+     * Erstellt den Controller mit dem benötigten AuthService.
+     *
+     * @param authService Service für die Benutzerregistrierung
+     */
     public AuthController(AuthService authService) {
         this.authService = authService;
     }
 
+    /**
+     * Registriert einen neuen Benutzer.
+     *
+     * @param request Validierte Registrierungsdaten
+     * @return Benutzerdaten des neu erstellten Benutzers
+     */
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
     public UserResponse register(

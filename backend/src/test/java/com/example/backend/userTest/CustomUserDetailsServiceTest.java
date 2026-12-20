@@ -19,6 +19,9 @@ import com.example.backend.user.CustomUserDetailsService;
 import com.example.backend.user.User;
 import com.example.backend.user.UserRepository;
 
+/**
+ * Tests the loading of user details for Spring Security.
+ */
 @ExtendWith(MockitoExtension.class)
 class CustomUserDetailsServiceTest {
 

@@ -11,6 +11,10 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/**
+ * REST-Controller für Freundschaftsanfragen und Freundschaften.
+ * Stellt die Endpunkte bereit und delegiert die Verarbeitung an den FriendshipService.
+ */
 @RestController
 @RequestMapping("/api/friends")
 public class FriendshipController {
@@ -22,6 +26,7 @@ public class FriendshipController {
         this.friendshipService = friendshipService;
     }
 
+    /** Sendet eine Freundschaftsanfrage an den angegebenen Benutzer. */
     @PostMapping("/requests")
     public FriendshipResponse sendRequest(
             @Valid @RequestBody FriendRequest request,
@@ -33,6 +38,7 @@ public class FriendshipController {
         );
     }
 
+    /** Gibt alle empfangenen Freundschaftsanfragen des angemeldeten Benutzers zurück. */
     @GetMapping("/requests/received")
     public List<FriendshipResponse> getReceivedRequests(
             Authentication authentication) {
@@ -42,6 +48,7 @@ public class FriendshipController {
         );
     }
 
+    /** Gibt alle vom angemeldeten Benutzer gesendeten Freundschaftsanfragen zurück. */
     @GetMapping("/requests/sent")
     public List<FriendshipResponse> getSentRequests(
             Authentication authentication) {
@@ -51,6 +58,7 @@ public class FriendshipController {
         );
     }
 
+    /** Nimmt eine empfangene Freundschaftsanfrage anhand ihrer ID an. */
     @PatchMapping("/requests/{id}/accept")
     public FriendshipResponse acceptRequest(
             @PathVariable Long id,
@@ -62,6 +70,7 @@ public class FriendshipController {
         );
     }
 
+    /** Lehnt eine empfangene Freundschaftsanfrage anhand ihrer ID ab. */
     @PatchMapping("/requests/{id}/reject")
     public FriendshipResponse rejectRequest(
             @PathVariable Long id,
@@ -73,6 +82,7 @@ public class FriendshipController {
         );
     }
 
+    /** Gibt alle Freunde des angemeldeten Benutzers zurück. */
     @GetMapping
     public List<FriendUserResponse> getFriends(
             Authentication authentication) {
@@ -81,6 +91,8 @@ public class FriendshipController {
             authentication.getName()
         );
     }
+
+    /** Gibt alle Freundschaftsbeziehungen des angemeldeten Benutzers zurück. */
     @GetMapping("/relationships")
     public List<FriendshipResponse> getFriendships(
             Authentication authentication) {
@@ -89,6 +101,8 @@ public class FriendshipController {
                 authentication.getName()
         );
     }
+
+    /** Entfernt eine bestehende Freundschaft anhand ihrer ID. */
     @DeleteMapping("/{id}")
     public void removeFriendship(
             @PathVariable Long id,

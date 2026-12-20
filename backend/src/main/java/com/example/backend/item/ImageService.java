@@ -1,4 +1,3 @@
-
 package com.example.backend.item;
 
 import org.springframework.http.HttpStatus;
@@ -9,11 +8,19 @@ import org.springframework.web.server.ResponseStatusException;
 import java.io.IOException;
 import java.util.Arrays;
 
+/**
+ * Service für das Hochladen und Entfernen von Artikelbildern.
+ * Prüft Dateigröße und Bildformat, bevor das Bild beim Item gespeichert wird.
+ */
 @Service
 public class ImageService {
 
     private static final long MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 
+    /**
+     * Prüft und speichert ein hochgeladenes Bild.
+     * Akzeptiert JPEG, PNG und WebP mit einer maximalen Größe von 5 MB.
+     */
     public void setImage(Item item, MultipartFile file) {
 
         if (file == null || file.isEmpty()) {
@@ -73,6 +80,10 @@ public class ImageService {
         }
     }
 
+    /**
+     * Erkennt den tatsächlichen Bildtyp anhand der Dateisignatur.
+     * Gibt den MIME-Type zurück oder null, wenn das Format nicht unterstützt wird.
+     */
     private String detectImageType(byte[] bytes) {
 
         if (bytes.length >= 3 &&
@@ -112,6 +123,7 @@ public class ImageService {
         return null;
     }
 
+    /** Entfernt das Bild und den zugehörigen MIME-Type eines Artikels. */
     public void removeImage(Item item) {
 
         item.setImage(null);

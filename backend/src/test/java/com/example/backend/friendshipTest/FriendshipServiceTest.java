@@ -19,6 +19,9 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
+/**
+ * Testet die Geschäftslogik des FriendshipService mit gemockten Repositories.
+ */
 @ExtendWith(MockitoExtension.class)
 class FriendshipServiceTest {
 
@@ -28,6 +31,7 @@ class FriendshipServiceTest {
 
     private static final String EMAIL = "anna@test.de";
 
+    /** Erstellt einen Testbenutzer mit vorgegebener ID, Name und E-Mail. */
     private User user(Long id, String username, String email) {
         User user = new User();
         ReflectionTestUtils.setField(user, "id", id);
@@ -36,6 +40,7 @@ class FriendshipServiceTest {
         return user;
     }
 
+    /** Erstellt eine Testfreundschaft mit vorgegebenem Status. */
     private Friendship friendship(Long id, User requester, User receiver,
                                   FriendshipStatus status) {
         Friendship friendship = new Friendship();
@@ -46,6 +51,7 @@ class FriendshipServiceTest {
         return friendship;
     }
 
+    /** Prüft das erfolgreiche Senden einer Freundschaftsanfrage. */
     @Test
     void shouldSendFriendRequest() {
         User anna = user(1L, "anna", EMAIL);
@@ -71,6 +77,7 @@ class FriendshipServiceTest {
         verify(friendshipRepository).save(any(Friendship.class));
     }
 
+    /** Prüft, dass Anfragen von nicht vorhandenen Benutzern abgelehnt werden. */
     @Test
     void shouldRejectSendWhenRequesterDoesNotExist() {
         when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.empty());
@@ -79,6 +86,7 @@ class FriendshipServiceTest {
         verifyNoInteractions(friendshipRepository);
     }
 
+    /** Prüft, dass Anfragen an nicht vorhandene Benutzer abgelehnt werden. */
     @Test
     void shouldRejectSendWhenReceiverDoesNotExist() {
         User anna = user(1L, "anna", EMAIL);
@@ -88,6 +96,7 @@ class FriendshipServiceTest {
         verify(friendshipRepository, never()).save(any());
     }
 
+    /** Prüft, dass ein Benutzer keine Anfrage an sich selbst senden kann. */
     @Test
     void shouldRejectSendingRequestToSelf() {
         User anna = user(1L, "anna", EMAIL);
@@ -97,6 +106,7 @@ class FriendshipServiceTest {
         verifyNoInteractions(friendshipRepository);
     }
 
+    /** Prüft, dass keine zweite Anfrage bei bestehender Freundschaft gesendet wird. */
     @Test
     void shouldRejectDuplicateAcceptedFriendship() {
         User anna = user(1L, "anna", EMAIL);
@@ -110,6 +120,7 @@ class FriendshipServiceTest {
         verify(friendshipRepository, never()).save(any());
     }
 
+    /** Prüft, dass keine doppelte offene Freundschaftsanfrage gesendet wird. */
     @Test
     void shouldRejectDuplicatePendingRequest() {
         User anna = user(1L, "anna", EMAIL);
@@ -125,6 +136,7 @@ class FriendshipServiceTest {
         verify(friendshipRepository, never()).save(any());
     }
 
+    /** Prüft das erfolgreiche Annehmen einer offenen Freundschaftsanfrage. */
     @Test
     void shouldAcceptFriendRequest() {
         User anna = user(1L, "anna", EMAIL);
@@ -139,6 +151,7 @@ class FriendshipServiceTest {
         assertNotNull(f.getRespondedAt());
     }
 
+    /** Prüft, dass eine nicht vorhandene Anfrage nicht angenommen werden kann. */
     @Test
     void shouldRejectAcceptWhenRequestMissing() {
         User anna = user(1L, "anna", EMAIL);
@@ -147,6 +160,7 @@ class FriendshipServiceTest {
         assertThrows(RuntimeException.class, () -> friendshipService.acceptRequest(EMAIL, 7L));
     }
 
+    /** Prüft, dass nur offene Freundschaftsanfragen angenommen werden können. */
     @Test
     void shouldRejectAcceptWhenNotPending() {
         User anna = user(1L, "anna", EMAIL);
@@ -157,6 +171,7 @@ class FriendshipServiceTest {
         assertThrows(RuntimeException.class, () -> friendshipService.acceptRequest(EMAIL, 7L));
     }
 
+    /** Prüft das erfolgreiche Ablehnen einer offenen Freundschaftsanfrage. */
     @Test
     void shouldRejectFriendRequest() {
         User anna = user(1L, "anna", EMAIL);
@@ -171,6 +186,7 @@ class FriendshipServiceTest {
         assertNotNull(f.getRespondedAt());
     }
 
+    /** Prüft, dass nur offene Freundschaftsanfragen abgelehnt werden können. */
     @Test
     void shouldRejectRejectWhenNotPending() {
         User anna = user(1L, "anna", EMAIL);
@@ -181,6 +197,7 @@ class FriendshipServiceTest {
         assertThrows(RuntimeException.class, () -> friendshipService.rejectRequest(EMAIL, 7L));
     }
 
+    /** Prüft, ob empfangene offene Freundschaftsanfragen zurückgegeben werden. */
     @Test
     void shouldReturnReceivedRequests() {
         User anna = user(1L, "anna", EMAIL);
@@ -193,6 +210,7 @@ class FriendshipServiceTest {
         assertEquals("ben", result.get(0).requester().username());
     }
 
+    /** Prüft, ob gesendete offene Freundschaftsanfragen zurückgegeben werden. */
     @Test
     void shouldReturnSentRequests() {
         User anna = user(1L, "anna", EMAIL);
@@ -205,6 +223,7 @@ class FriendshipServiceTest {
         assertEquals("ben", result.get(0).receiver().username());
     }
 
+    /** Prüft den Abruf von Freunden, wenn der aktuelle Benutzer die Anfrage gestellt hat. */
     @Test
     void shouldReturnFriendsWhenCurrentUserIsRequester() {
         User anna = user(1L, "anna", EMAIL);
@@ -216,6 +235,7 @@ class FriendshipServiceTest {
         assertEquals(List.of(new FriendUserResponse(2L, "ben")), result);
     }
 
+    /** Prüft den Abruf von Freunden, wenn der aktuelle Benutzer die Anfrage erhalten hat. */
     @Test
     void shouldReturnFriendsWhenCurrentUserIsReceiver() {
         User anna = user(1L, "anna", EMAIL);
@@ -227,6 +247,7 @@ class FriendshipServiceTest {
         assertEquals(List.of(new FriendUserResponse(2L, "ben")), result);
     }
 
+    /** Prüft, ob eine Freundschaft unabhängig von der Richtung erkannt wird. */
     @Test
     void shouldCheckFriendshipInBothDirectionsThroughRepository() {
         User anna = user(1L, "anna", EMAIL);
@@ -236,6 +257,7 @@ class FriendshipServiceTest {
         assertTrue(friendshipService.areFriends(anna, ben));
     }
 
+    /** Prüft, dass bei fehlender Freundschaft false zurückgegeben wird. */
     @Test
     void shouldReturnFalseWhenUsersAreNotFriends() {
         User anna = user(1L, "anna", EMAIL);
@@ -245,6 +267,7 @@ class FriendshipServiceTest {
         assertFalse(friendshipService.areFriends(anna, ben));
     }
 
+    /** Prüft das Entfernen einer Freundschaft durch den Anfragenden. */
     @Test
     void shouldRemoveAcceptedFriendshipAsRequester() {
         User anna = user(1L, "anna", EMAIL);
@@ -258,6 +281,7 @@ class FriendshipServiceTest {
         verify(friendshipRepository).delete(f);
     }
 
+    /** Prüft das Entfernen einer Freundschaft durch den Empfänger. */
     @Test
     void shouldRemoveAcceptedFriendshipAsReceiver() {
         User anna = user(1L, "anna", EMAIL);
@@ -271,6 +295,7 @@ class FriendshipServiceTest {
         verify(friendshipRepository).delete(f);
     }
 
+    /** Prüft, dass eine nicht vorhandene Freundschaft nicht entfernt werden kann. */
     @Test
     void shouldRejectRemoveWhenFriendshipMissing() {
         User anna = user(1L, "anna", EMAIL);
@@ -280,6 +305,7 @@ class FriendshipServiceTest {
         verify(friendshipRepository, never()).delete(any());
     }
 
+    /** Prüft, dass unbeteiligte Benutzer keine Freundschaft entfernen können. */
     @Test
     void shouldRejectRemoveByUnrelatedUser() {
         User anna = user(1L, "anna", EMAIL);
@@ -292,6 +318,7 @@ class FriendshipServiceTest {
         verify(friendshipRepository, never()).delete(any());
     }
 
+    /** Prüft, dass nur angenommene Freundschaften entfernt werden können. */
     @Test
     void shouldRejectRemoveWhenFriendshipNotAccepted() {
         User anna = user(1L, "anna", EMAIL);

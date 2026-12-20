@@ -10,6 +10,10 @@ import org.springframework.web.server.ResponseStatusException;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * Testet das Speichern und Entfernen von Bildern sowie die Validierung
+ * von Dateityp, Inhalt und Dateigröße im ImageService.
+ */
 class ImageServiceTest {
 
     private ImageService imageService;
@@ -29,12 +33,14 @@ class ImageServiceTest {
         'W', 'E', 'B', 'P', 0x01
     };
 
+    /** Initialisiert den ImageService und ein neues Testobjekt vor jedem Test. */
     @BeforeEach
     void setUp() {
         imageService = new ImageService();
         item = new Item();
     }
 
+    /** Prüft das Speichern eines gültigen JPEG-Bildes. */
     @Test
     void shouldStoreValidJpegImage() {
         MockMultipartFile file = file("photo.jpg", "image/jpeg", JPEG);
@@ -45,6 +51,7 @@ class ImageServiceTest {
         assertEquals("image/jpeg", item.getImageContentType());
     }
 
+    /** Prüft das Speichern eines gültigen PNG-Bildes. */
     @Test
     void shouldStoreValidPngImage() {
         MockMultipartFile file = file("photo.png", "image/png", PNG);
@@ -55,6 +62,7 @@ class ImageServiceTest {
         assertEquals("image/png", item.getImageContentType());
     }
 
+    /** Prüft das Speichern eines gültigen WebP-Bildes. */
     @Test
     void shouldStoreValidWebpImage() {
         MockMultipartFile file = file("photo.webp", "image/webp", WEBP);
@@ -65,6 +73,7 @@ class ImageServiceTest {
         assertEquals("image/webp", item.getImageContentType());
     }
 
+    /** Prüft, dass ein fehlendes Bild abgelehnt wird. */
     @Test
     void shouldRejectNullImage() {
         ResponseStatusException exception = assertThrows(
@@ -75,6 +84,7 @@ class ImageServiceTest {
         assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
     }
 
+    /** Prüft, dass eine leere Bilddatei abgelehnt wird. */
     @Test
     void shouldRejectEmptyImage() {
         MockMultipartFile file = file("empty.jpg", "image/jpeg", new byte[0]);
@@ -87,6 +97,7 @@ class ImageServiceTest {
         assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
     }
 
+    /** Prüft, dass nicht unterstützte Bildformate abgelehnt werden. */
     @Test
     void shouldRejectUnsupportedContentType() {
         MockMultipartFile file = file("photo.gif", "image/gif", JPEG);
@@ -99,6 +110,7 @@ class ImageServiceTest {
         assertEquals(HttpStatus.UNSUPPORTED_MEDIA_TYPE, exception.getStatusCode());
     }
 
+    /** Prüft, dass der angegebene Content-Type zum tatsächlichen Bildinhalt passen muss. */
     @Test
     void shouldRejectContentTypeThatDoesNotMatchFileContent() {
         MockMultipartFile file = file("photo.png", "image/png", JPEG);
@@ -111,6 +123,7 @@ class ImageServiceTest {
         assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
     }
 
+    /** Prüft, dass ungültige Bilddaten abgelehnt werden. */
     @Test
     void shouldRejectInvalidImageBytes() {
         MockMultipartFile file = file(
@@ -125,6 +138,7 @@ class ImageServiceTest {
         assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
     }
 
+    /** Prüft, dass Bilder mit mehr als fünf Megabyte abgelehnt werden. */
     @Test
     void shouldRejectImageLargerThanFiveMegabytes() {
         byte[] oversized = new byte[5 * 1024 * 1024 + 1];
@@ -138,6 +152,7 @@ class ImageServiceTest {
         assertEquals(HttpStatus.PAYLOAD_TOO_LARGE, exception.getStatusCode());
     }
 
+    /** Prüft, dass das Bild und sein Content-Type vollständig entfernt werden. */
     @Test
     void shouldRemoveImageAndContentType() {
         item.setImage(JPEG.clone());
@@ -149,6 +164,7 @@ class ImageServiceTest {
         assertNull(item.getImageContentType());
     }
 
+    /** Erstellt eine Multipart-Datei für die Bildtests. */
     private MockMultipartFile file(String filename, String contentType, byte[] bytes) {
         return new MockMultipartFile("image", filename, contentType, bytes);
     }
