@@ -7,7 +7,7 @@
 
 
 ## Getting Started
-### 1.Start DB
+### 1. Start DB
 Docker Desktop bzw. Docker Engine starten.
 
 ```
@@ -15,7 +15,7 @@ docker compose -f infrastructure/docker/docker-compose.yml up -d
 ```
 docker compose -f infrastructure/docker/docker-compose.yml up -d
 
-### 2.Start Backend 
+### 2. Start Backend 
 #### Linux
 ```
 cd backend
@@ -30,7 +30,7 @@ cd backend
 ```
 
 
-### 3.Start Frontend
+### 3. Start Frontend
 
 #### Linux
 ```
@@ -48,19 +48,9 @@ npm run dev
 ```
 
 
-### 4.Anwendung öffnen
+### 4. Anwendung öffnen
 
 http://localhost:5173
-
-### Farben
-#641c34 nach Weiß
-    #641c34
-    #7f4152
-    #996571
-    #b38a93
-    #cdb0b5
-    #e6d7da
-    #ffffff 
 
 ## Testbenutzer und Testdaten
 
