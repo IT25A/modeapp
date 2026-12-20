@@ -13,7 +13,6 @@ Docker Desktop bzw. Docker Engine starten.
 ```
 docker compose -f infrastructure/docker/docker-compose.yml up -d
 ```
-docker compose -f infrastructure/docker/docker-compose.yml up -d
 
 ### 2.Start Backend 
 #### Linux
@@ -52,15 +51,7 @@ npm run dev
 
 http://localhost:5173
 
-### Farben
-#641c34 nach Weiß
-    #641c34
-    #7f4152
-    #996571
-    #b38a93
-    #cdb0b5
-    #e6d7da
-    #ffffff 
+
 
 ## Testbenutzer und Testdaten
 
@@ -68,6 +59,7 @@ Beim Start des Backends wird ein Testbenutzer mit vorbereiteten
 Kleidungsstücken automatisch angelegt.
 
 ### Zugangsdaten
+#### Testnutzer für die Kombinationen
 | Zugangsdaten | Wert
 | --- | --- |
 |E-Mail |testuser@test.de|
@@ -79,12 +71,17 @@ Eine zusätzliche Registrierung ist für den Testzugang nicht erforderlich.
 Alternativ können Benutzer ein eigenes Konto registrieren.
 Dieses besitzt zunächst einen leeren Kleiderschrank.
 
-### Testnutzer mit Bildern
-Benutzer	E-Mail	Passwort
-Clara Hoffmann	clara.hoffmann@test.de	ModeApp2026!
-Emilia Wagner	emilia.wagner@test.de	ModeApp2026!
-Zoe Schneider	zoe.schneider@test.de	ModeApp2026!
-Sophia Becker	sophia.becker@test.de	ModeApp2026!
+#### Testnutzer mit Bildern
+Um die Freundschaften und das Ausleihen zu testen, können folgende Nutzer verwendet werden. Die Bilder sind lizenzfrei von https://www.kaggle.com/datasets/jainaru/womens-fashion-image-dataset .
+
+
+| Benutzer	| E-Mail	|Passwort |
+| --- | --- | --- |
+| Clara Hoffmann	| clara.hoffmann@test.de | 	ModeApp2026! |
+| Emilia Wagner	| emilia.wagner@test.de	| ModeApp2026!| 
+| Zoe Schneider	| zoe.schneider@test.de	| ModeApp2026!|
+| Sophia Becker	| sophia.becker@test.de	| ModeApp2026!| 
+
 
 ## Backend-Tests
 
@@ -103,7 +100,7 @@ cd backend
 
 ```
 cd backend
-./mvnw clean test
+mvn clean test
 ```
 
 Für den vollständigen Testlauf muss die Datenbank verfügbar sein.
