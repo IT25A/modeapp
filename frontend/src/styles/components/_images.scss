@@ -55,6 +55,7 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
+    
 
     video {
         width: 100%;
@@ -63,5 +64,6 @@
         object-fit: cover;
         border-radius: 12px;
         background: #111;
+        transform: scaleX(-1);
     }
 }
