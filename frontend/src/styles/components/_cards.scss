@@ -1,39 +1,35 @@
-
+/* Grundgestaltung der Karten für einzelne Gegenstände. */
 .item-card {
   display: flex;
   flex-direction: column;
-
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 14px;
-
   overflow: hidden;
-
   box-shadow: 0 3px 12px var(--color-shadow);
-
   transition:
     transform 0.2s ease,
     box-shadow 0.2s ease;
 
+  /* Hebt die Karte beim Darüberfahren leicht an. */
   &:hover {
     transform: translateY(-3px);
     box-shadow: 0 8px 20px var(--color-shadow);
   }
 }
 
+/* Bildbereich der Karte mit zentriertem Inhalt. */
 .item-card-image {
   min-height: 180px;
-
   display: flex;
   align-items: center;
   justify-content: center;
-
   background-color: var(--color-surface-secondary);
   color: var(--color-text-muted);
-
   font-size: 0.875rem;
 }
 
+/* Textbereich der Karte mit Überschrift und Beschreibung. */
 .item-card-content {
   display: flex;
   flex-direction: column;
@@ -53,39 +49,43 @@
   }
 }
 
+/* Vertikale Anordnung zusätzlicher Gegenstandsinformationen. */
 .item-details {
   display: flex;
   flex-direction: column;
   gap: 5px;
-
   color: var(--color-text-muted);
   font-size: 0.8rem;
 }
 
+/* Einheitliche Zeilenhöhe für die Gegenstandsbeschreibung. */
 .item-description {
   line-height: 1.5;
 }
 
+/* Grundgestaltung der Verfügbarkeitsanzeigen. */
 .borrowed,
 .available {
   align-self: flex-start;
   padding: 5px 10px;
   border-radius: 20px;
-
   font-size: 0.75rem;
   font-weight: 600;
 }
 
+/* Kennzeichnung verfügbarer Gegenstände. */
 .available {
   background-color: var(--color-success-background);
   color: var(--color-success);
 }
 
+/* Kennzeichnung ausgeliehener Gegenstände. */
 .borrowed {
   background-color: var(--color-danger-background);
   color: var(--color-danger);
 }
 
+/* Anordnung der Aktionsbuttons innerhalb einer Karte. */
 .item-actions {
   display: flex;
   gap: 8px;
@@ -96,12 +96,14 @@
   }
 }
 
+/* Vertikales Gesamtlayout der eigenen Gegenstände. */
 .my-items-page {
   display: flex;
   flex-direction: column;
   gap: 28px;
 }
 
+/* Kopfbereich der Seite mit Überschrift und ergänzenden Informationen. */
 .page-header {
   display: flex;
   flex-direction: column;
@@ -117,6 +119,7 @@
   }
 }
 
+/* Gemeinsamer Bereich zum Sortieren und Organisieren der Gegenstände. */
 .organize-section {
   padding: 24px;
   background: var(--color-surface);
@@ -125,6 +128,7 @@
   box-shadow: 0 4px 16px var(--color-shadow);
 }
 
+/* Überschriftenbereich des Organisationsbereichs. */
 .organize-header {
   display: flex;
   justify-content: space-between;
@@ -143,6 +147,7 @@
   }
 }
 
+/* Anordnung der Sortieroptionen und ihrer Beschriftungen. */
 .sort-controls {
   display: flex;
   align-items: center;
@@ -161,6 +166,7 @@
   }
 }
 
+/* Filterbereich mit Eingabefeldern und Auswahlmöglichkeiten. */
 .filter-panel {
   display: flex;
   flex-wrap: wrap;
@@ -174,26 +180,25 @@
   border: 1px solid var(--color-border);
   border-radius: 12px;
 
+  /* Beschriftungen der einzelnen Filterfelder. */
   label {
     flex: 1 1 160px;
     display: flex;
     flex-direction: column;
     gap: 7px;
-
     color: var(--color-text);
     font-size: 0.8rem;
     font-weight: 500;
   }
+
+  /* Auswahlfelder mit Hervorhebung beim Fokussieren. */
   select {
     min-width: 150px;
     padding: 10px 12px;
-
     background-color: var(--color-background);
     color: var(--color-text);
-
     border: 1px solid var(--color-border);
     border-radius: 8px;
-
     outline: none;
 
     &:focus {
@@ -202,12 +207,14 @@
   }
 }
 
+/* Rasteranordnung der Gegenstandskarten. */
 .item-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
 }
 
+/* Hinweisbereich, wenn keine Gegenstände vorhanden sind. */
 .empty-state {
   padding: 64px 24px;
   text-align: center;
@@ -225,8 +232,8 @@
   }
 }
 
+/* Ergänzender Beschreibungstext auf der Übersichtsseite. */
 .my-items-page > p {
   color: var(--color-text-muted);
   font-size: 0.9rem;
 }
-

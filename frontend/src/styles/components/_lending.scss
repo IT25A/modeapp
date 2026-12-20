@@ -1,11 +1,11 @@
-
+/* Gestaltung der Ausleihseite mit Freundesauswahl, Kleidungsübersicht und Ausleihformularen. */
 .lending-page {
     max-width: 1400px;
     margin: 0 auto;
     padding: 40px clamp(20px, 4vw, 64px);
-
     color: var(--color-text);
 
+    /* Überschrift und Einleitung der Ausleihseite. */
     .lending-header {
         margin-bottom: 35px;
 
@@ -14,29 +14,26 @@
         }
 
         p {
-            color: var(--color-text-muted);
             max-width: 650px;
+            color: var(--color-text-muted);
             line-height: 1.6;
         }
     }
 
+    /* Navigation zwischen den verschiedenen Ausleihbereichen. */
     .lending-tabs {
         display: flex;
         flex-wrap: wrap;
         gap: 12px;
-
         margin-bottom: 35px;
         padding-bottom: 16px;
-
         border-bottom: 1px solid var(--color-border);
 
         button {
             padding: 12px 18px;
             border-radius: 8px;
-
             background: var(--color-surface-secondary);
             color: var(--color-text);
-
             transition: background 0.2s ease;
 
             &.active {
@@ -51,6 +48,7 @@
         }
     }
 
+    /* Einzelne Inhaltsbereiche mit Überschrift und Beschreibung. */
     .lending-section {
         margin-bottom: 40px;
 
@@ -60,43 +58,39 @@
         }
 
         > p {
-            color: var(--color-text-muted);
             margin-bottom: 22px;
+            color: var(--color-text-muted);
             line-height: 1.6;
         }
     }
 
+    /* Raster zur Auswahl der Freunde, bei denen Kleidung ausgeliehen werden kann. */
     .lending-friends {
         display: grid;
-
         grid-template-columns: repeat(
             auto-fill,
             minmax(230px, 1fr)
         );
-
         gap: 16px;
         margin: 25px 0 35px;
     }
 
+    /* Auswahlkarte eines Freundes mit hervorgehobener aktiver Auswahl. */
     .lending-friend {
         display: flex;
         flex-direction: column;
         align-items: flex-start;
         gap: 8px;
-
         padding: 20px;
-
         background: var(--color-surface);
         color: var(--color-text);
-
         border: 1px solid var(--color-border);
         border-radius: 12px;
-
         cursor: pointer;
         text-align: left;
-
-        transition: border-color 0.2s ease,
-                    background 0.2s ease;
+        transition:
+            border-color 0.2s ease,
+            background 0.2s ease;
 
         span {
             font-size: 0.85rem;
@@ -110,10 +104,10 @@
         }
     }
 
+    /* Abgetrennter Bereich für die Kleidung des ausgewählten Freundes. */
     .lending-wardrobe {
         margin-top: 35px;
         padding-top: 25px;
-
         border-top: 1px solid var(--color-border);
 
         h2 {
@@ -121,31 +115,27 @@
         }
     }
 
+    /* Raster zur Darstellung der verfügbaren Kleidungsstücke. */
     .lending-grid {
         display: grid;
-
         grid-template-columns: repeat(
             auto-fill,
             minmax(250px, 1fr)
         );
-
         gap: 20px;
         margin: 25px 0;
     }
 
+    /* Karte mit Informationen und Ausleihmöglichkeiten eines Kleidungsstücks. */
     .lending-card {
         display: flex;
         flex-direction: column;
         align-items: stretch;
         gap: 14px;
-
         padding: 22px;
-
         background: var(--color-surface);
-
         border: 1px solid var(--color-border);
         border-radius: 12px;
-
         box-shadow: 0 3px 12px var(--color-shadow);
 
         h3 {
@@ -168,12 +158,14 @@
         }
     }
 
+    /* Gruppierung der Textinformationen innerhalb einer Ausleihkarte. */
     .lending-card-content {
         display: flex;
         flex-direction: column;
         gap: 10px;
     }
 
+    /* Nebeneinander angeordnete Aktionsbuttons einer Ausleihkarte. */
     .lending-actions {
         display: flex;
         gap: 10px;
@@ -184,11 +176,11 @@
         }
     }
 
+    /* Formular zum Anfragen eines Kleidungsstücks. */
     .lending-borrow-form {
         display: flex;
         flex-direction: column;
         gap: 12px;
-
         margin-top: auto;
 
         label {
@@ -199,10 +191,8 @@
         input {
             width: 100%;
             padding: 11px 13px;
-
             background: var(--color-surface);
             color: var(--color-text);
-
             border: 1px solid var(--color-border);
             border-radius: 8px;
         }
@@ -212,25 +202,28 @@
         }
     }
 
+    /* Hinweis für Kleidungsstücke, die aktuell nicht verfügbar sind. */
     .lending-unavailable {
         padding: 10px;
         border-radius: 8px;
-
         background: var(--color-warning-background);
         color: var(--color-warning) !important;
     }
 
+    /* Gemeinsame Gestaltung der Rückmeldungen nach einer Aktion. */
     .lending-message {
         padding: 14px 18px;
         margin-bottom: 20px;
         border-radius: 8px;
     }
 
+    /* Rückmeldung bei erfolgreich ausgeführten Aktionen. */
     .success-message {
         background: var(--color-success-background);
         color: var(--color-success);
     }
 
+    /* Rückmeldung bei fehlgeschlagenen Aktionen. */
     .error-message {
         background: var(--color-danger-background);
         color: var(--color-danger);

@@ -1,4 +1,5 @@
 package com.example.backend.lendingTest;
+
 import com.example.backend.friend.*;
 import com.example.backend.friend.dto.FriendUserResponse;
 import com.example.backend.friend.dto.FriendshipResponse;
@@ -18,6 +19,10 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
+/**
+ * Tests the friendship service, including requests, acceptance, rejection,
+ * friend retrieval and removal of friendships.
+ */
 @ExtendWith(MockitoExtension.class)
 class FriendshipServiceTest {
 
@@ -27,6 +32,7 @@ class FriendshipServiceTest {
 
     private static final String EMAIL = "anna@test.de";
 
+    // Creates a user with an assigned ID for test data.
     private User user(Long id, String username, String email) {
         User user = new User();
         ReflectionTestUtils.setField(user, "id", id);
@@ -35,6 +41,7 @@ class FriendshipServiceTest {
         return user;
     }
 
+    // Creates a friendship with the given participants and status.
     private Friendship friendship(Long id, User requester, User receiver,
                                   FriendshipStatus status) {
         Friendship friendship = new Friendship();
@@ -44,6 +51,8 @@ class FriendshipServiceTest {
         friendship.setStatus(status);
         return friendship;
     }
+
+    // REQUESTS
 
     @Test
     void shouldSendFriendRequest() {
@@ -124,6 +133,8 @@ class FriendshipServiceTest {
         verify(friendshipRepository, never()).save(any());
     }
 
+    // ACCEPT AND REJECT REQUESTS
+
     @Test
     void shouldAcceptFriendRequest() {
         User anna = user(1L, "anna", EMAIL);
@@ -180,6 +191,8 @@ class FriendshipServiceTest {
         assertThrows(RuntimeException.class, () -> friendshipService.rejectRequest(EMAIL, 7L));
     }
 
+    // RETRIEVE REQUESTS AND FRIENDS
+
     @Test
     void shouldReturnReceivedRequests() {
         User anna = user(1L, "anna", EMAIL);
@@ -225,6 +238,8 @@ class FriendshipServiceTest {
         List<FriendUserResponse> result = friendshipService.getFriends(EMAIL);
         assertEquals(List.of(new FriendUserResponse(2L, "ben")), result);
     }
+
+    // CHECK AND REMOVE FRIENDSHIPS
 
     @Test
     void shouldCheckFriendshipInBothDirectionsThroughRepository() {
@@ -302,5 +317,4 @@ class FriendshipServiceTest {
         verify(friendshipRepository, never()).delete(any());
     }
 
-    
 }

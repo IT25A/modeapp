@@ -1,92 +1,91 @@
+/* Gestaltung der Hauptnavigation und des Einstellungsmenüs. */
 
+/* Fixierter Kopfbereich mit Hintergrund und Schatten. */
 #root > header {
-  width: 100%;
-  background-color: var(--color-primary);
-  border-bottom: 1px solid var(--color-primary-hover);
-  box-shadow: 0 3px 12px var(--color-shadow-strong);
-  position: sticky;
-  top: 0;
-  z-index: 1000;
+    width: 100%;
+    background-color: var(--color-primary);
+    border-bottom: 1px solid var(--color-primary-hover);
+    box-shadow: 0 3px 12px var(--color-shadow-strong);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
 }
 
+/* Anordnung von Logo, Navigation und Einstellungen. */
 .navbar {
-  min-height: 76px;
-  max-width: 1600px;
-  margin: 0 auto;
-  padding: 16px clamp(24px, 4vw, 64px);
-
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 32px;
+    min-height: 76px;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 16px clamp(24px, 4vw, 64px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
 }
 
+/* Hervorgehobene Darstellung des Navigationslogos. */
 .navbar-logo {
-  flex-shrink: 0;
-
-  color: var(--color-text-inverted);
-  font-size: 1.6rem;
-  font-weight: 700;
-  letter-spacing: -0.05em;
+    flex-shrink: 0;
+    color: var(--color-text-inverted);
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: -0.05em;
 }
 
+/* Bereich für die Navigationslinks. */
 .navlinks {
-  flex: 1;
-  min-width: 0;
+    flex: 1;
+    min-width: 0;
 }
 
+/* Horizontale Anordnung der Navigationspunkte. */
 .navlinks ul {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 12px 22px;
-
-  margin: 0;
-  padding: 0;
-  list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px 22px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
 }
 
+/* Grundgestaltung der Navigationslinks. */
 .navlinks a {
-  position: relative;
-  display: inline-block;
-
-  color: var(--color-primary-soft);
-  font-size: 0.875rem;
-  font-weight: 500;
-  white-space: nowrap;
-  text-decoration: none;
-
-  transition: color 0.2s ease;
+    position: relative;
+    display: inline-block;
+    color: var(--color-primary-soft);
+    font-size: 0.875rem;
+    font-weight: 500;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: color 0.2s ease;
 }
 
+/* Unterstreichung der Navigationslinks für den Hover-Effekt. */
 .navlinks a::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: -6px;
-
-  width: 0;
-  height: 2px;
-  background-color: var(--color-text-inverted);
-  border-radius: 2px;
-
-  transition: width 0.2s ease;
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -6px;
+    width: 0;
+    height: 2px;
+    background-color: var(--color-text-inverted);
+    border-radius: 2px;
+    transition: width 0.2s ease;
 }
 
+/* Farbänderung beim Überfahren eines Navigationslinks. */
 .navlinks a:hover {
-  color: var(--color-text-inverted);
+    color: var(--color-text-inverted);
 }
 
+/* Einblenden der Unterstreichung beim Überfahren eines Links. */
 .navlinks a:hover::after {
-  width: 100%;
+    width: 100%;
 }
 
-
-/* ========================================
-   SETTINGS BUTTON
-======================================== */
-
+/* Container für den Einstellungsbutton und dessen Menü. */
 .settings-container {
     position: relative;
     display: flex;
@@ -94,56 +93,43 @@
     flex-shrink: 0;
 }
 
+/* Button zum Öffnen der Einstellungen. */
 .settings-button {
     width: 42px;
     height: 42px;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     background: var(--color-surface);
     color: var(--color-text);
-
     border: none;
-
     cursor: pointer;
-
     transition: all 0.2s ease;
 
     &:hover {
-        background:none !important;
+        background: none !important;
         color: var(--color-text);
         transform: rotate(30deg);
     }
 }
 
-
-/* ========================================
-   SETTINGS CARD
-======================================== */
-
+/* Aufklappbares Einstellungsmenü mit Einblendanimation. */
 .settings-card {
     position: absolute;
     top: calc(100% + 14px);
     right: 0;
-
     width: 260px;
     padding: 20px;
-
     background: var(--color-surface);
     color: var(--color-text);
-
     border: 1px solid var(--color-border);
     border-radius: 14px;
-
     box-shadow: 0 8px 30px var(--color-shadow-strong);
-
     z-index: 9999;
-
     animation: settingsAppear 0.18s ease-out;
 }
 
+/* Animation zum Einblenden des Einstellungsmenüs. */
 @keyframes settingsAppear {
     from {
         opacity: 0;
@@ -156,11 +142,7 @@
     }
 }
 
-
-/* ========================================
-   CARD HEADER
-======================================== */
-
+/* Kopfzeile des Einstellungsmenüs mit Titel. */
 .settings-card-header {
     display: flex;
     align-items: center;
@@ -174,12 +156,11 @@
     }
 }
 
+/* Button zum Schließen des Einstellungsmenüs. */
 .settings-close {
     border: none;
     background: transparent;
-
     color: var(--color-text-muted);
-
     font-size: 25px;
     cursor: pointer;
 
@@ -188,23 +169,21 @@
     }
 }
 
+/* Trennlinie zwischen den Einstellungsbereichen. */
 .settings-divider {
     height: 1px;
     background: var(--color-divider);
     margin: 16px 0;
 }
 
-
-/* ========================================
-   THEME SELECT
-======================================== */
-
+/* Vertikale Anordnung der einzelnen Einstellungsbereiche. */
 .settings-section {
     display: flex;
     flex-direction: column;
     gap: 10px;
 }
 
+/* Beschriftung eines Einstellungsbereichs mit Zusatztext. */
 .settings-label {
     display: flex;
     flex-direction: column;
@@ -221,22 +200,21 @@
     }
 }
 
+/* Beschriftungen innerhalb der Einstellungsbereiche. */
 .settings-section label {
     font-size: 13px;
     color: var(--color-text-muted);
     margin-top: 5px;
 }
 
+/* Auswahlfeld für die Darstellungseinstellungen. */
 .settings-section select {
     width: 100%;
     padding: 11px 12px;
-
     background: var(--color-surface-secondary);
     color: var(--color-text);
-
     border: 1px solid var(--color-border);
     border-radius: 8px;
-
     font-size: 14px;
     cursor: pointer;
 
@@ -246,22 +224,18 @@
     }
 }
 
+/* Button zum Abmelden aus dem Benutzerkonto. */
 .settings-logout-button {
     width: 100%;
     display: flex;
     align-items: center;
     gap: 10px;
-
     padding: 10px 12px;
-
     background: transparent;
     border: none;
     border-radius: 8px;
-
     font-size: 14px;
     text-align: left;
-
     cursor: pointer;
     transition: background 0.2s ease;
 }
-

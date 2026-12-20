@@ -22,6 +22,9 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
+/**
+ * Tests the loan request service, including creation, processing and cancellation of requests.
+ */
 @ExtendWith(MockitoExtension.class)
 class LoanRequestServiceTest {
 
@@ -33,6 +36,7 @@ class LoanRequestServiceTest {
 
     private static final String REQUESTER_EMAIL = "anna@test.de";
 
+    // Creates a user with an assigned ID for test data.
     private User user(Long id, String username, String email) {
         User user = new User();
         ReflectionTestUtils.setField(user, "id", id);
@@ -41,6 +45,7 @@ class LoanRequestServiceTest {
         return user;
     }
 
+    // Creates an item with the specified owner and borrowing status.
     private Item item(Long id, User owner, boolean borrowed) {
         Item item = new Item();
         ReflectionTestUtils.setField(item, "id", id);
@@ -50,6 +55,7 @@ class LoanRequestServiceTest {
         return item;
     }
 
+    // Creates a loan request with the specified status and end date.
     private LoanRequest request(Long id, Item item, User requester, User owner,
                                 LoanStatus status, LocalDate until) {
         LoanRequest request = new LoanRequest();
@@ -62,9 +68,12 @@ class LoanRequestServiceTest {
         return request;
     }
 
+    // Stubs the lookup of the requesting user.
     private void requesterAndOwnerStubs(User requester, User owner) {
         when(userRepository.findByEmail(REQUESTER_EMAIL)).thenReturn(Optional.of(requester));
     }
+
+    // CREATE REQUESTS
 
     @Test
     void shouldCreateLoanRequest() {
@@ -187,6 +196,8 @@ class LoanRequestServiceTest {
         verify(loanRequestRepository, never()).save(any());
     }
 
+    // RETRIEVE REQUESTS
+
     @Test
     void shouldReturnReceivedRequests() {
         User owner = user(2L, "ben", "ben@test.de");
@@ -212,6 +223,8 @@ class LoanRequestServiceTest {
         assertEquals(1, result.size());
         assertEquals("ben", result.get(0).ownerUsername());
     }
+
+    // ACCEPT AND REJECT REQUESTS
 
     @Test
     void shouldAcceptLoanRequestAndMarkItemBorrowed() {
@@ -283,6 +296,8 @@ class LoanRequestServiceTest {
         assertThrows(RuntimeException.class, () -> loanRequestService.rejectRequest("ben@test.de", 4L));
     }
 
+    // RETURN ITEMS
+
     @Test
     void shouldConfirmReturnAndMakeItemAvailable() {
         User owner = user(2L, "ben", "ben@test.de");
@@ -311,6 +326,8 @@ class LoanRequestServiceTest {
         when(loanRequestRepository.findByIdAndOwner(4L, owner)).thenReturn(Optional.of(loan));
         assertThrows(RuntimeException.class, () -> loanRequestService.confirmReturn("ben@test.de", 4L));
     }
+
+    // CANCEL REQUESTS
 
     @Test
     void shouldCancelPendingRequest() {

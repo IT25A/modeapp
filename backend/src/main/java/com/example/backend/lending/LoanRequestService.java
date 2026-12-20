@@ -15,6 +15,10 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * Service für die Verwaltung von Ausleihanfragen.
+ * Übernimmt das Erstellen, Abrufen und Verwalten von Ausleihen.
+ */
 @Service
 public class LoanRequestService {
 
@@ -23,6 +27,14 @@ public class LoanRequestService {
     private final UserRepository userRepository;
     private final FriendshipService friendshipService;
 
+    /**
+     * Erstellt den Service mit den benötigten Repositories und Services.
+     *
+     * @param loanRequestRepository Repository für Ausleihanfragen
+     * @param itemRepository Repository für Items
+     * @param userRepository Repository für User
+     * @param friendshipService Service zur Prüfung von Freundschaften
+     */
     public LoanRequestService(
             LoanRequestRepository loanRequestRepository,
             ItemRepository itemRepository,
@@ -35,12 +47,23 @@ public class LoanRequestService {
         this.friendshipService = friendshipService;
     }
 
+    /** Sucht einen User anhand seiner E-Mail-Adresse. */
     private User getUserByEmail(String email) {
         return userRepository.findByEmail(email)
             .orElseThrow(() ->
                 new RuntimeException("User not found")
             );
     }
+
+    /**
+     * Erstellt eine Ausleihanfrage für ein Item eines Freundes.
+     * Prüft dabei unter anderem Besitz, Freundschaft und Verfügbarkeit.
+     *
+     * @param currentEmail E-Mail des anfragenden Users
+     * @param itemId ID des auszuleihenden Items
+     * @param requestedUntil Gewünschtes Rückgabedatum
+     * @return Die erstellte Ausleihanfrage
+     */
     @Transactional
     public LoanRequestResponse createRequest(
             String currentEmail,
@@ -97,6 +120,13 @@ public class LoanRequestService {
 
         return toResponse(loanRequestRepository.save(request));
     }
+
+    /**
+     * Ruft alle eingegangenen Ausleihanfragen des Users ab.
+     *
+     * @param currentEmail E-Mail des angemeldeten Users
+     * @return Liste der eingegangenen Ausleihanfragen
+     */
     @Transactional(readOnly = true)
     public List<LoanRequestResponse> getReceivedRequests(String currentEmail) {
 
@@ -108,6 +138,13 @@ public class LoanRequestService {
         .map(this::toResponse)
         .toList();
         }
+
+    /**
+     * Ruft alle vom User gesendeten Ausleihanfragen ab.
+     *
+     * @param currentEmail E-Mail des angemeldeten Users
+     * @return Liste der gesendeten Ausleihanfragen
+     */
     @Transactional(readOnly = true)
     public List<LoanRequestResponse> getSentRequests(String currentEmail) {
 
@@ -119,6 +156,14 @@ public class LoanRequestService {
             .map(this::toResponse)
             .collect(Collectors.toList());
     }
+
+    /**
+     * Nimmt eine eingegangene Ausleihanfrage an und markiert das Item als ausgeliehen.
+     *
+     * @param currentEmail E-Mail des Item-Besitzers
+     * @param requestId ID der Ausleihanfrage
+     * @return Die aktualisierte Ausleihanfrage
+     */
     @Transactional
     public LoanRequestResponse acceptRequest(
             String currentEmail,
@@ -148,7 +193,7 @@ public class LoanRequestService {
 
         item.setBorrowed(true);
 
-        // Nur verwenden, wenn borrowedUntil in Item vom Typ LocalDate ist.
+        // Übernimmt das gewünschte Rückgabedatum aus der Anfrage.
         item.setBorrowedUntil(request.getRequestedUntil());
 
         request.setStatus(LoanStatus.ACTIVE);
@@ -156,6 +201,14 @@ public class LoanRequestService {
 
         return toResponse(request);
     }
+
+    /**
+     * Lehnt eine eingegangene Ausleihanfrage ab.
+     *
+     * @param currentEmail E-Mail des Item-Besitzers
+     * @param requestId ID der Ausleihanfrage
+     * @return Die aktualisierte Ausleihanfrage
+     */
     @Transactional
     public LoanRequestResponse rejectRequest(
             String currentEmail,
@@ -179,6 +232,15 @@ public class LoanRequestService {
 
         return toResponse(request);
     }
+
+    /**
+     * Bestätigt die Rückgabe eines ausgeliehenen Items.
+     * Setzt den Ausleihstatus des Items zurück.
+     *
+     * @param currentEmail E-Mail des Item-Besitzers
+     * @param requestId ID der Ausleihanfrage
+     * @return Die aktualisierte Ausleihanfrage
+     */
     @Transactional
     public LoanRequestResponse confirmReturn(
             String currentEmail,
@@ -208,6 +270,14 @@ public class LoanRequestService {
 
         return toResponse(request);
     }
+
+    /**
+     * Storniert eine eigene, noch offene Ausleihanfrage.
+     *
+     * @param currentEmail E-Mail des anfragenden Users
+     * @param requestId ID der Ausleihanfrage
+     * @return Die aktualisierte Ausleihanfrage
+     */
     @Transactional
     public LoanRequestResponse cancelRequest(
             String currentEmail,
@@ -231,6 +301,8 @@ public class LoanRequestService {
 
         return toResponse(request);
     }
+
+    /** Wandelt eine Ausleihanfrage in ein Response-DTO um. */
     private LoanRequestResponse toResponse(LoanRequest request) {
 
         return new LoanRequestResponse(

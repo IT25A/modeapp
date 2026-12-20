@@ -1,15 +1,12 @@
-
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 import type { Item } from "../types/Item";
 import type { ItemInput } from "../api/items";
-
 import {
     getMyItems,
     createItem,
     updateItem,
     deleteItem
 } from "../api/items";
-
 import ItemCard from "../components/ItemCard";
 import ItemForm from "../components/ItemForm";
 import type {
@@ -17,11 +14,10 @@ import type {
     SortDirection,
     ItemFilters
 } from "../types/SortAndFilter";
-
 import ItemSort from "../components/ItemSort";
 import ItemFilter from "../components/ItemFilter";
 
-
+/** Verwaltet den eigenen Kleiderschrank mit Funktionen zum Erstellen, Bearbeiten, Löschen, Filtern und Sortieren. */
 function MyItemsPage() {
     const [items, setItems] = useState<Item[]>([]);
     const [loading, setLoading] = useState(true);
@@ -32,7 +28,6 @@ function MyItemsPage() {
     const [editingItem, setEditingItem] = useState<Item | null>(null);
     const [sortCriterion, setSortCriterion] =
         useState<SortCriterion | "">("");
-
     const [sortDirection, setSortDirection] =
         useState<SortDirection>("asc");
 
@@ -46,8 +41,7 @@ function MyItemsPage() {
     const [showFilters, setShowFilters] = useState<boolean>(false);
 
     const [page, setPage] = useState(0);
-
-    const pageSize = 9; // Items pro Seite
+    const pageSize = 9; // Anzahl der Items pro Seite
 
     const totalPages = Math.ceil(items.length / pageSize);
 
@@ -61,10 +55,11 @@ function MyItemsPage() {
         (currentPage + 1) * pageSize
     );
 
+    /** Setzt Sortierung und Filter auf ihre Standardwerte zurück. */
     function handleReset() {
+        setPage(0);
         setSortCriterion("");
         setSortDirection("asc");
-
         setFilters({
             category: "all",
             color: "all",
@@ -73,8 +68,9 @@ function MyItemsPage() {
             borrowed: "all"
         });
     }
-    // Items laden
-    async function loadItems() {
+
+    /** Lädt die Kleidungsstücke anhand der aktuellen Filter- und Sortiereinstellungen. */
+    const loadItems = useCallback(async () => {
         try {
             setError(null);
 
@@ -85,7 +81,6 @@ function MyItemsPage() {
             );
 
             setItems(data);
-
         } catch (err) {
             setError(
                 err instanceof Error
@@ -95,38 +90,23 @@ function MyItemsPage() {
         } finally {
             setLoading(false);
         }
-    }
-
-    useEffect(() => {
-        setLoading(true);
-        loadItems();
-    }, [
-        filters,
-        sortCriterion,
-        sortDirection
-    ]);
-    useEffect(() => {
-        setPage(0);
     }, [filters, sortCriterion, sortDirection]);
 
-    // Neues Item erstellen oder bestehendes bearbeiten
+    // Kleidungsstücke bei Änderungen der Filter oder Sortierung neu laden
+    useEffect(() => {
+        loadItems();
+    }, [loadItems]);
+
+    
+    /** Erstellt ein neues Kleidungsstück oder speichert Änderungen an einem bestehenden. */
     async function handleSave(data: ItemInput) {
-
         try {
-
             setError(null);
 
             if (editingItem) {
-
-                await updateItem(
-                    editingItem.id,
-                    data
-                );
-
+                await updateItem(editingItem.id, data);
             } else {
-
                 await createItem(data);
-
             }
 
             // Daten einschließlich Bildstatus neu laden
@@ -134,9 +114,7 @@ function MyItemsPage() {
 
             setShowForm(false);
             setEditingItem(null);
-
         } catch (err) {
-
             setError(
                 err instanceof Error
                     ? err.message
@@ -147,8 +125,7 @@ function MyItemsPage() {
         }
     }
 
-
-    // Bearbeiten öffnen
+    /** Öffnet das Bearbeitungsformular und scrollt zu diesem. */
     function handleEdit(item: Item) {
         setEditingItem(item);
         setShowForm(true);
@@ -161,9 +138,8 @@ function MyItemsPage() {
         }, 100);
     }
 
-    // Löschen
+    /** Löscht ein Kleidungsstück nach Bestätigung durch den Benutzer. */
     async function handleDelete(id: number) {
-
         const confirmed = window.confirm(
             "Möchtest du dieses Item wirklich löschen?"
         );
@@ -176,7 +152,6 @@ function MyItemsPage() {
             setItems(current =>
                 current.filter(item => item.id !== id)
             );
-
         } catch (err) {
             setError(
                 err instanceof Error
@@ -186,7 +161,7 @@ function MyItemsPage() {
         }
     }
 
-    // Formular schließen
+    /** Schließt das Formular und beendet den aktuellen Bearbeitungsmodus. */
     function handleCancel() {
         setShowForm(false);
         setEditingItem(null);
@@ -198,13 +173,12 @@ function MyItemsPage() {
 
     return (
         <main className="my-items-page">
-
             <header className="page-header">
-
                 <div>
                     <h1>Mein Kleiderschrank</h1>
                     <p>Alle deine Kleidungsstücke auf einen Blick.</p>
                 </div>
+
                 <section className="organize-section">
                     <div className="organize-header">
                         <div>
@@ -220,8 +194,14 @@ function MyItemsPage() {
                     <ItemSort
                         sortCriterion={sortCriterion}
                         sortDirection={sortDirection}
-                        onCriterionChange={setSortCriterion}
-                        onDirectionChange={setSortDirection}
+                        onCriterionChange={value => {
+                            setSortCriterion(value);
+                            setPage(0);
+                        }}
+                        onDirectionChange={value => {
+                            setSortDirection(value);
+                            setPage(0);
+                        }}
                     />
 
                     <button
@@ -236,7 +216,10 @@ function MyItemsPage() {
                         <ItemFilter
                             items={items}
                             filters={filters}
-                            onFilterChange={setFilters}
+                            onFilterChange={value => {
+                                setFilters(value);
+                                setPage(0);
+                            }}
                         />
                     )}
                 </section>
@@ -249,7 +232,6 @@ function MyItemsPage() {
                 >
                     + Item hinzufügen
                 </button>
-
             </header>
 
             {error && (
@@ -269,7 +251,6 @@ function MyItemsPage() {
             <p>{items.length} Items angezeigt</p>
 
             {items.length === 0 ? (
-
                 <div className="empty-state">
                     {filters.category === "all" &&
                     filters.color === "all" &&
@@ -287,9 +268,7 @@ function MyItemsPage() {
                         </>
                     )}
                 </div>
-
             ) : (
-
                 <section className="item-grid">
                     {paginatedItems.map(item => (
                         <ItemCard
@@ -300,11 +279,10 @@ function MyItemsPage() {
                         />
                     ))}
                 </section>
-                
             )}
+
             {totalPages > 1 && (
                 <div className="item-pagination">
-
                     <button
                         type="button"
                         disabled={currentPage === 0}
@@ -324,7 +302,6 @@ function MyItemsPage() {
                     >
                         Weiter →
                     </button>
-
                 </div>
             )}
         </main>

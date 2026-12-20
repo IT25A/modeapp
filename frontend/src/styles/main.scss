@@ -1,3 +1,5 @@
+// Zentrale SCSS-Datei: Bindet alle Themes, Basis-Styles, Layouts und Komponenten des Projekts ein.
+
 // Themes
 @use "./themes/light";
 @use "./themes/dark";
@@ -25,5 +27,3 @@
 @use "./components/lending";
 @use "./components/home";
 @use "./components/images";
-
-

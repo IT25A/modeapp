@@ -19,12 +19,17 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+/**
+ * Testet die Endpunkte des FriendshipController mit einem gemockten FriendshipService.
+ */
 @ExtendWith(MockitoExtension.class)
 class FriendshipControllerTest {
+
     @Mock private FriendshipService friendshipService;
     @Mock private Authentication authentication;
     @InjectMocks private FriendshipController controller;
 
+    /** Erstellt eine Beispiel-Freundschaft für die Tests. */
     private FriendshipResponse response() {
         return new FriendshipResponse(1L,
                 new FriendUserResponse(2L, "ben"),
@@ -32,6 +37,7 @@ class FriendshipControllerTest {
                 FriendshipStatus.PENDING, LocalDateTime.now());
     }
 
+    /** Prüft, ob eine Freundschaftsanfrage erfolgreich gesendet wird. */
     @Test
     void shouldSendRequest() {
         when(authentication.getName()).thenReturn("anna@test.de");
@@ -39,6 +45,7 @@ class FriendshipControllerTest {
         assertEquals(1L, controller.sendRequest(new FriendRequest(2L), authentication).id());
     }
 
+    /** Prüft, ob empfangene Freundschaftsanfragen abgerufen werden. */
     @Test
     void shouldGetReceivedRequests() {
         when(authentication.getName()).thenReturn("anna@test.de");
@@ -46,6 +53,7 @@ class FriendshipControllerTest {
         assertEquals(1, controller.getReceivedRequests(authentication).size());
     }
 
+    /** Prüft, ob gesendete Freundschaftsanfragen abgerufen werden. */
     @Test
     void shouldGetSentRequests() {
         when(authentication.getName()).thenReturn("anna@test.de");
@@ -53,6 +61,7 @@ class FriendshipControllerTest {
         assertEquals(1, controller.getSentRequests(authentication).size());
     }
 
+    /** Prüft, ob eine Freundschaftsanfrage angenommen wird. */
     @Test
     void shouldAcceptRequest() {
         when(authentication.getName()).thenReturn("anna@test.de");
@@ -60,6 +69,7 @@ class FriendshipControllerTest {
         assertEquals(1L, controller.acceptRequest(1L, authentication).id());
     }
 
+    /** Prüft, ob eine Freundschaftsanfrage abgelehnt wird. */
     @Test
     void shouldRejectRequest() {
         when(authentication.getName()).thenReturn("anna@test.de");
@@ -67,6 +77,7 @@ class FriendshipControllerTest {
         assertEquals(1L, controller.rejectRequest(1L, authentication).id());
     }
 
+    /** Prüft, ob die Freundesliste abgerufen wird. */
     @Test
     void shouldGetFriends() {
         when(authentication.getName()).thenReturn("anna@test.de");
@@ -75,6 +86,7 @@ class FriendshipControllerTest {
         assertEquals(1, controller.getFriends(authentication).size());
     }
 
+    /** Prüft, ob eine bestehende Freundschaft entfernt wird. */
     @Test
     void shouldRemoveFriendship() {
         when(authentication.getName()).thenReturn("anna@test.de");

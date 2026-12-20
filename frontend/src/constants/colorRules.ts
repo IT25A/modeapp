@@ -1,3 +1,7 @@
+/**
+ * Enthält Hilfsfunktionen zur Vereinheitlichung von Farbangaben
+ * und zur Prüfung der Farbharmonie zwischen zwei Farben.
+ */
 const neutralColors = new Set([
     'black', 'white', 'gray', 'beige', 'cream'
 ]);
@@ -22,19 +26,27 @@ const colorAliases: Record<string, string> = {
     silber: 'silver'
 };
 
-/** Vereinheitlicht deutsche und englische Farbbezeichnungen. */
+/**
+ * Vereinheitlicht deutsche und englische Farbbezeichnungen.
+ * @param color Die zu normalisierende Farbe.
+ * @returns Die vereinheitlichte Farbbezeichnung.
+ */
 export function normalizeColor(color: string | null): string {
     const normalized = color?.trim().toLowerCase() ?? '';
 
     return colorAliases[normalized] ?? normalized;
 }
 
-/** Prüft anhand einfacher Farbregeln, ob zwei Farben harmonieren. */
+/**
+ * Prüft anhand einfacher Farbregeln, ob zwei Farben harmonieren.
+ * @param first Erste Farbe.
+ * @param second Zweite Farbe.
+ * @returns true, wenn die Farben als harmonisch gelten.
+ */
 export function colorsMatch(
     first: string | null,
     second: string | null
 ): boolean {
-
     const color1 = normalizeColor(first);
     const color2 = normalizeColor(second);
 

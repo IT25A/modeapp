@@ -1,4 +1,8 @@
-
+/**
+ * Ermöglicht die Anmeldung und Registrierung von Benutzern.
+ * Nutzt die Authentifizierungsfunktionen aus der API und gibt die App
+ * erst nach erfolgreichem Login frei.
+ */
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { login } from "../api/auth";
@@ -7,6 +11,10 @@ interface AuthPageProps {
     onLogin: () => void;
 }
 
+/**
+ * Zeigt das Anmelde- und Registrierungsformular an und verarbeitet dessen Eingaben.
+ * @param onLogin Callback, der nach erfolgreicher Anmeldung ausgeführt wird.
+ */
 export default function AuthPage({ onLogin }: AuthPageProps) {
     const [isRegister, setIsRegister] = useState(false);
 
@@ -17,11 +25,20 @@ export default function AuthPage({ onLogin }: AuthPageProps) {
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
 
+    /**
+     * Wechselt zwischen Anmelde- und Registrierungsmodus.
+     * @param register Gibt an, ob der Registrierungsmodus aktiviert werden soll.
+     */
     function changeMode(register: boolean) {
         setIsRegister(register);
         setError(null);
     }
 
+    /**
+     * Verarbeitet die Formularübermittlung und führt gegebenenfalls
+     * zuerst eine Registrierung und anschließend die Anmeldung durch.
+     * @param event Das Submit-Event des Formulars.
+     */
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
 

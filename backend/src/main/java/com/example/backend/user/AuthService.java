@@ -1,4 +1,3 @@
-
 package com.example.backend.user;
 
 import com.example.backend.user.dto.RegisterRequest;
@@ -9,14 +8,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 /**
- * Service-Klasse für die Registrierung neuer Benutzer.
- *
- * Übernimmt die Geschäftslogik des Registrierungsprozesses.
- * Prüft, ob die angegebene E-Mail-Adresse oder der Benutzername
- * bereits vergeben ist, und verhindert dadurch doppelte Accounts.
- * Verschlüsselt das Passwort mithilfe des PasswordEncoders,
- * bevor der User in der Datenbank gespeichert wird.
- * Gibt anschließend die Benutzerdaten als UserResponse zurück.
+ * Service für die Registrierung neuer Benutzer.
+ * Prüft die Verfügbarkeit von Benutzername und E-Mail und speichert den neuen Benutzer.
  */
 @Service
 public class AuthService {
@@ -24,6 +17,12 @@ public class AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
+    /**
+     * Erstellt den Service mit den benötigten Abhängigkeiten.
+     *
+     * @param userRepository Repository für den Datenbankzugriff
+     * @param passwordEncoder Zum Verschlüsseln der Passwörter
+     */
     public AuthService(
         UserRepository userRepository,
         PasswordEncoder passwordEncoder
@@ -32,6 +31,12 @@ public class AuthService {
         this.passwordEncoder = passwordEncoder;
     }
 
+    /**
+     * Registriert einen neuen Benutzer.
+     *
+     * @param request Registrierungsdaten des Benutzers
+     * @return Benutzerdaten des neu gespeicherten Benutzers
+     */
     public UserResponse register(RegisterRequest request) {
 
         if (userRepository.findByEmail(request.email()).isPresent()) {
@@ -52,7 +57,7 @@ public class AuthService {
         user.setUsername(request.username());
         user.setEmail(request.email());
 
-        // Niemals das Klartextpasswort speichern!
+        // Passwort vor dem Speichern verschlüsseln.
         user.setPassword(
             passwordEncoder.encode(request.password())
         );

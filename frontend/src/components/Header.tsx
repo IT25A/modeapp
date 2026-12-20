@@ -1,12 +1,24 @@
+/**
+ * Header-Komponente der Anwendung.
+ *
+ * Stellt die Navigation zu den verschiedenen Bereichen der Anwendung
+ * sowie Einstellungen für das Erscheinungsbild und die Abmeldung bereit.
+ * Unterstützt die Themes Hell, Dunkel und System.
+ */
+
 import { useEffect, useRef, useState } from "react";
 
 interface HeaderProps {
     onLogout: () => void;
 }
 
+/**
+ * Rendert den Navigationsbereich mit Einstellungen und Abmeldefunktion.
+ *
+ * @param onLogout Callback zum Abmelden des Benutzers
+ * @returns Header mit Navigation und Einstellungsmenü
+ */
 export default function Header({ onLogout }: HeaderProps) {
-
-    
     const [theme, setTheme] = useState(
         () => localStorage.getItem("theme") || "system"
     );
@@ -15,7 +27,7 @@ export default function Header({ onLogout }: HeaderProps) {
 
     const settingsRef = useRef<HTMLDivElement | null>(null);
 
-    // Theme anwenden und speichern
+    // Wendet das ausgewählte Theme an und speichert die Einstellung.
     useEffect(() => {
         const mediaQuery = window.matchMedia(
             "(prefers-color-scheme: dark)"
@@ -45,8 +57,7 @@ export default function Header({ onLogout }: HeaderProps) {
         };
     }, [theme]);
 
-
-    // Dropdown bei Klick außerhalb schließen
+    // Schließt das Einstellungsmenü bei Klick außerhalb oder Escape.
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
             if (
@@ -75,7 +86,6 @@ export default function Header({ onLogout }: HeaderProps) {
     return (
         <header>
             <nav className="navbar">
-
                 {/* Logo */}
                 <div className="navbar-logo">
                     Modeapp
@@ -120,7 +130,7 @@ export default function Header({ onLogout }: HeaderProps) {
 
                         <li>
                             <a href="#/freunde">
-                                Freunde 
+                                Freunde
                             </a>
                         </li>
 
@@ -134,7 +144,6 @@ export default function Header({ onLogout }: HeaderProps) {
 
                 {/* Einstellungen */}
                 <div className="settings-container" ref={settingsRef}>
-
                     {/* Zahnrad-Button */}
                     <button
                         type="button"
@@ -144,23 +153,19 @@ export default function Header({ onLogout }: HeaderProps) {
                         aria-expanded={settingsOpen}
                         title="Einstellungen"
                     >
-                       ⚙️ 
+                        ⚙️
                     </button>
 
-
-                    {/* Aufploppende Einstellungskarte */}
+                    {/* Einstellungsmenü */}
                     {settingsOpen && (
                         <div className="settings-card">
-
                             <div className="settings-card-header">
                                 <h3>Einstellungen</h3>
-
                             </div>
 
                             <div className="settings-divider"></div>
 
                             <div className="settings-section">
-
                                 <label htmlFor="theme-select">
                                     Theme
                                 </label>
@@ -185,8 +190,8 @@ export default function Header({ onLogout }: HeaderProps) {
                                         Dunkel
                                     </option>
                                 </select>
-
                             </div>
+
                             <div className="settings-divider"></div>
 
                             <div className="settings-section">
@@ -202,12 +207,9 @@ export default function Header({ onLogout }: HeaderProps) {
                                     Abmelden
                                 </button>
                             </div>
-
                         </div>
                     )}
-
                 </div>
-
             </nav>
         </header>
     );

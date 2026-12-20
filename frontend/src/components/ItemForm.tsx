@@ -1,5 +1,12 @@
+/**
+ * Formular zum Erstellen und Bearbeiten von Kleidungsstücken.
+ *
+ * Ermöglicht die Eingabe der Item-Daten sowie das Hinzufügen,
+ * Austauschen und Entfernen eines Bildes. Die eingegebenen Daten
+ * werden über den onSave-Callback an die übergeordnete Komponente übergeben.
+ */
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import type { FormEvent } from "react";
 import { getItemImage } from "../api/items";
 import type { Item } from "../types/Item";
@@ -21,8 +28,16 @@ interface ItemFormProps {
     initialImage?: string | null;
 }
 
-function ItemForm({ item, onSave, onCancel, initialImage }: ItemFormProps) {
-
+/**
+ * Rendert das Formular zum Erstellen oder Bearbeiten eines Items.
+ *
+ * @param item Optionales Item, dessen Daten bearbeitet werden
+ * @param onSave Callback zum Speichern der Item-Daten
+ * @param onCancel Callback zum Abbrechen der Eingabe
+ * @param initialImage Optionales Bild für die initiale Darstellung
+ * @returns Formular mit Eingabefeldern und Bildauswahl
+ */
+function ItemForm({ item, onSave, onCancel }: ItemFormProps) {
     const [name, setName] = useState(item?.name ?? "");
     const [color, setColor] = useState(item?.color ?? "");
     const [price, setPrice] = useState(
@@ -41,61 +56,62 @@ function ItemForm({ item, onSave, onCancel, initialImage }: ItemFormProps) {
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [image, setImage] = useState<File | null>(null);
-
     const [removeImage, setRemoveImage] = useState(false);
+    const requestIdRef = useRef(0);
 
     const [existingImage, setExistingImage] =
-    useState<string | null>(null);
+        useState<string | null>(null);
+    const objectUrlRef = useRef<string | null>(null);
 
     const availableSubCategories =
-    category in subCategoryOptions
-        ? subCategoryOptions[category as keyof typeof subCategoryOptions]
-        : [];
-    useEffect(() => {
+        category in subCategoryOptions
+            ? subCategoryOptions[category as keyof typeof subCategoryOptions]
+            : [];
 
-        let objectUrl: string | null = null;
-        let cancelled = false;
+    // Lädt das vorhandene Bild und gibt die erzeugte Objekt-URL beim Aufräumen frei.
+    // Lädt das vorhandene Bild und gibt die erzeugte Objekt-URL beim Aufräumen frei.
+    useEffect(() => {
+        const requestId = ++requestIdRef.current;
 
         async function loadExistingImage() {
-
             if (!item?.hasImage) {
                 setExistingImage(null);
                 return;
             }
 
             try {
-
                 const blob = await getItemImage(item.id);
 
-                if (cancelled) return;
+                if (requestIdRef.current !== requestId) return;
 
-                objectUrl = URL.createObjectURL(blob);
+                const objectUrl = URL.createObjectURL(blob);
+                objectUrlRef.current = objectUrl;
 
                 setExistingImage(objectUrl);
-
             } catch {
-
-                if (!cancelled) {
+                if (requestIdRef.current === requestId) {
                     setExistingImage(null);
                 }
-
             }
         }
 
         void loadExistingImage();
 
         return () => {
+            requestIdRef.current++;
 
-            cancelled = true;
-
-            if (objectUrl) {
-                URL.revokeObjectURL(objectUrl);
+            if (objectUrlRef.current) {
+                URL.revokeObjectURL(objectUrlRef.current);
+                objectUrlRef.current = null;
             }
-
         };
-
     }, [item?.id, item?.hasImage]);
 
+    /**
+     * Verarbeitet die Formularübermittlung und übergibt die Daten zum Speichern.
+     *
+     * @param e Submit-Ereignis des Formulars
+     */
     async function handleSubmit(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
 
@@ -112,7 +128,6 @@ function ItemForm({ item, onSave, onCancel, initialImage }: ItemFormProps) {
                 subCategory: subCategory || null,
                 season: season || null,
                 occasion: occasion || null,
-
                 image,
                 removeImage
             });
@@ -129,7 +144,6 @@ function ItemForm({ item, onSave, onCancel, initialImage }: ItemFormProps) {
 
     return (
         <form className="item-form" onSubmit={handleSubmit}>
-
             <h2>{item ? "Item bearbeiten" : "Neues Item hinzufügen"}</h2>
 
             <label>
@@ -172,7 +186,6 @@ function ItemForm({ item, onSave, onCancel, initialImage }: ItemFormProps) {
                 <select
                     value={category}
                     onChange={e => setCategory(e.target.value)}
-                    
                 >
                     <option value="">Kategorie auswählen</option>
                     {categoryOptions.map(option => (
@@ -201,11 +214,10 @@ function ItemForm({ item, onSave, onCancel, initialImage }: ItemFormProps) {
             </label>
 
             <label>
-                Jahreszeit 
+                Jahreszeit
                 <select
                     value={season}
                     onChange={e => setSeason(e.target.value)}
-                    
                 >
                     <option value="">Jahreszeit auswählen</option>
                     {seasonOptions.map(option => (
@@ -217,7 +229,7 @@ function ItemForm({ item, onSave, onCancel, initialImage }: ItemFormProps) {
             </label>
 
             <label>
-                Anlass 
+                Anlass
                 <select
                     value={occasion}
                     onChange={e => setOccasion(e.target.value)}
@@ -241,13 +253,15 @@ function ItemForm({ item, onSave, onCancel, initialImage }: ItemFormProps) {
             </label>
 
             <ItemImagePicker
+                key={existingImage ?? "no-image"}
                 initialImage={existingImage}
                 onImageChange={(file, shouldRemove) => {
-
                     setImage(file);
+                    setRemoveImage(shouldRemove === true);
 
-                    setRemoveImage(shouldRemove ?? false);
-
+                    if (shouldRemove) {
+                        setExistingImage(null);
+                    }
                 }}
             />
 
@@ -270,7 +284,6 @@ function ItemForm({ item, onSave, onCancel, initialImage }: ItemFormProps) {
                     Abbrechen
                 </button>
             </div>
-
         </form>
     );
 }

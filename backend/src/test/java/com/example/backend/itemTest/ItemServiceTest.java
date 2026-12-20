@@ -1,4 +1,3 @@
-
 package com.example.backend.itemTest;
 
 import com.example.backend.item.*;
@@ -22,13 +21,16 @@ import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+/**
+ * Testet die Geschäftslogik des ItemService, einschließlich CRUD-Operationen,
+ * Bildverwaltung, Zugriffsrechten sowie Filterung und Sortierung.
+ */
 @ExtendWith(MockitoExtension.class)
 class ItemServiceTest {
 
@@ -59,6 +61,7 @@ class ItemServiceTest {
     // HILFSMETHODEN
     // ==========================================
 
+    /** Erstellt einen Testbenutzer mit vorgegebener ID und E-Mail. */
     private User createTestUser(Long id, String email) {
         User user = new User();
 
@@ -69,6 +72,7 @@ class ItemServiceTest {
         return user;
     }
 
+    /** Erstellt ein Test-Item mit Beispieldaten und zugehörigem Besitzer. */
     private Item createTestItem(Long id, User owner) {
         Item item = new Item();
 
@@ -84,6 +88,7 @@ class ItemServiceTest {
         return item;
     }
 
+    /** Erstellt ein Test-Item mit einem hinterlegten JPEG-Bild. */
     private Item createTestItemWithImage(Long id, User owner) {
         Item item = createTestItem(id, owner);
 
@@ -93,6 +98,7 @@ class ItemServiceTest {
         return item;
     }
 
+    /** Erstellt eine Beispielanfrage zum Erstellen oder Bearbeiten eines Items. */
     private ItemRequest createTestRequest() {
         return new ItemRequest(
             "Schwarze Hose",
@@ -106,6 +112,7 @@ class ItemServiceTest {
         );
     }
 
+    /** Erstellt eine Multipart-Datei für Bild-Uploads. */
     private MockMultipartFile createTestImageFile() {
         return new MockMultipartFile(
             "image",
@@ -115,6 +122,7 @@ class ItemServiceTest {
         );
     }
 
+    /** Prüft die erwarteten Eigenschaften einer ItemResponse ohne Bild. */
     private void assertItemResponse(ItemResponse response) {
         assertEquals(10L, response.id());
         assertEquals("Weiße Bluse", response.name());
@@ -127,7 +135,6 @@ class ItemServiceTest {
         assertFalse(response.borrowed());
         assertEquals(1L, response.ownerId());
 
-        // Standard-Testitem besitzt kein Bild
         assertFalse(response.hasImage());
         assertNull(response.imageUrl());
     }
@@ -136,6 +143,7 @@ class ItemServiceTest {
     // CREATE – ITEM ERSTELLEN
     // ==========================================
 
+    /** Prüft das Erstellen eines Items ohne Bild. */
     @Test
     void shouldCreateItemWithoutImage() {
 
@@ -173,6 +181,7 @@ class ItemServiceTest {
             .setImage(any(Item.class), any());
     }
 
+    /** Prüft das Erstellen eines Items mit Bild. */
     @Test
     void shouldCreateItemWithImage() {
 
@@ -219,6 +228,7 @@ class ItemServiceTest {
         verify(itemRepository).save(any(Item.class));
     }
 
+    /** Prüft, dass ein Item nicht erstellt werden kann, wenn der Benutzer fehlt. */
     @Test
     void shouldRejectCreateWhenUserDoesNotExist() {
 
@@ -246,6 +256,7 @@ class ItemServiceTest {
     // UPDATE – ITEM BEARBEITEN
     // ==========================================
 
+    /** Prüft das erfolgreiche Bearbeiten eines eigenen Items. */
     @Test
     void shouldUpdateItem() {
 
@@ -279,6 +290,7 @@ class ItemServiceTest {
             .setImage(any(Item.class), any());
     }
 
+    /** Prüft, dass ein vorhandenes Bild durch einen neuen Upload ersetzt wird. */
     @Test
     void shouldReplaceExistingImageWhenNewImageIsUploaded() {
 
@@ -319,6 +331,7 @@ class ItemServiceTest {
         verify(itemRepository).save(item);
     }
 
+    /** Prüft, dass das vorhandene Bild erhalten bleibt, wenn kein neues hochgeladen wird. */
     @Test
     void shouldKeepExistingImageWhenNoNewImageIsUploaded() {
 
@@ -350,6 +363,7 @@ class ItemServiceTest {
         verify(itemRepository).save(item);
     }
 
+    /** Prüft, dass ein nicht vorhandenes Item nicht bearbeitet werden kann. */
     @Test
     void shouldRejectUpdateWhenItemDoesNotExist() {
 
@@ -373,6 +387,7 @@ class ItemServiceTest {
         verify(itemRepository, never()).save(any());
     }
 
+    /** Prüft, dass ein Item nicht von einem anderen Benutzer bearbeitet werden kann. */
     @Test
     void shouldRejectUpdateByAnotherUser() {
 
@@ -403,6 +418,7 @@ class ItemServiceTest {
     // IMAGE – BILD ABRUFEN
     // ==========================================
 
+    /** Prüft den Abruf des eigenen Item-Bildes. */
     @Test
     void shouldReturnOwnItemImage() {
 
@@ -422,6 +438,7 @@ class ItemServiceTest {
         verifyNoInteractions(friendshipService);
     }
 
+    /** Prüft, dass Freunde auf die Bilder der Items zugreifen können. */
     @Test
     void shouldReturnImageOfFriend() {
 
@@ -447,6 +464,7 @@ class ItemServiceTest {
         verify(friendshipService).areFriends(currentUser, friend);
     }
 
+    /** Prüft, dass Nicht-Freunde keinen Zugriff auf die Bilder anderer Benutzer haben. */
     @Test
     void shouldRejectImageAccessByNonFriend() {
 
@@ -475,6 +493,7 @@ class ItemServiceTest {
         );
     }
 
+    /** Prüft, dass der Bildabruf bei einem nicht vorhandenen Item fehlschlägt. */
     @Test
     void shouldRejectImageAccessWhenItemDoesNotExist() {
 
@@ -492,6 +511,7 @@ class ItemServiceTest {
         );
     }
 
+    /** Prüft, dass der Bildabruf fehlschlägt, wenn das Item kein Bild besitzt. */
     @Test
     void shouldRejectImageAccessWhenItemHasNoImage() {
 
@@ -516,6 +536,7 @@ class ItemServiceTest {
     // IMAGE – BILD BEIM UPDATE ENTFERNEN
     // ==========================================
 
+    /** Prüft, dass ein vorhandenes Bild bei gesetztem removeImage-Flag entfernt wird. */
     @Test
     void shouldRemoveExistingImageWhenRemoveImageIsTrue() {
 
@@ -546,6 +567,7 @@ class ItemServiceTest {
         verify(itemRepository).save(item);
     }
 
+    /** Prüft, dass das Bild bei nicht gesetztem removeImage-Flag erhalten bleibt. */
     @Test
     void shouldNotRemoveImageWhenRemoveImageIsFalse() {
 
@@ -568,6 +590,7 @@ class ItemServiceTest {
         verify(itemRepository).save(item);
     }
 
+    /** Prüft, dass ein neuer Bild-Upload Vorrang vor dem removeImage-Flag hat. */
     @Test
     void shouldPreferNewImageOverRemoveImageFlag() {
 
@@ -598,6 +621,7 @@ class ItemServiceTest {
     // DELETE – ITEM LÖSCHEN
     // ==========================================
 
+    /** Prüft das erfolgreiche Löschen eines eigenen Items. */
     @Test
     void shouldDeleteItem() {
 
@@ -613,6 +637,7 @@ class ItemServiceTest {
         verify(itemRepository).delete(item);
     }
 
+    /** Prüft, dass ein nicht vorhandenes Item nicht gelöscht werden kann. */
     @Test
     void shouldRejectDeleteWhenItemDoesNotExist() {
 
@@ -632,6 +657,7 @@ class ItemServiceTest {
         verify(itemRepository, never()).delete(any(Item.class));
     }
 
+    /** Prüft, dass ein Item nicht von einem anderen Benutzer gelöscht werden kann. */
     @Test
     void shouldRejectDeleteByAnotherUser() {
 
@@ -658,6 +684,7 @@ class ItemServiceTest {
     // READ – ALLE EIGENEN ITEMS
     // ==========================================
 
+    /** Prüft den Abruf aller Items eines Benutzers. */
     @Test
     void shouldReturnItemsByUser() {
 
@@ -686,6 +713,7 @@ class ItemServiceTest {
         verify(itemRepository).findByOwnerId(1L);
     }
 
+    /** Prüft, dass bei Items mit Bildern die Bildinformationen in der Response enthalten sind. */
     @Test
     void shouldReturnImageInformationForItemsWithImages() {
 
@@ -710,6 +738,7 @@ class ItemServiceTest {
         );
     }
 
+    /** Prüft, dass der Abruf der Items bei einem unbekannten Benutzer fehlschlägt. */
     @Test
     void shouldRejectGetItemsWhenUserDoesNotExist() {
 
@@ -733,6 +762,7 @@ class ItemServiceTest {
     // READ – EINZELNES ITEM
     // ==========================================
 
+    /** Prüft den erfolgreichen Abruf eines eigenen Items anhand seiner ID. */
     @Test
     void shouldReturnItemById() {
 
@@ -750,6 +780,7 @@ class ItemServiceTest {
         verify(itemRepository).findById(10L);
     }
 
+    /** Prüft, dass ein nicht vorhandenes Item nicht abgerufen werden kann. */
     @Test
     void shouldRejectGetItemWhenItemDoesNotExist() {
 
@@ -767,6 +798,7 @@ class ItemServiceTest {
         );
     }
 
+    /** Prüft, dass Benutzer keine einzelnen Items anderer Benutzer abrufen können. */
     @Test
     void shouldRejectGetItemByAnotherUser() {
 
@@ -791,6 +823,7 @@ class ItemServiceTest {
     // FILTER UND SORTIERUNG
     // ==========================================
 
+    /** Prüft die Filterung und Sortierung der Items anhand der angegebenen Kriterien. */
     @Test
     void shouldReturnFilteredAndSortedItems() {
 
@@ -838,6 +871,7 @@ class ItemServiceTest {
         );
     }
 
+    /** Prüft, dass ein ungültiges Sortierfeld abgelehnt wird. */
     @Test
     void shouldRejectInvalidSortField() {
 
@@ -870,6 +904,7 @@ class ItemServiceTest {
         );
     }
 
+    /** Prüft, dass eine ungültige Sortierrichtung abgelehnt wird. */
     @Test
     void shouldRejectInvalidSortDirection() {
 
@@ -902,6 +937,7 @@ class ItemServiceTest {
         );
     }
 
+    /** Prüft, dass die Filterung bei einem unbekannten Benutzer abgelehnt wird. */
     @Test
     void shouldRejectFilterWhenUserDoesNotExist() {
 

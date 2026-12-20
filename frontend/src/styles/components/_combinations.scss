@@ -1,9 +1,10 @@
-
+/* Gesamtlayout der Seite zum Erstellen einer neuen Kombination. */
 .create-combination-page {
   display: flex;
   flex-direction: column;
   gap: 28px;
 
+  /* Vertikale Anordnung der Formularbereiche. */
   > form {
     display: flex;
     flex-direction: column;
@@ -11,10 +12,9 @@
   }
 }
 
-// Einzelne Bereiche
+/* Grundgestaltung der einzelnen Bereiche des Formulars. */
 .combination-section {
   padding: 24px;
-
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 14px;
@@ -25,6 +25,7 @@
   }
 }
 
+/* Kopfbereich der Formularabschnitte mit Titel und Zusatzinformationen. */
 .combination-section-header {
   display: flex;
   align-items: center;
@@ -39,6 +40,7 @@
   }
 }
 
+/* Hervorgehobene Anzeige der aktuell ausgewählten Elemente. */
 .selection-count {
   padding: 6px 12px;
   border-radius: 20px;
@@ -49,7 +51,7 @@
   white-space: nowrap;
 }
 
-// Angaben zur Kombination
+/* Eingabefelder für die allgemeinen Angaben zur Kombination. */
 .combination-details {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -63,6 +65,7 @@
     font-weight: 500;
   }
 
+  /* Einheitliche Gestaltung der Eingabe- und Auswahlfelder. */
   input,
   select,
   textarea {
@@ -79,17 +82,19 @@
     }
   }
 
+  /* Mehrzeiliges Beschreibungsfeld. */
   textarea {
     min-height: 90px;
     resize: vertical;
   }
 
+  /* Das zweite Formularfeld erstreckt sich über beide Spalten. */
   label:nth-child(2) {
     grid-column: 1 / -1;
   }
 }
 
-// Filter
+/* Anordnung und Gestaltung der Filter für die Kleidungsstücke. */
 .combination-filters {
   display: flex;
   align-items: flex-end;
@@ -105,6 +110,7 @@
     font-weight: 500;
   }
 
+  /* Auswahlfelder innerhalb der Filter. */
   select {
     width: 100%;
     padding: 10px 12px;
@@ -114,35 +120,36 @@
     color: var(--color-text);
   }
 
+  /* Zurücksetzen-Button mit sekundärer Gestaltung. */
   .filter-reset {
     background: var(--color-surface-secondary);
     color: var(--color-text);
   }
 }
 
+/* Anzeige der Anzahl beziehungsweise Ergebnisse der Filterung. */
 .combination-results {
   margin: 20px 0;
   color: var(--color-text-muted);
   font-size: 0.85rem;
 }
 
-// Kleidungsstücke
+/* Rasteranordnung der verfügbaren Kleidungsstücke. */
 .combination-item-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
 }
 
+/* Einzelne auswählbare Kleidungsstücke mit Hover- und Auswahlzustand. */
 .combination-item {
   display: flex;
   align-items: flex-start;
   gap: 12px;
   padding: 16px;
-
   border: 1px solid var(--color-border);
   border-radius: 12px;
   background: var(--color-surface);
-
   cursor: pointer;
   transition: 0.2s ease;
 
@@ -151,12 +158,14 @@
     box-shadow: 0 3px 12px var(--color-shadow);
   }
 
+  /* Hebt ausgewählte Kleidungsstücke optisch hervor. */
   &.selected {
     border: 2px solid var(--color-primary);
     background: var(--color-primary-soft);
     padding: 15px;
   }
 
+  /* Gestaltung der Auswahl-Checkbox. */
   input {
     width: 17px;
     height: 17px;
@@ -166,6 +175,7 @@
   }
 }
 
+/* Textinformationen eines auswählbaren Kleidungsstücks. */
 .combination-item-content {
   min-width: 0;
 
@@ -183,19 +193,19 @@
   }
 }
 
-// Auswahl
+/* Vertikale Anordnung der bereits ausgewählten Kleidungsstücke. */
 .selected-items {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
+/* Darstellung eines ausgewählten Elements mit Entfernen-Button. */
 .selected-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 12px 14px;
-
   border: 1px solid var(--color-border);
   border-radius: 9px;
 
@@ -214,6 +224,7 @@
     font-size: 0.8rem;
   }
 
+  /* Entfernen-Button für ein ausgewähltes Kleidungsstück. */
   .remove-item {
     padding: 4px 10px;
     background: transparent;
@@ -227,11 +238,13 @@
   }
 }
 
+/* Hinweistext, wenn noch keine Elemente ausgewählt wurden. */
 .selection-empty {
   color: var(--color-text-muted);
   font-size: 0.875rem;
 }
 
+/* Aktionsbereich am Ende des Formulars. */
 .combination-actions {
   display: flex;
   justify-content: flex-end;
@@ -240,13 +253,14 @@
   border-top: 1px solid var(--color-border);
 }
 
-// Responsive
+/* Anpassung des Kleidungsstück-Rasters für mittlere Bildschirmgrößen. */
 @media (max-width: 900px) {
   .combination-item-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
+/* Anpassung der Formularbereiche und Raster für kleine Bildschirme. */
 @media (max-width: 600px) {
   .combination-section {
     padding: 18px;

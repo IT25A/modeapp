@@ -1,14 +1,20 @@
+/*
+ * Styles für die Anmelde- und Registrierungsseite
+ * einschließlich Tabs und Formularfeldern.
+ */
 
+/* Zentrierter Formularbereich mit Hintergrund und abgerundeten Ecken. */
 .auth-page {
   width: min(100% - 32px, 460px);
   margin: auto;
+  margin-block: auto;
   padding: 40px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 18px;
   box-shadow: 0 12px 40px var(--color-shadow);
-  margin-block: auto;
 
+  /* Zentrierte Hauptüberschrift mit hervorgehobener Textfarbe. */
   h1 {
     margin-bottom: 32px;
     text-align: center;
@@ -16,6 +22,7 @@
   }
 }
 
+/* Umschaltbereich zwischen Anmeldung und Registrierung. */
 .auth-tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -25,6 +32,7 @@
   background: var(--color-surface-secondary);
   border-radius: 10px;
 
+  /* Grundgestaltung und Hover-Effekt der Tab-Buttons. */
   button {
     background: transparent;
     color: var(--color-text-muted);
@@ -37,11 +45,13 @@
   }
 }
 
+/* Vertikale Anordnung der Formularfelder und Aktionen. */
 .auth-form {
   display: flex;
   flex-direction: column;
   gap: 20px;
 
+  /* Beschriftungen der einzelnen Formularfelder. */
   label {
     display: flex;
     flex-direction: column;
@@ -51,6 +61,7 @@
     font-weight: 500;
   }
 
+  /* Eingabefelder mit Hervorhebung beim Fokussieren. */
   input {
     width: 100%;
     padding: 12px 14px;
@@ -66,14 +77,15 @@
     }
   }
 
+  /* Vollbreiter Absende-Button am Ende des Formulars. */
   button[type="submit"] {
     width: 100%;
     margin-top: 8px;
     padding: 13px;
   }
 
+  /* Entfernt zusätzliche Abstände bei Fehlermeldungen. */
   .error-message {
     margin: 0;
   }
-  
 }

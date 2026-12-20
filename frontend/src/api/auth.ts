@@ -2,16 +2,12 @@
  * Modul zur Verwaltung der Benutzerauthentifizierung im Frontend.
  *
  * Übernimmt die Anmeldung am Backend mithilfe von HTTP Basic
- * Authentication. Erstellt den Authorization-Header aus E-Mail-Adresse
- * und Passwort und überprüft die Zugangsdaten über eine geschützte
- * Backend-Anfrage.
- *
- * Speichert den Authorization-Header nach erfolgreicher Anmeldung
- * im Arbeitsspeicher und stellt ihn für weitere geschützte
+ * Authentication und stellt den Authorization-Header für geschützte
  * Backend-Anfragen bereit.
- * Bietet außerdem Funktionen zum Abmelden, zum Abrufen der
- * Authentifizierungsinformationen und zum Überprüfen des
- * aktuellen Anmeldestatus.
+ *
+ * Speichert die Zugangsdaten nach erfolgreicher Anmeldung im
+ * localStorage und bietet Funktionen zum Abmelden sowie zum Abrufen
+ * und Überprüfen des aktuellen Authentifizierungsstatus.
  */
 
 const AUTH_STORAGE_KEY = "modeapp_auth";
@@ -19,6 +15,13 @@ const AUTH_STORAGE_KEY = "modeapp_auth";
 let authorizationHeader: string | null =
     localStorage.getItem(AUTH_STORAGE_KEY);
 
+/**
+ * Erstellt den Authorization-Header für HTTP Basic Authentication.
+ *
+ * @param email E-Mail-Adresse des Benutzers
+ * @param password Passwort des Benutzers
+ * @returns Kodierter Authorization-Header
+ */
 function createAuthorizationHeader(
     email: string,
     password: string
@@ -34,6 +37,14 @@ function createAuthorizationHeader(
     return `Basic ${btoa(binary)}`;
 }
 
+/**
+ * Meldet einen Benutzer beim Backend an und speichert den
+ * Authorization-Header bei erfolgreicher Authentifizierung.
+ *
+ * @param email E-Mail-Adresse des Benutzers
+ * @param password Passwort des Benutzers
+ * @throws Error bei ungültigen Zugangsdaten oder fehlgeschlagener Anmeldung
+ */
 export async function login(
     email: string,
     password: string
@@ -61,11 +72,20 @@ export async function login(
     localStorage.setItem(AUTH_STORAGE_KEY, header);
 }
 
+/**
+ * Meldet den Benutzer ab und entfernt die gespeicherten Zugangsdaten.
+ */
 export function clearCredentials(): void {
     authorizationHeader = null;
     localStorage.removeItem(AUTH_STORAGE_KEY);
 }
 
+/**
+ * Gibt den Authorization-Header für geschützte Backend-Anfragen zurück.
+ *
+ * @returns HTTP-Header mit den Authentifizierungsinformationen
+ * @throws Error, wenn kein Benutzer angemeldet ist
+ */
 export function getAuthHeaders(): HeadersInit {
     if (!authorizationHeader) {
         throw new Error("Du bist nicht angemeldet.");
@@ -76,6 +96,11 @@ export function getAuthHeaders(): HeadersInit {
     };
 }
 
+/**
+ * Überprüft, ob aktuell ein Benutzer angemeldet ist.
+ *
+ * @returns true, wenn ein Authorization-Header vorhanden ist
+ */
 export function isAuthenticated(): boolean {
     return authorizationHeader !== null;
 }

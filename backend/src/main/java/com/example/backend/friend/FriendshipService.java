@@ -10,6 +10,11 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * Service für die Verwaltung von Freundschaftsanfragen und Freundschaften.
+ * Übernimmt die Geschäftslogik und nutzt das FriendshipRepository sowie
+ * das UserRepository für den Datenzugriff.
+ */
 @Service
 public class FriendshipService {
 
@@ -23,12 +28,19 @@ public class FriendshipService {
         this.userRepository = userRepository;
     }
 
+    /** Sucht einen Benutzer anhand seiner E-Mail-Adresse. */
     private User getUserByEmail(String email) {
         return userRepository.findByEmail(email)
             .orElseThrow(() ->
                 new RuntimeException("User not found")
             );
     }
+
+    /**
+     * Erstellt eine neue Freundschaftsanfrage.
+     * Prüft, ob der Empfänger existiert und noch keine entsprechende
+     * Freundschaft oder offene Anfrage besteht.
+     */
     @Transactional
     public FriendshipResponse sendRequest(
             String currentEmail,
@@ -73,6 +85,11 @@ public class FriendshipService {
 
         return toResponse(friendshipRepository.save(friendship));
     }
+
+    /**
+     * Nimmt eine empfangene Freundschaftsanfrage an.
+     * Setzt den Status auf ACCEPTED und speichert den Antwortzeitpunkt.
+     */
     @Transactional
     public FriendshipResponse acceptRequest(
             String currentEmail,
@@ -99,6 +116,11 @@ public class FriendshipService {
 
         return toResponse(friendship);
     }
+
+    /**
+     * Lehnt eine empfangene Freundschaftsanfrage ab.
+     * Setzt den Status auf REJECTED und speichert den Antwortzeitpunkt.
+     */
     @Transactional
     public FriendshipResponse rejectRequest(
             String currentEmail,
@@ -125,6 +147,8 @@ public class FriendshipService {
 
         return toResponse(friendship);
     }
+
+    /** Gibt alle offenen Freundschaftsanfragen des angemeldeten Benutzers zurück. */
     @Transactional(readOnly = true)
     public List<FriendshipResponse> getReceivedRequests(
             String currentEmail) {
@@ -140,6 +164,8 @@ public class FriendshipService {
             .map(this::toResponse)
             .toList();
     }
+
+    /** Gibt alle offenen Freundschaftsanfragen zurück, die der Benutzer gesendet hat. */
     @Transactional(readOnly = true)
     public List<FriendshipResponse> getSentRequests(
             String currentEmail) {
@@ -155,6 +181,11 @@ public class FriendshipService {
             .map(this::toResponse)
             .toList();
     }
+
+    /**
+     * Gibt alle Freunde eines Benutzers zurück.
+     * Ermittelt jeweils den anderen Benutzer der akzeptierten Freundschaft.
+     */
     @Transactional(readOnly = true)
     public List<FriendUserResponse> getFriends(String currentEmail) {
 
@@ -176,6 +207,8 @@ public class FriendshipService {
             })
             .toList();
     }
+
+    /** Prüft, ob zwischen zwei Benutzern eine akzeptierte Freundschaft besteht. */
     @Transactional(readOnly = true)
     public boolean areFriends(User user1, User user2) {
 
@@ -185,6 +218,11 @@ public class FriendshipService {
             FriendshipStatus.ACCEPTED
         ).isPresent();
     }
+
+    /**
+     * Wandelt eine Friendship-Entity in eine FriendshipResponse um.
+     * Gibt die relevanten Informationen beider Benutzer und den Status zurück.
+     */
     private FriendshipResponse toResponse(Friendship friendship) {
 
         return new FriendshipResponse(
@@ -204,6 +242,12 @@ public class FriendshipService {
             friendship.getCreatedAt()
         );
     }
+
+    /**
+     * Entfernt eine bestehende Freundschaft.
+     * Prüft zuvor, ob der angemeldete Benutzer beteiligt ist und
+     * die Freundschaft den Status ACCEPTED hat.
+     */
     @Transactional
     public void removeFriendship(
             String currentEmail,
@@ -239,6 +283,8 @@ public class FriendshipService {
 
         friendshipRepository.delete(friendship);
     }
+
+    /** Gibt alle akzeptierten Freundschaften des angemeldeten Benutzers zurück. */
     @Transactional(readOnly = true)
     public List<FriendshipResponse> getFriendships(
             String currentEmail) {

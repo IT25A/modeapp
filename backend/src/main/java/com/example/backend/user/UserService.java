@@ -10,15 +10,31 @@ import com.example.backend.friend.dto.FriendUserResponse;
 
 import java.util.List;
 
+/**
+ * Service für die Benutzerverwaltung.
+ * Übernimmt das Abrufen von Benutzerdaten und die Suche nach anderen Benutzern.
+ */
 @Service
 public class UserService {
 
     private final UserRepository userRepository;
 
+    /**
+     * Erstellt den Service mit dem benötigten Repository.
+     *
+     * @param userRepository Repository für den Datenbankzugriff
+     */
     public UserService(UserRepository userRepository) {
         this.userRepository = userRepository;
     }
 
+    /**
+     * Ruft einen Benutzer anhand seiner E-Mail-Adresse ab.
+     *
+     * @param email E-Mail-Adresse des Benutzers
+     * @return Profildaten des Benutzers
+     * @throws ResponseStatusException wenn kein Benutzer gefunden wurde
+     */
     @Transactional(readOnly = true)
     public UserResponse getUserByEmail(String email) {
 
@@ -33,6 +49,14 @@ public class UserService {
         );
     }
 
+    /**
+     * Sucht nach anderen Benutzern anhand ihres Benutzernamens.
+     *
+     * @param currentEmail E-Mail-Adresse des angemeldeten Benutzers
+     * @param username Gesuchter Benutzername oder Teil davon
+     * @return Liste der gefundenen Benutzer ohne den angemeldeten Benutzer
+     * @throws ResponseStatusException wenn der angemeldete Benutzer nicht gefunden wurde
+     */
     @Transactional(readOnly = true)
     public List<FriendUserResponse> searchUsers(
             String currentEmail,

@@ -1,4 +1,7 @@
-
+/**
+ * Stellt die Sortieroptionen für die Artikelliste bereit.
+ * Ermöglicht die Auswahl eines Sortierkriteriums und der Sortierrichtung.
+ */
 import type {
     SortCriterion,
     SortDirection
@@ -11,16 +14,17 @@ interface ItemSortProps {
     onDirectionChange: (value: SortDirection) => void;
 }
 
+/**
+ * Zeigt die Sortieroptionen an und meldet Änderungen an die übergeordnete Komponente.
+ */
 function ItemSort({
     sortCriterion,
     sortDirection,
     onCriterionChange,
     onDirectionChange
 }: ItemSortProps) {
-
     return (
         <div className="sort-controls">
-
             <label htmlFor="sort-criterion">
                 Sortieren nach
             </label>
@@ -57,7 +61,6 @@ function ItemSort({
                 <option value="asc">Aufsteigend ↑</option>
                 <option value="desc">Absteigend ↓</option>
             </select>
-
         </div>
     );
 }

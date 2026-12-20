@@ -1,3 +1,4 @@
+/* Navigation zur seitenweisen Anzeige der Kleidungsstücke. */
 .item-pagination {
     display: flex;
     justify-content: center;
@@ -6,25 +7,29 @@
     margin: 40px 0;
 }
 
+/* Buttons zum Wechseln zwischen den Seiten. */
 .item-pagination button {
     padding: 10px 20px;
     border: 1px solid var(--color-border);
     border-radius: 8px;
     background: var(--color-surface);
+    color: var(--color-text);
     cursor: pointer;
     transition: background 0.2s ease;
-    color: var(--color-text);
 }
 
+/* Hintergrundänderung beim Überfahren aktiver Buttons. */
 .item-pagination button:hover:not(:disabled) {
     background: var(--color-surface-secondary);
 }
 
+/* Darstellung deaktivierter Navigationsbuttons. */
 .item-pagination button:disabled {
     opacity: 0.4;
     cursor: not-allowed;
 }
 
+/* Anzeige der aktuellen Seitenzahl. */
 .item-pagination span {
     font-size: 14px;
 }

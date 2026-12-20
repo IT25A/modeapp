@@ -1,3 +1,7 @@
+/**
+ * Beschreibt ein Kleidungsstück mit seinen Eigenschaften,
+ * Kategorien, Ausleihinformationen und Bilddaten.
+ */
 export interface Item {
     id: number;
     name: string;
@@ -11,7 +15,6 @@ export interface Item {
     borrowed: boolean;
     borrowedUntil: string | null;
     ownerId: number;
-
     hasImage: boolean;
     imageUrl: string | null;
 }

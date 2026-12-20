@@ -1,3 +1,11 @@
+/**
+ * Modul zur Verwaltung von Ausleihen und Ausleihanfragen.
+ *
+ * Stellt Funktionen zum Laden, Erstellen, Annehmen, Ablehnen,
+ * Stornieren und Zurückgeben von Ausleihen bereit. Die Kommunikation
+ * mit dem Backend erfolgt über die Loans-API.
+ */
+
 import { getAuthHeaders } from "./auth";
 
 const API_URL = "/api/loans";
@@ -24,9 +32,12 @@ export interface LoanRequest {
     returnedAt: string | null;
 }
 
-// Eingehende Ausleihanfragen
+/**
+ * Lädt alle eingehenden Ausleihanfragen des angemeldeten Benutzers.
+ *
+ * @returns Liste der eingegangenen Ausleihanfragen
+ */
 export async function getReceivedLoans(): Promise<LoanRequest[]> {
-
     const response = await fetch(`${API_URL}/received`, {
         headers: getAuthHeaders()
     });
@@ -38,9 +49,12 @@ export async function getReceivedLoans(): Promise<LoanRequest[]> {
     return response.json();
 }
 
-// Eigene Ausleihanfragen
+/**
+ * Lädt alle vom angemeldeten Benutzer gestellten Ausleihanfragen.
+ *
+ * @returns Liste der eigenen Ausleihanfragen
+ */
 export async function getSentLoans(): Promise<LoanRequest[]> {
-
     const response = await fetch(`${API_URL}/sent`, {
         headers: getAuthHeaders()
     });
@@ -52,12 +66,17 @@ export async function getSentLoans(): Promise<LoanRequest[]> {
     return response.json();
 }
 
-// Ausleihe anfragen
+/**
+ * Erstellt eine neue Ausleihanfrage für ein Item.
+ *
+ * @param itemId ID des auszuleihenden Items
+ * @param requestedUntil Gewünschtes Rückgabedatum
+ * @returns Erstellte Ausleihanfrage
+ */
 export async function createLoanRequest(
     itemId: number,
     requestedUntil: string
 ): Promise<LoanRequest> {
-
     const response = await fetch(API_URL, {
         method: "POST",
         headers: {
@@ -77,11 +96,15 @@ export async function createLoanRequest(
     return response.json();
 }
 
-// Ausleihe annehmen
+/**
+ * Nimmt eine eingehende Ausleihanfrage an.
+ *
+ * @param id ID der Ausleihanfrage
+ * @returns Aktualisierte Ausleihanfrage
+ */
 export async function acceptLoan(
     id: number
 ): Promise<LoanRequest> {
-
     const response = await fetch(`${API_URL}/${id}/accept`, {
         method: "PATCH",
         headers: getAuthHeaders()
@@ -94,11 +117,15 @@ export async function acceptLoan(
     return response.json();
 }
 
-// Ausleihe ablehnen
+/**
+ * Lehnt eine eingehende Ausleihanfrage ab.
+ *
+ * @param id ID der Ausleihanfrage
+ * @returns Aktualisierte Ausleihanfrage
+ */
 export async function rejectLoan(
     id: number
 ): Promise<LoanRequest> {
-
     const response = await fetch(`${API_URL}/${id}/reject`, {
         method: "PATCH",
         headers: getAuthHeaders()
@@ -111,11 +138,15 @@ export async function rejectLoan(
     return response.json();
 }
 
-// Rückgabe bestätigen
+/**
+ * Bestätigt die Rückgabe eines ausgeliehenen Items.
+ *
+ * @param id ID der Ausleihe
+ * @returns Aktualisierte Ausleihe
+ */
 export async function returnLoan(
     id: number
 ): Promise<LoanRequest> {
-
     const response = await fetch(`${API_URL}/${id}/return`, {
         method: "PATCH",
         headers: getAuthHeaders()
@@ -128,11 +159,15 @@ export async function returnLoan(
     return response.json();
 }
 
-// Eigene Anfrage stornieren
+/**
+ * Storniert eine eigene Ausleihanfrage.
+ *
+ * @param id ID der Ausleihanfrage
+ * @returns Aktualisierte Ausleihanfrage
+ */
 export async function cancelLoan(
     id: number
 ): Promise<LoanRequest> {
-
     const response = await fetch(`${API_URL}/${id}/cancel`, {
         method: "PATCH",
         headers: getAuthHeaders()
