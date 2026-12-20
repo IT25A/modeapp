@@ -425,11 +425,6 @@ public class DataInitializer implements CommandLineRunner {
         testUser.setPassword(passwordEncoder.encode(testPassword));
         userRepository.save(testUser);
 
-        /** Keine Duplikate bei erneutem Start
-        if (!itemRepository.findByOwnerId(anna.getId()).isEmpty()) {
-            System.out.println("Testdaten existieren bereits.");
-            return;
-        }*/
 
         List<SeedItem> items = List.of(
 
@@ -560,18 +555,6 @@ public class DataInitializer implements CommandLineRunner {
             s("Festliche Bluse", "Weiß", "59.99", Category.TOP, SubCategory.BLOUSE, Season.MODERATE, Occasion.FORMAL, false)
         );
 
-        /**int index = 0;
-
-        for (SeedItem data : items) {
-            Item item = new Item();
-
-         */
-        /**
-         *  Jedes Test-Item wird einzeln auf Duplikate geprüft
-         *  Die bisherige Prüfung hat das Anlegen neuer Items verhindert,
-         *  sobald der User bereits Kleidungsstücke besaß
-         *
-         */
         int index = 0;
 
         for (SeedItem data : items) {

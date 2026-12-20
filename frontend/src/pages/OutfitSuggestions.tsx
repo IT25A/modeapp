@@ -319,20 +319,3 @@ export default function OutfitSuggestions() {
         </main>
     );
 }
-/**
- * Nutzer wählt Sommer
- *         ↓
- * React merkt sich die Auswahl (State)
- *         ↓
- * Nutzer klickt auf den Button
- *         ↓
- * fetch() sendet eine GET-Anfrage
- *         ↓
- * Spring Boot berechnet die Outfits
- *         ↓
- * React erhält die Antwort
- *         ↓
- * setSuggestions() aktualisiert den State
- *         ↓
- * Die Outfits erscheinen auf der Webseite
- */

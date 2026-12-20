@@ -1,12 +1,4 @@
-/**
- *
- * Combination[]    Array mit gespeicherten Outfits
- * setCombinations()    Speichert die erhaltenen Outfits im State
- * useEffect()  Führt beim Öffnen der Unterseite den Datenabruf aus
- * map()    Erstellt für jedes gespeicherte Outfit eine Karte
- * find()   Findet das Kleidungsstück anhand seiner ID
- *
- */
+
 import OutfitCheck from '../components/OutfitCheck';
 import { useEffect, useState, useRef } from 'react';
 import {getAuthHeaders} from "../api/auth.ts";

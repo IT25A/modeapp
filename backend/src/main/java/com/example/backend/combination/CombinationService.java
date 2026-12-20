@@ -466,29 +466,3 @@ public class CombinationService {
         );
     }
 }
-/**
-Kleidungsstücke aus der Datenbank laden
-                 ↓
-Ausgeliehene Kleidung ausschließen
-                 ↓
-Jahreszeit und Anlass filtern
-                 ↓
-Nach Kategorien aufteilen
-                 ↓
-                         ┌─────────┴─────────┐
-                         ↓                   ↓
-Oberteil + Unterteil    Kleid / Jumpsuit
-       ↓                   ↓
-               └─────────┬─────────┘
-               ↓
-Farben überprüfen
-                 ↓
-Schuhe ergänzen
-                 ↓
-Schmuck ergänzen
-                 ↓
-Accessoires ergänzen
-                 ↓
-Outfit-Vorschläge
-
- */
