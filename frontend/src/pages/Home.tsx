@@ -102,7 +102,6 @@ export default function Home() {
                     </div>
 
                     <div className="home-visual-caption">
-                        <span>01 / 03</span>
                         <span>FIND YOUR STYLE</span>
                     </div>
                 </div>
@@ -233,7 +232,6 @@ export default function Home() {
             <footer className="home-footer">
                 <span>MODEAPP</span>
                 <p>Mit Liebe zum Stil. Und zum Teilen.</p>
-                <a href="#/">Zurück nach oben ↑</a>
             </footer>
         </main>
     );

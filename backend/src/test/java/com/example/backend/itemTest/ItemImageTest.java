@@ -149,7 +149,7 @@ class ImageServiceTest {
             () -> imageService.setImage(item, file)
         );
 
-        assertEquals(HttpStatus.PAYLOAD_TOO_LARGE, exception.getStatusCode());
+        assertEquals(HttpStatus.CONTENT_TOO_LARGE, exception.getStatusCode());
     }
 
     /** Prüft, dass das Bild und sein Content-Type vollständig entfernt werden. */

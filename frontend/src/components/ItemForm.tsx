@@ -6,7 +6,7 @@
  * werden über den onSave-Callback an die übergeordnete Komponente übergeben.
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import type { FormEvent } from "react";
 import { getItemImage } from "../api/items";
 import type { Item } from "../types/Item";
@@ -37,7 +37,7 @@ interface ItemFormProps {
  * @param initialImage Optionales Bild für die initiale Darstellung
  * @returns Formular mit Eingabefeldern und Bildauswahl
  */
-function ItemForm({ item, onSave, onCancel, initialImage }: ItemFormProps) {
+function ItemForm({ item, onSave, onCancel }: ItemFormProps) {
     const [name, setName] = useState(item?.name ?? "");
     const [color, setColor] = useState(item?.color ?? "");
     const [price, setPrice] = useState(
@@ -57,9 +57,11 @@ function ItemForm({ item, onSave, onCancel, initialImage }: ItemFormProps) {
     const [error, setError] = useState<string | null>(null);
     const [image, setImage] = useState<File | null>(null);
     const [removeImage, setRemoveImage] = useState(false);
+    const requestIdRef = useRef(0);
 
     const [existingImage, setExistingImage] =
         useState<string | null>(null);
+    const objectUrlRef = useRef<string | null>(null);
 
     const availableSubCategories =
         category in subCategoryOptions
@@ -67,9 +69,9 @@ function ItemForm({ item, onSave, onCancel, initialImage }: ItemFormProps) {
             : [];
 
     // Lädt das vorhandene Bild und gibt die erzeugte Objekt-URL beim Aufräumen frei.
+    // Lädt das vorhandene Bild und gibt die erzeugte Objekt-URL beim Aufräumen frei.
     useEffect(() => {
-        let objectUrl: string | null = null;
-        let cancelled = false;
+        const requestId = ++requestIdRef.current;
 
         async function loadExistingImage() {
             if (!item?.hasImage) {
@@ -80,12 +82,14 @@ function ItemForm({ item, onSave, onCancel, initialImage }: ItemFormProps) {
             try {
                 const blob = await getItemImage(item.id);
 
-                if (cancelled) return;
+                if (requestIdRef.current !== requestId) return;
 
-                objectUrl = URL.createObjectURL(blob);
+                const objectUrl = URL.createObjectURL(blob);
+                objectUrlRef.current = objectUrl;
+
                 setExistingImage(objectUrl);
             } catch {
-                if (!cancelled) {
+                if (requestIdRef.current === requestId) {
                     setExistingImage(null);
                 }
             }
@@ -94,10 +98,11 @@ function ItemForm({ item, onSave, onCancel, initialImage }: ItemFormProps) {
         void loadExistingImage();
 
         return () => {
-            cancelled = true;
+            requestIdRef.current++;
 
-            if (objectUrl) {
-                URL.revokeObjectURL(objectUrl);
+            if (objectUrlRef.current) {
+                URL.revokeObjectURL(objectUrlRef.current);
+                objectUrlRef.current = null;
             }
         };
     }, [item?.id, item?.hasImage]);
@@ -248,12 +253,12 @@ function ItemForm({ item, onSave, onCancel, initialImage }: ItemFormProps) {
             </label>
 
             <ItemImagePicker
+                key={existingImage ?? "no-image"}
                 initialImage={existingImage}
                 onImageChange={(file, shouldRemove) => {
                     setImage(file);
                     setRemoveImage(shouldRemove === true);
 
-                    // Die bisherige Bildvorschau auch im Formular zurücksetzen.
                     if (shouldRemove) {
                         setExistingImage(null);
                     }

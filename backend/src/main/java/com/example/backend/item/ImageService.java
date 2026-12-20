@@ -32,7 +32,7 @@ public class ImageService {
 
         if (file.getSize() > MAX_IMAGE_SIZE) {
             throw new ResponseStatusException(
-                HttpStatus.PAYLOAD_TOO_LARGE,
+                HttpStatus.CONTENT_TOO_LARGE,
                 "Das Bild darf maximal 5 MB groß sein."
             );
         }

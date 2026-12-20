@@ -12,9 +12,7 @@ import type { ReactNode } from "react";
 import { getItemImage } from "../api/items";
 import {
     getCategoryLabel,
-    getSubCategoryLabel,
-    getSeasonLabel,
-    getOccasionLabel
+    getSubCategoryLabel
 } from "../constants/itemOptions";
 
 interface ItemCardProps {
@@ -50,7 +48,6 @@ function ItemCard({
         let cancelled = false;
 
         if (!item.hasImage) {
-            setImageSrc(null);
             return;
         }
 
@@ -79,7 +76,7 @@ function ItemCard({
     return (
         <article className="item-card">
             <div className="item-card-image">
-                {imageSrc ? (
+                {item.hasImage && imageSrc ? (
                     <img
                         src={imageSrc}
                         alt={item.name}

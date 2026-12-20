@@ -49,15 +49,16 @@ export default function LendingPage() {
     const [receivedLoans, setReceivedLoans] = useState<LoanRequest[]>([]);
     const [sentLoans, setSentLoans] = useState<LoanRequest[]>([]);
     const [returnDates, setReturnDates] = useState<Record<number, string>>({});
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(true);
     const [loadingItems, setLoadingItems] = useState(false);
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
 
     // Aktuelles Datum im Format YYYY-MM-DD
+    const [today] = useState(() => {
     const now = new Date();
-    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    });
     /** Formatiert ein Datum von YYYY-MM-DD in das deutsche Datumsformat. */
     function formatDate(date: string) {
         if (!date) return "-";
@@ -81,8 +82,6 @@ export default function LendingPage() {
 
     /** Lädt Freunde sowie eingehende und eigene Ausleihanfragen. */
     async function loadData() {
-        setLoading(true);
-        setError("");
 
         try {
             const [

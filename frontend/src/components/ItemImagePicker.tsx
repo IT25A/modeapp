@@ -30,11 +30,6 @@ export default function ItemImagePicker({
     const [cameraOpen, setCameraOpen] = useState(false);
     const [error, setError] = useState("");
 
-    // Vorhandenes Bild aktualisieren.
-    useEffect(() => {
-        setPreview(initialImage ?? null);
-    }, [initialImage]);
-
     // Kamerastream mit dem Videoelement verbinden.
     useEffect(() => {
         if (!cameraOpen || !streamRef.current) return;

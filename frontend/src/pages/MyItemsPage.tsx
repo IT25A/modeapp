@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 import type { Item } from "../types/Item";
 import type { ItemInput } from "../api/items";
 import {
@@ -57,6 +57,7 @@ function MyItemsPage() {
 
     /** Setzt Sortierung und Filter auf ihre Standardwerte zurück. */
     function handleReset() {
+        setPage(0);
         setSortCriterion("");
         setSortDirection("asc");
         setFilters({
@@ -69,7 +70,7 @@ function MyItemsPage() {
     }
 
     /** Lädt die Kleidungsstücke anhand der aktuellen Filter- und Sortiereinstellungen. */
-    async function loadItems() {
+    const loadItems = useCallback(async () => {
         try {
             setError(null);
 
@@ -89,19 +90,14 @@ function MyItemsPage() {
         } finally {
             setLoading(false);
         }
-    }
+    }, [filters, sortCriterion, sortDirection]);
 
     // Kleidungsstücke bei Änderungen der Filter oder Sortierung neu laden
     useEffect(() => {
-        setLoading(true);
         loadItems();
-    }, [filters, sortCriterion, sortDirection]);
+    }, [loadItems]);
 
-    // Bei Änderungen der Ansicht zur ersten Seite zurückkehren
-    useEffect(() => {
-        setPage(0);
-    }, [filters, sortCriterion, sortDirection]);
-
+    
     /** Erstellt ein neues Kleidungsstück oder speichert Änderungen an einem bestehenden. */
     async function handleSave(data: ItemInput) {
         try {
@@ -198,8 +194,14 @@ function MyItemsPage() {
                     <ItemSort
                         sortCriterion={sortCriterion}
                         sortDirection={sortDirection}
-                        onCriterionChange={setSortCriterion}
-                        onDirectionChange={setSortDirection}
+                        onCriterionChange={value => {
+                            setSortCriterion(value);
+                            setPage(0);
+                        }}
+                        onDirectionChange={value => {
+                            setSortDirection(value);
+                            setPage(0);
+                        }}
                     />
 
                     <button
@@ -214,7 +216,10 @@ function MyItemsPage() {
                         <ItemFilter
                             items={items}
                             filters={filters}
-                            onFilterChange={setFilters}
+                            onFilterChange={value => {
+                                setFilters(value);
+                                setPage(0);
+                            }}
                         />
                     )}
                 </section>

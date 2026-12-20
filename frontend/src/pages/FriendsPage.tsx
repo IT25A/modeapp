@@ -41,7 +41,7 @@ export default function FriendsPage() {
     const [search, setSearch] = useState("");
     const [searchResults, setSearchResults] = useState<SearchUser[]>([]);
 
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
 
@@ -50,8 +50,6 @@ export default function FriendsPage() {
      * Aktualisiert die entsprechenden Zustände und behandelt Ladefehler.
      */
     async function loadData() {
-        setLoading(true);
-        setError("");
 
         try {
             const [
