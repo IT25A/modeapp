@@ -84,3 +84,40 @@ export const occasionOptions = [
     { value: "SPORT", label: "Sport" },
     { value: "FORMAL", label: "Formell" },
 ];
+
+/**
+ * Gibt die deutsche Bezeichnung einer Kategorie zurück.
+ */
+export function getCategoryLabel(value: string | null | undefined): string {
+    return categoryOptions.find(option => option.value === value)?.label ?? value ?? "";
+}
+
+/**
+ * Gibt die deutsche Bezeichnung einer Unterkategorie zurück.
+ */
+export function getSubCategoryLabel(
+    value: string | null | undefined,
+    category?: string
+): string {
+    if (!value) return "";
+
+    const options = category && category in subCategoryOptions
+        ? subCategoryOptions[category as keyof typeof subCategoryOptions]
+        : Object.values(subCategoryOptions).flat();
+
+    return options.find(option => option.value === value)?.label ?? value;
+}
+
+/**
+ * Gibt die deutsche Bezeichnung einer Jahreszeit zurück.
+ */
+export function getSeasonLabel(value: string | null | undefined): string {
+    return seasonOptions.find(option => option.value === value)?.label ?? value ?? "";
+}
+
+/**
+ * Gibt die deutsche Bezeichnung eines Anlasses zurück.
+ */
+export function getOccasionLabel(value: string | null | undefined): string {
+    return occasionOptions.find(option => option.value === value)?.label ?? value ?? "";
+}

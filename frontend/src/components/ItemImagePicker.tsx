@@ -173,6 +173,10 @@ export default function ItemImagePicker({
     }
 
     /** Entfernt das aktuelle Bild und gibt die zugehörigen Ressourcen frei. */
+    /**
+ * Entfernt das aktuelle Bild aus der Vorschau und meldet
+ * dem übergeordneten Formular die gewünschte Bildentfernung.
+ */
     function removeImage() {
         if (previewUrlRef.current) {
             URL.revokeObjectURL(previewUrlRef.current);
@@ -180,13 +184,19 @@ export default function ItemImagePicker({
         }
 
         setPreview(null);
+
+        // Kein neues Bild auswählen und das vorhandene Bild entfernen.
         onImageChange(null, true);
 
+        // Dateiauswahl zurücksetzen.
         if (fileInputRef.current) {
             fileInputRef.current.value = "";
         }
 
+        // Eine eventuell geöffnete Kamera schließen.
         stopCamera();
+
+        setError("");
     }
 
     // Ressourcen beim Verlassen der Komponente freigeben.

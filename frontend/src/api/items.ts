@@ -208,9 +208,11 @@ function createItemFormData(item: ItemInput): FormData {
         formData.append("image", item.image);
     }
 
-    if (item.removeImage) {
-        formData.append("removeImage", "true");
-    }
+    // Den Löschstatus ausdrücklich an das Backend übertragen.
+    formData.append(
+        "removeImage",
+        String(item.removeImage === true)
+    );
 
     return formData;
 }

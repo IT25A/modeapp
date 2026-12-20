@@ -8,6 +8,11 @@
 
 import type { Item } from "../types/Item";
 import type { ItemFilters } from "../types/SortAndFilter";
+import {
+    getCategoryLabel,
+    getSeasonLabel,
+    getOccasionLabel
+} from "../constants/itemOptions";
 
 interface ItemFilterProps {
     items: Item[];
@@ -75,7 +80,7 @@ function ItemFilter({
                     <option value="all">Alle Kategorien</option>
                     {categories.map(category => (
                         <option key={category} value={category}>
-                            {category}
+                            {getCategoryLabel(category)}
                         </option>
                     ))}
                 </select>
@@ -108,9 +113,9 @@ function ItemFilter({
                 >
                     <option value="all">Alle Jahreszeiten</option>
                     {seasons.map(season => (
-                        <option key={season} value={season}>
-                            {season}
-                        </option>
+                            <option key={season} value={season}>
+                                {getSeasonLabel(season)}
+                            </option>
                     ))}
                 </select>
             </label>
@@ -126,7 +131,7 @@ function ItemFilter({
                     <option value="all">Alle Anlässe</option>
                     {occasions.map(occasion => (
                         <option key={occasion} value={occasion}>
-                            {occasion}
+                            {getOccasionLabel(occasion)}
                         </option>
                     ))}
                 </select>

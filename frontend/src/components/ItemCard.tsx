@@ -10,6 +10,12 @@ import type { Item } from "../types/Item";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { getItemImage } from "../api/items";
+import {
+    getCategoryLabel,
+    getSubCategoryLabel,
+    getSeasonLabel,
+    getOccasionLabel
+} from "../constants/itemOptions";
 
 interface ItemCardProps {
     item: Item;
@@ -92,8 +98,9 @@ function ItemCard({
                 <h3>{item.name}</h3>
 
                 <p>
-                    {item.category}
-                    {item.subCategory && ` · ${item.subCategory}`}
+                    {getCategoryLabel(item.category)}
+                    {item.subCategory &&
+                        ` · ${getSubCategoryLabel(item.subCategory, item.category)}`}
                 </p>
 
                 <div className="item-details">

@@ -251,7 +251,12 @@ function ItemForm({ item, onSave, onCancel, initialImage }: ItemFormProps) {
                 initialImage={existingImage}
                 onImageChange={(file, shouldRemove) => {
                     setImage(file);
-                    setRemoveImage(shouldRemove ?? false);
+                    setRemoveImage(shouldRemove === true);
+
+                    // Die bisherige Bildvorschau auch im Formular zurücksetzen.
+                    if (shouldRemove) {
+                        setExistingImage(null);
+                    }
                 }}
             />
 
