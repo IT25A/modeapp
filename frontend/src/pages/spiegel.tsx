@@ -16,7 +16,7 @@ export default function Spiegel() {
     const [meldung, setMeldung] = useState("");
 
     /** Lädt ein zufälliges Zitat aus der JSON-Datei. */
-    async function loadQuote() {
+    async function loadQuote(): Promise<Quote | null> {
         try {
             const response = await fetch('/data/quotes.json');
 
@@ -27,15 +27,14 @@ export default function Spiegel() {
             const data: Quote[] = await response.json();
 
             if (data.length > 0) {
-                // Wählt ein zufälliges Zitat aus
                 const randomIndex = Math.floor(Math.random() * data.length);
-
-                setQuote(data[randomIndex]);
+                return data[randomIndex];
             }
-
         } catch {
             console.error('Zitate konnten nicht geladen werden.');
         }
+
+        return null;
     }
 
     async function kameraOeffnen() {
@@ -83,7 +82,9 @@ export default function Spiegel() {
     }, []);
     // Lädt ein Zitat beim Öffnen der Spiegelseite
     useEffect(() => {
-        loadQuote();
+        loadQuote().then(data => {
+            if (data) setQuote(data);
+        });
     }, []);
 
     
@@ -128,7 +129,11 @@ export default function Spiegel() {
                     </blockquote>
                 )}
 
-                <button onClick={loadQuote}>
+                <button onClick={() => {
+                    loadQuote().then(data => {
+                        if (data) setQuote(data);
+                    });
+                }}>
                     Neues Zitat
                 </button>
             </section>

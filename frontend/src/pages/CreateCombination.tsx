@@ -31,23 +31,18 @@ export default function CreateCombination() {
     const [selectedItemIds, setSelectedItemIds] = useState<number[]>([]);
 
     // Lädt die verfügbaren Kleidungsstücke des Users
-    async function loadItems() {
-        try {
-            const response = await fetch('/api/items/mine', {
-                headers: getAuthHeaders()
-            });
-            if (!response.ok) {
-                throw new Error('Laden fehlgeschlagen');
-            }
+    async function loadItems(): Promise<Item[]> {
+        const response = await fetch('/api/items/mine', {
+            headers: getAuthHeaders()
+        });
 
-            const data: Item[] = await response.json();
-
-            // Ausgeliehene Kleidungsstücke ausschließen
-            setItems(data.filter(item => !item.borrowed));
-
-        } catch {
-            setError('Kleidungsstücke konnten nicht geladen werden.');
+        if (!response.ok) {
+            throw new Error('Laden fehlgeschlagen');
         }
+
+        const data: Item[] = await response.json();
+
+        return data.filter(item => !item.borrowed);
     }
 
     // Fügt ein Kleidungsstück zur Auswahl hinzu oder entfernt es
@@ -171,7 +166,11 @@ export default function CreateCombination() {
 
     // Lädt die Kleidungsstücke beim Öffnen der Unterseite
     useEffect(() => {
-        loadItems();
+        loadItems()
+            .then(data => setItems(data))
+            .catch(() => {
+                setError('Kleidungsstücke konnten nicht geladen werden.');
+            });
     }, []);
     // Ermittelt die verfügbaren Unterkategorien der ausgewählten Hauptkategorie
     const availableSubCategories = [...new Set(
