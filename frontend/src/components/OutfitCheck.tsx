@@ -65,7 +65,7 @@ export default function OutfitCheck({
 
             {hasConflicts ? (
                 <>
-                    <h3> Mutiger Farbmix! 🤔 </h3>
+                    <h3 style={{ color: 'inherit' }}> Mutiger Farbmix! 🤔 </h3>
 
                     <p>
                         Einige deiner Farben erzeugen einen
@@ -95,8 +95,7 @@ export default function OutfitCheck({
                 </p>
             ) : (
                 <>
-                    <h3> Harmonischer Look! 💚 👌</h3>
-
+                    <h3 style={{ color: 'inherit' }}> Harmonischer Look! 💚 👌</h3>
                     <p>
                         Deine Farben passen nach unseren
                         Farbregeln gut zusammen.
