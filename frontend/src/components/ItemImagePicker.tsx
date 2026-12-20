@@ -228,6 +228,7 @@ export default function ItemImagePicker({
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
                     onChange={handleFileChange}
+                    className="form-buttons"
                 />
             </label>
 
