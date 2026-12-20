@@ -193,24 +193,6 @@ public class ItemService {
         return item;
     }
 
-    // Bild eines eigenen Items löschen
-    @Transactional
-    public void deleteItemImage(Long id, String email) {
-
-        Item item = findOwnedItem(id, email);
-
-        if (item.getImage() == null) {
-            throw new ResponseStatusException(
-                HttpStatus.NOT_FOUND,
-                "Dieses Item besitzt kein Bild."
-            );
-        }
-
-        imageService.removeImage(item);
-
-        itemRepository.save(item);
-    }
-
 
     // DELETE
     @Transactional

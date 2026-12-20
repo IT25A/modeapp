@@ -60,18 +60,6 @@ export async function getMyItems(
     return response.json();
 }
 
-// Einzelnes Item laden
-export async function getItemById(id: number): Promise<Item> {
-    const response = await fetch(`${API_URL}/${id}`, {
-        headers: getAuthHeaders()
-    });
-
-    if (!response.ok) {
-        throw new Error("Item konnte nicht geladen werden.");
-    }
-
-    return response.json();
-}
 
 // Neues Item erstellen
 export async function createItem(
