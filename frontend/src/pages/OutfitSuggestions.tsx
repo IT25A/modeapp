@@ -1,5 +1,6 @@
-import { useState } from 'react';
+
 import {getAuthHeaders} from "../api/auth.ts";
+import { useState, useRef } from 'react';
 
 interface Item { //wie ein Item.Objekt aufgebaut ist
     id: number;
@@ -10,7 +11,6 @@ interface Item { //wie ein Item.Objekt aufgebaut ist
 
 export default function OutfitSuggestions() {
 
-    //const ownerId = 1; //vorläufig
 
     const [season, setSeason] = useState(''); //string
     const [occasion, setOccasion] = useState(''); //string
@@ -22,10 +22,11 @@ export default function OutfitSuggestions() {
     const [searched, setSearched] = useState(false);
     const [error, setError] = useState('');
     const [appliedFilters, setAppliedFilters] = useState({ season: '', occasion: '' }); //merkt sich die filter
-    const [saving, setSaving] = useState(false);//
+    const savingRef = useRef(false);
 
     // Ruft Kleidungsstücke und passende Outfit-Vorschläge ab
     async function loadSuggestions() {
+        if (savingRef.current) return;
 
         setLoading(true);
         setError('');
@@ -78,41 +79,21 @@ export default function OutfitSuggestions() {
             setLoading(false);
         }
     }
-    function outfitKey(ids: number[]): string {
-        return [...ids].sort((a, b) => a - b).join('-');
-    }
+
     /** Speichert einen ausgewählten Outfit-Vorschlag. */
     async function saveOutfit(outfit: number[]) {
+        if (savingRef.current) return;
 
-        setSaving(true);
+        const name = window.prompt('Wie soll dein Outfit heißen?');
+
+        if (name === null || name.trim() === '') {
+            return;
+        }
+
+        savingRef.current = true;
 
         try {
-            // Bereits gespeicherte Outfits abrufen
-            const savedResponse = await fetch('/api/combinations/mine', {
-                headers: getAuthHeaders()
-            });
 
-            if (!savedResponse.ok) {
-                throw new Error('Abrufen fehlgeschlagen');
-            }
-
-            const saved: { itemIds: number[] }[] = await savedResponse.json();
-
-            // Prüfen, ob dieselbe Kombination bereits existiert
-            const alreadySaved = saved.some(
-                combination => outfitKey(combination.itemIds) === outfitKey(outfit)
-            );
-
-            if (alreadySaved) {
-                window.alert('Dieses Outfit ist bereits gespeichert!');
-                return;
-            }
-
-            const name = window.prompt('Wie soll dein Outfit heißen?');
-
-            if (name === null || name.trim() === '') {
-                return;
-            }
 
             const response = await fetch('/api/combinations', {
                 method: 'POST',
@@ -129,6 +110,12 @@ export default function OutfitSuggestions() {
                 })
             });
 
+
+            if (response.status === 409) {
+                window.alert('Dieses Outfit ist bereits gespeichert!');
+                return;
+            }
+
             if (!response.ok) {
                 throw new Error('Speichern fehlgeschlagen');
             }
@@ -138,7 +125,7 @@ export default function OutfitSuggestions() {
         } catch {
             window.alert('Das Outfit konnte nicht gespeichert werden.');
         } finally {
-            setSaving(false);
+            savingRef.current = false;
         }
     }
 
@@ -202,7 +189,7 @@ export default function OutfitSuggestions() {
                     <button
                         type="button"
                         onClick={loadSuggestions}
-                        disabled={loading || saving}
+                        disabled={loading}
                     >
                         {loading ? 'Outfits werden erstellt...' : 'Outfits generieren'}
                     </button>
@@ -303,11 +290,8 @@ export default function OutfitSuggestions() {
                                     <button
                                         type="button"
                                         onClick={() => saveOutfit(outfit)}
-                                        disabled={saving}
                                     >
-                                        {saving
-                                            ? 'Wird gespeichert...'
-                                            : 'Outfit speichern'}
+                                        Outfit speichern
                                     </button>
                                 </div>
                             </article>
